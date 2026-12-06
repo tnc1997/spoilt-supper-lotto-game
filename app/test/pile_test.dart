@@ -5,6 +5,7 @@ import 'package:spoilt_supper_lotto_game/card_aspect_ratio.dart';
 import 'package:spoilt_supper_lotto_game/card_back.dart';
 import 'package:spoilt_supper_lotto_game/card_frame.dart';
 import 'package:spoilt_supper_lotto_game/empty_slot.dart';
+import 'package:spoilt_supper_lotto_game/focus_outline.dart';
 import 'package:spoilt_supper_lotto_game/pile.dart';
 
 void main() {
@@ -245,6 +246,43 @@ void main() {
               isFocusable: true,
               isFocused: true,
             ),
+          );
+        },
+      );
+
+      testWidgets(
+        'outlines its card while it has keyboard focus',
+        (tester) async {
+          final cardKey = GlobalKey();
+          await pumpPile(
+            tester,
+            Pile(
+              label: 'Draw pile',
+              count: 1,
+              card: const CardBack(),
+              onTap: () {},
+              cardKey: cardKey,
+            ),
+          );
+
+          /// Returns the border drawn around the pile's card.
+          BoxBorder? cardBorder() {
+            final decoration = tester
+                .widget<Container>(find.byKey(cardKey))
+                .foregroundDecoration! as BoxDecoration;
+            return decoration.border;
+          }
+
+          expect(cardBorder(), isNull);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+
+          final colorScheme =
+              Theme.of(tester.element(find.byType(Pile))).colorScheme;
+          expect(
+            cardBorder(),
+            Border.fromBorderSide(focusOutline(colorScheme)),
           );
         },
       );
