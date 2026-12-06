@@ -62,8 +62,22 @@ class PlayerNameField extends StatelessWidget {
         border: const OutlineInputBorder(),
         labelText: defaultNameOf(number),
         helperText: 'Optional',
-        errorText: errorText,
-        errorMaxLines: 2,
+        // Shown as a live region, rather than with errorText, so screen
+        // readers announce it once as it appears, and read it once rather
+        // than also as the field's hint.
+        error: errorText == null
+            ? null
+            : Semantics(
+                liveRegion: true,
+                child: Text(
+                  errorText!,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
+                ),
+              ),
+        // Hides the counter, which screen readers would otherwise announce
+        // on every keystroke, while maxLength still limits the name.
+        counterText: '',
       ),
       maxLength: maxLength,
       textCapitalization: TextCapitalization.words,

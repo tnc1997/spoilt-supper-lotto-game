@@ -179,6 +179,58 @@ void main() {
           expect(find.text('Optional'), findsNothing);
         },
       );
+
+      testWidgets(
+        'announces the error as it appears',
+        (tester) async {
+          await pumpField(tester, errorText: 'Another player is called Sam.');
+
+          expect(
+            tester.getSemantics(find.text('Another player is called Sam.')),
+            isSemantics(
+              label: 'Another player is called Sam.',
+              isLiveRegion: true,
+            ),
+          );
+        },
+      );
+
+      testWidgets(
+        'reads the error once when the field is reached',
+        (tester) async {
+          await pumpField(tester, errorText: 'Another player is called Sam.');
+
+          expect(
+            find.bySemanticsLabel('Another player is called Sam.'),
+            findsOneWidget,
+          );
+          expect(
+            tester.getSemantics(find.byType(EditableText)),
+            isSemantics(label: 'Player 1', hint: '', isTextField: true),
+          );
+        },
+      );
+
+      testWidgets(
+        "doesn't announce the characters remaining while typing",
+        (tester) async {
+          await pumpField(tester);
+          await tester.showKeyboard(find.byType(TextField));
+          await tester.enterText(find.byType(TextField), 'Alex');
+          await tester.pump();
+
+          expect(
+            find.bySemanticsLabel(RegExp('characters? remaining')),
+            findsNothing,
+          );
+          expect(
+            find.semantics.byPredicate(
+              (node) => node.getSemanticsData().flagsCollection.isLiveRegion,
+            ),
+            findsNothing,
+          );
+        },
+      );
     },
   );
 }
