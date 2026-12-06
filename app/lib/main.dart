@@ -27,15 +27,14 @@ class MyApp extends StatelessWidget {
         title: 'Spoilt Supper',
         theme: ThemeData(
           colorScheme: colorScheme,
-          // Outlines the buttons while they have keyboard focus, since
-          // Material's focus overlays are too faint to see.
+          // Shows Material 3's focus ring around the buttons while they have
+          // keyboard focus, since Flutter only draws a faint overlay. Not
+          // for the segmented button, whose side is shared by every segment
+          // and the dividers between them, so it can't ring one segment.
           filledButtonTheme: FilledButtonThemeData(
             style: ButtonStyle(side: focusOutlineSide(colorScheme)),
           ),
           outlinedButtonTheme: OutlinedButtonThemeData(
-            style: ButtonStyle(side: focusOutlineSide(colorScheme)),
-          ),
-          segmentedButtonTheme: SegmentedButtonThemeData(
             style: ButtonStyle(side: focusOutlineSide(colorScheme)),
           ),
           textTheme: TextTheme(
