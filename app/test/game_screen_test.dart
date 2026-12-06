@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Table;
 import 'package:spoilt_supper_lotto_game/action_log.dart';
@@ -585,6 +586,167 @@ void main() {
           expect(
             drawnCard.discardPileKey,
             tester.widget<DiscardPile>(find.byType(DiscardPile)).cardKey,
+          );
+        },
+      );
+
+      group(
+        'keyboard focus',
+        () {
+          /// Shows a game between Sam and Alex, pushed over another route so
+          /// that the app bar has a back button.
+          Future<GameNotifier> pushGame(WidgetTester tester) async {
+            await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+            tester.state<NavigatorState>(find.byType(Navigator)).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => GameScreen(
+                      playerNames: const ['Sam', 'Alex'],
+                      random: Random(1),
+                      onPlayAgain: () {},
+                    ),
+                  ),
+                );
+            await tester.pumpAndSettle();
+
+            return notifierOf(tester);
+          }
+
+          /// Finds the widgets found by [finder] that have keyboard focus,
+          /// or a descendant with it.
+          Finder focused(Finder finder) {
+            return find.ancestor(
+              of: find.byElementPredicate(
+                (element) =>
+                    element == FocusManager.instance.primaryFocus?.context,
+              ),
+              matching: finder,
+            );
+          }
+
+          /// Pumps frames until the drawn card has been played, checking on
+          /// each that keyboard focus is in the game, not on the back
+          /// button.
+          Future<void> pumpAndSettleInGame(WidgetTester tester) async {
+            do {
+              await tester.pump(const Duration(milliseconds: 50));
+
+              expect(FocusManager.instance.primaryFocus, isNotNull);
+              expect(focused(find.byType(BackButton)), findsNothing);
+              expect(focused(find.byType(GameScreen)), findsOneWidget);
+            } while (tester.binding.hasScheduledFrame);
+          }
+
+          /// Finds the pile that the current player of [notifier]'s game
+          /// draws from.
+          Finder pileToDrawFrom(GameNotifier notifier) {
+            return notifier.game.canDrawFromDrawPile
+                ? find.byType(DrawPile)
+                : find.byType(DiscardPile);
+          }
+
+          /// Draws cards for the players of [notifier]'s game, placing each
+          /// that can be placed, until the current player has drawn a card
+          /// that they have a choice of how to play.
+          void drawUntilChoice(GameNotifier notifier) {
+            final game = notifier.game;
+
+            while (true) {
+              if (game.canDrawFromDrawPile) {
+                notifier.drawFromDrawPile();
+              } else {
+                notifier.drawFromDiscardPile();
+              }
+
+              if (game.canPlaceDrawnCard && game.canDiscardDrawnCard) {
+                return;
+              }
+
+              if (game.canPlaceDrawnCard) {
+                notifier.placeDrawnCard();
+              } else {
+                notifier.discardDrawnCard();
+              }
+            }
+          }
+
+          testWidgets(
+            'stays in the game after a draw, then moves to the pile to draw '
+            'from once the turn ends',
+            (tester) async {
+              final notifier = await pushGame(tester);
+              await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+              await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+              await tester.pump();
+
+              expect(focused(find.byType(DrawPile)), findsOneWidget);
+
+              await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+
+              expect(notifier.game.drawnCard, isNotNull);
+
+              await pumpAndSettleInGame(tester);
+
+              expect(find.text("Alex's turn"), findsOneWidget);
+              expect(focused(pileToDrawFrom(notifier)), findsOneWidget);
+            },
+          );
+
+          testWidgets(
+            'moves to Place after a draw with a choice',
+            (tester) async {
+              final notifier = await pushGame(tester);
+
+              drawUntilChoice(notifier);
+              await tester.pump();
+
+              expect(
+                focused(find.widgetWithText(FilledButton, 'Place')),
+                findsOneWidget,
+              );
+            },
+          );
+
+          for (final action in ['Place', 'Discard']) {
+            testWidgets(
+              'moves to the pile to draw from after $action',
+              (tester) async {
+                final notifier = await pushGame(tester);
+                drawUntilChoice(notifier);
+                await tester.pump();
+
+                if (action == 'Discard') {
+                  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+                  await tester.pump();
+                }
+                await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+
+                expect(notifier.drawnCardPlay, isNotNull);
+
+                await pumpAndSettleInGame(tester);
+
+                expect(notifier.game.drawnCard, isNull);
+                expect(
+                  notifier.playedCards.last.play.name,
+                  action.toLowerCase(),
+                );
+                expect(focused(pileToDrawFrom(notifier)), findsOneWidget);
+              },
+            );
+          }
+
+          testWidgets(
+            'moves to play again once a player has won',
+            (tester) async {
+              final notifier = await pushGame(tester);
+
+              playOut(notifier);
+              await tester.pump();
+
+              expect(
+                focused(find.widgetWithText(FilledButton, 'Play again')),
+                findsOneWidget,
+              );
+            },
           );
         },
       );

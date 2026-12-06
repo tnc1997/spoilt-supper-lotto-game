@@ -13,8 +13,13 @@ import 'game_scope.dart';
 /// actions keep their space, hidden and disabled, so that nothing around
 /// them moves when they show.
 class DrawnCardActions extends StatelessWidget {
-  /// Shows the actions for the drawn card.
-  const DrawnCardActions({super.key});
+  /// The focus node of the Place button, e.g. for moving keyboard focus to
+  /// it, or `null` for it to have its own.
+  final FocusNode? placeFocusNode;
+
+  /// Shows the actions for the drawn card, with the Place button focused
+  /// with [placeFocusNode].
+  const DrawnCardActions({super.key, this.placeFocusNode});
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +41,7 @@ class DrawnCardActions extends StatelessWidget {
         children: [
           // Disabled while hidden, so that they can't be focused.
           FilledButton(
+            focusNode: placeFocusNode,
             onPressed: hasChoice
                 ? () => notifier.startPlayingDrawnCard(DrawnCardPlay.place)
                 : null,

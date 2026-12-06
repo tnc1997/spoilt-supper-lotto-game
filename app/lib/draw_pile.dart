@@ -17,8 +17,13 @@ class DrawPile extends StatelessWidget {
   /// The width of the pile, in logical pixels.
   final double cardWidth;
 
-  /// Shows the draw pile, [cardWidth] logical pixels wide.
-  const DrawPile({super.key, this.cardWidth = 120});
+  /// The focus node of the pile, e.g. for moving keyboard focus to it, or
+  /// `null` for it to have its own.
+  final FocusNode? focusNode;
+
+  /// Shows the draw pile, [cardWidth] logical pixels wide, focused with
+  /// [focusNode].
+  const DrawPile({super.key, this.cardWidth = 120, this.focusNode});
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +37,7 @@ class DrawPile extends StatelessWidget {
       card: count == 0 ? null : const CardBack(),
       onTap: game.canDrawFromDrawPile ? notifier.drawFromDrawPile : null,
       cardWidth: cardWidth,
+      focusNode: focusNode,
     );
   }
 }

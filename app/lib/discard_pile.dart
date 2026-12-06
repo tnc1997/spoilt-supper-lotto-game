@@ -18,9 +18,18 @@ class DiscardPile extends StatelessWidget {
   /// card to be discarded onto it.
   final GlobalKey? cardKey;
 
+  /// The focus node of the pile, e.g. for moving keyboard focus to it, or
+  /// `null` for it to have its own.
+  final FocusNode? focusNode;
+
   /// Shows the discard pile, [cardWidth] logical pixels wide, with its top
-  /// card's area keyed with [cardKey].
-  const DiscardPile({super.key, this.cardWidth = 120, this.cardKey});
+  /// card's area keyed with [cardKey], focused with [focusNode].
+  const DiscardPile({
+    super.key,
+    this.cardWidth = 120,
+    this.cardKey,
+    this.focusNode,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +52,7 @@ class DiscardPile extends StatelessWidget {
       onTap: game.canDrawFromDiscardPile ? notifier.drawFromDiscardPile : null,
       cardWidth: cardWidth,
       cardKey: cardKey,
+      focusNode: focusNode,
     );
   }
 }

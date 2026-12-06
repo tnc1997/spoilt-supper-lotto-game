@@ -62,6 +62,19 @@ class _GameScreenState extends State<GameScreen> {
   /// find where to go when it's discarded.
   final _discardPileKey = GlobalKey();
 
+  final _drawPileFocusNode = FocusNode();
+
+  final _discardPileFocusNode = FocusNode();
+
+  final _placeFocusNode = FocusNode();
+
+  final _playAgainFocusNode = FocusNode();
+
+  /// The focus node of the table, which holds keyboard focus while there's
+  /// nothing for the player to use, e.g. while the drawn card turns over,
+  /// and which Tab skips.
+  final _tableFocusNode = FocusNode(skipTraversal: true);
+
   @override
   void initState() {
     super.initState();
@@ -71,13 +84,51 @@ class _GameScreenState extends State<GameScreen> {
         [for (final name in widget.playerNames) engine.Player(name: name)],
         random: widget.random,
       ),
-    );
+    )..addListener(_moveFocus);
   }
 
   @override
   void dispose() {
     _notifier.dispose();
+    _drawPileFocusNode.dispose();
+    _discardPileFocusNode.dispose();
+    _placeFocusNode.dispose();
+    _playAgainFocusNode.dispose();
+    _tableFocusNode.dispose();
     super.dispose();
+  }
+
+  /// Moves keyboard focus to what the player uses next, once the screen
+  /// has been rebuilt for the move just made: the Place button once they
+  /// have a choice of how to play the card they have drawn, the pile to
+  /// draw from once a turn starts, or the play again button once a player
+  /// has won. Until then, and while there's nothing to use, the table holds
+  /// it.
+  ///
+  /// Otherwise, the control the player has just used would be disabled
+  /// with focus on it, and focus would fall back to the app bar's back
+  /// button.
+  void _moveFocus() {
+    _tableFocusNode.requestFocus();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+
+      final game = _notifier.game;
+
+      if (game.isGameOver) {
+        _playAgainFocusNode.requestFocus();
+      } else if (game.drawnCard == null) {
+        (game.canDrawFromDrawPile ? _drawPileFocusNode : _discardPileFocusNode)
+            .requestFocus();
+      } else if (game.canPlaceDrawnCard &&
+          game.canDiscardDrawnCard &&
+          _notifier.drawnCardPlay == null) {
+        _placeFocusNode.requestFocus();
+      }
+    });
   }
 
   @override
@@ -133,10 +184,18 @@ class _GameScreenState extends State<GameScreen> {
                     // piles' cards stay the size of the plate's.
                     Expanded(
                       child: FittedBox(
-                        child: Table(
-                          player: player,
-                          plateKey: _plateKey,
-                          discardPileKey: _discardPileKey,
+                        child: Focus(
+                          focusNode: _tableFocusNode,
+                          // Leaves the table's semantics as they are, since
+                          // it holds focus only while there's nothing to use.
+                          includeSemantics: false,
+                          child: Table(
+                            player: player,
+                            plateKey: _plateKey,
+                            discardPileKey: _discardPileKey,
+                            drawPileFocusNode: _drawPileFocusNode,
+                            discardPileFocusNode: _discardPileFocusNode,
+                          ),
                         ),
                       ),
                     ),
@@ -145,11 +204,12 @@ class _GameScreenState extends State<GameScreen> {
                     // so that they're easy to tap.
                     if (game.isGameOver)
                       FilledButton(
+                        focusNode: _playAgainFocusNode,
                         onPressed: widget.onPlayAgain,
                         child: const Text('Play again'),
                       )
                     else
-                      const DrawnCardActions(),
+                      DrawnCardActions(placeFocusNode: _placeFocusNode),
                   ],
                 ),
               ),

@@ -42,9 +42,14 @@ class Pile extends StatelessWidget {
   /// as wide as the count below it, if that's wider, with [card] centred.
   final GlobalKey? cardKey;
 
+  /// The focus node of the pile's button, e.g. for moving keyboard focus to
+  /// it, or `null` for the button to have its own.
+  final FocusNode? focusNode;
+
   /// Shows a pile labelled [label], with [count] cards in it and [card] on
   /// top, [cardWidth] logical pixels wide, that calls [onTap] when tapped,
-  /// with its card's area keyed with [cardKey].
+  /// with its card's area keyed with [cardKey] and its button focused with
+  /// [focusNode].
   const Pile({
     super.key,
     required this.label,
@@ -53,6 +58,7 @@ class Pile extends StatelessWidget {
     required this.onTap,
     this.cardWidth = 120,
     this.cardKey,
+    this.focusNode,
   });
 
   @override
@@ -85,7 +91,7 @@ class Pile extends StatelessWidget {
                 Positioned.fill(
                   child: Material(
                     type: MaterialType.transparency,
-                    child: InkWell(onTap: onTap),
+                    child: InkWell(onTap: onTap, focusNode: focusNode),
                   ),
                 ),
               ],
