@@ -54,38 +54,34 @@ void main() {
       );
 
       testWidgets(
-        'fills the chosen number of players with at least 3:1 contrast',
+        'marks the chosen number of players with a check mark',
         (tester) async {
           await pumpSelector(tester, playerCount: 3, onChanged: (_) {});
 
-          /// Returns the fill of the option labelled [label], or the colour
-          /// of the surface behind it if it has no fill of its own.
-          Color fillOf(String label) {
-            final material = tester.widget<Material>(
-              find
-                  .ancestor(
-                      of: find.text(label), matching: find.byType(Material))
-                  .first,
+          expect(find.byIcon(Icons.check), findsOneWidget);
+          expect(
+            find.descendant(
+              of: find.ancestor(
+                of: find.text('3'),
+                matching: find.byType(TextButton),
+              ),
+              matching: find.byIcon(Icons.check),
+            ),
+            findsOneWidget,
+          );
+        },
+      );
+
+      testWidgets(
+        'labels each option with its number of players for screen readers',
+        (tester) async {
+          await pumpSelector(tester, onChanged: (_) {});
+
+          for (final count in [2, 3, 4]) {
+            expect(
+              tester.getSemantics(find.text('$count')),
+              isSemantics(label: '$count players'),
             );
-            final color = material.color;
-
-            return color == null || color.a == 0
-                ? Theme.of(tester.element(find.text(label))).colorScheme.surface
-                : color;
-          }
-
-          /// Returns the contrast ratio between [a] and [b].
-          double contrast(Color a, Color b) {
-            final luminances = [a.computeLuminance(), b.computeLuminance()]
-              ..sort();
-
-            return (luminances.last + 0.05) / (luminances.first + 0.05);
-          }
-
-          final selected = fillOf('3 players');
-
-          for (final label in ['2 players', '4 players']) {
-            expect(contrast(selected, fillOf(label)), greaterThanOrEqualTo(3));
           }
         },
       );
@@ -96,7 +92,7 @@ void main() {
           int? chosen;
 
           await pumpSelector(tester, onChanged: (count) => chosen = count);
-          await tester.tap(find.text('4 players'));
+          await tester.tap(find.text('4'));
 
           expect(chosen, 4);
         },
@@ -109,7 +105,7 @@ void main() {
 
           for (final count in [2, 3, 4]) {
             expect(
-              tester.getSemantics(find.text('$count players')),
+              tester.getSemantics(find.text('$count')),
               isSemantics(isEnabled: false),
             );
           }
@@ -126,7 +122,7 @@ void main() {
           await pumpSelector(tester);
 
           final heights = [2, 3, 4].map(
-            (count) => tester.getSize(find.text('$count players')).height,
+            (count) => tester.getSize(find.text('$count')).height,
           );
 
           expect(heights.toSet(), hasLength(1));
