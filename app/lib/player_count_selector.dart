@@ -25,6 +25,7 @@ class PlayerCountSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onChanged = this.onChanged;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return SegmentedButton<int>(
       segments: [
@@ -37,7 +38,14 @@ class PlayerCountSelector extends StatelessWidget {
           ),
       ],
       selected: {playerCount},
+      // A check mark would wrap the labels in a narrow window, so the
+      // selected option stands out with a darker fill instead, which
+      // contrasts with the others by more than 3:1.
       showSelectedIcon: false,
+      style: SegmentedButton.styleFrom(
+        selectedBackgroundColor: colorScheme.secondary,
+        selectedForegroundColor: colorScheme.onSecondary,
+      ),
       onSelectionChanged:
           onChanged == null ? null : (selection) => onChanged(selection.single),
     );
