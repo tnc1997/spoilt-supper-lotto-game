@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_engine/game_engine.dart' as engine;
 import 'package:material_ui/material_ui.dart';
@@ -164,7 +165,7 @@ void main() {
 
           expect(
             textThemeOf(tester).displayLarge?.fontFamily,
-            startsWith('Caprasimo'),
+            'Caprasimo',
           );
         },
       );
@@ -176,8 +177,35 @@ void main() {
 
           expect(
             textThemeOf(tester).labelLarge?.fontFamily,
-            startsWith('Fredoka'),
+            'Fredoka',
           );
+        },
+      );
+    },
+  );
+
+  group(
+    'addFontLicenses',
+    () {
+      testWidgets(
+        "adds the fonts' licences to the license registry",
+        (tester) async {
+          LicenseRegistry.reset();
+          addFontLicenses();
+
+          final licenses =
+              (await tester.runAsync(() => LicenseRegistry.licenses.toList()))!;
+
+          for (final family in ['Caprasimo', 'Fredoka']) {
+            final license = licenses.singleWhere(
+              (license) => license.packages.contains(family),
+            );
+
+            expect(
+              license.paragraphs.map((paragraph) => paragraph.text).join('\n'),
+              contains('SIL Open Font License, Version 1.1'),
+            );
+          }
         },
       );
     },
