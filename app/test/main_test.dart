@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_engine/game_engine.dart' as engine;
 import 'package:material_ui/material_ui.dart';
 import 'package:spoilt_supper_lotto_game/card_images.dart';
 import 'package:spoilt_supper_lotto_game/card_images_data.dart';
+import 'package:spoilt_supper_lotto_game/focus_outline.dart';
 import 'package:spoilt_supper_lotto_game/game_scope.dart';
 import 'package:spoilt_supper_lotto_game/game_screen.dart';
 import 'package:spoilt_supper_lotto_game/home_screen.dart';
@@ -178,6 +180,33 @@ void main() {
             textThemeOf(tester).labelLarge?.fontFamily,
             startsWith('Fredoka'),
           );
+        },
+      );
+
+      testWidgets(
+        'outlines a button while it has keyboard focus',
+        (tester) async {
+          /// Returns the side of the play button's outline.
+          BorderSide playButtonSide() {
+            final material = tester.widget<Material>(
+              find.descendant(
+                of: find.widgetWithText(FilledButton, 'Play'),
+                matching: find.byType(Material),
+              ),
+            );
+            return (material.shape! as OutlinedBorder).side;
+          }
+
+          await tester.pumpWidget(const MyApp());
+
+          expect(playButtonSide(), BorderSide.none);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+
+          final colorScheme =
+              Theme.of(tester.element(find.byType(HomeScreen))).colorScheme;
+          expect(playButtonSide(), focusOutline(colorScheme));
         },
       );
     },
