@@ -33,11 +33,13 @@ class PlayerCountSelector extends StatelessWidget {
             count++)
           ButtonSegment(
             value: count,
-            label: Text('$count players'),
+            // Just the number, under the "How many players?" heading, so the
+            // labels stay on one line beside the selected option's check
+            // mark in a narrow window. Screen readers still hear "players".
+            label: Text('$count', semanticsLabel: '$count players'),
           ),
       ],
       selected: {playerCount},
-      showSelectedIcon: false,
       onSelectionChanged:
           onChanged == null ? null : (selection) => onChanged(selection.single),
     );
