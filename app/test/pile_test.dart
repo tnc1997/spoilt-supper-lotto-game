@@ -267,15 +267,10 @@ void main() {
 
           /// Returns the border drawn around the pile's card.
           BoxBorder? cardBorder() {
-            final decoratedBox = tester.widget<DecoratedBox>(
-              find
-                  .ancestor(
-                    of: find.byKey(cardKey),
-                    matching: find.byType(DecoratedBox),
-                  )
-                  .first,
-            );
-            return (decoratedBox.decoration as BoxDecoration).border;
+            final decoration = tester
+                .widget<Container>(find.byKey(cardKey))
+                .foregroundDecoration! as BoxDecoration;
+            return decoration.border;
           }
 
           expect(cardBorder(), isNull);

@@ -68,8 +68,7 @@ class _PileState extends State<Pile> {
   @override
   Widget build(BuildContext context) {
     final card = widget.card;
-    final count = widget.count;
-    final countLabel = count == 1 ? '1 card' : '$count cards';
+    final countLabel = widget.count == 1 ? '1 card' : '${widget.count} cards';
 
     return Semantics(
       container: true,
@@ -80,47 +79,41 @@ class _PileState extends State<Pile> {
         mainAxisSize: MainAxisSize.min,
         spacing: 8,
         children: [
-          // Outlines the card while the pile has keyboard focus, since the
-          // ink's focus highlight is too faint to see.
-          DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
+          Container(
+            key: widget.cardKey,
+            width: widget.cardWidth,
+            // Rings the card while the pile has keyboard focus, since the
+            // ink's focus highlight is too faint to see. Always decorated,
+            // only changing the border, since adding or removing the
+            // decoration would rebuild the ink below and lose its focus.
+            foregroundDecoration: BoxDecoration(
               border: _focused
                   ? Border.fromBorderSide(
                       focusOutline(Theme.of(context).colorScheme),
                     )
                   : null,
             ),
-            child: SizedBox(
-              key: widget.cardKey,
-              width: widget.cardWidth,
-              // Takes its size, in the card's shape, from the pile.
-              child: Stack(
-                children: [
-                  card == null
-                      // Leaves the label and count to say that the pile is
-                      // empty, rather than the empty slot's "Empty".
-                      ? const ExcludeSemantics(
-                          child: EmptySlot(label: 'Empty'),
-                        )
-                      : CardFrame(child: card),
-                  // Lies over the pile, so that its ink and focus highlight
-                  // show on top of the card rather than behind it.
-                  Positioned.fill(
-                    child: Material(
-                      type: MaterialType.transparency,
-                      child: InkWell(
-                        onTap: widget.onTap,
-                        onFocusChange: (focused) {
-                          setState(() {
-                            _focused = focused;
-                          });
-                        },
-                      ),
+            // Takes its size, in the card's shape, from the pile.
+            child: Stack(
+              children: [
+                card == null
+                    // Leaves the label and count to say that the pile is
+                    // empty, rather than the empty slot's "Empty".
+                    ? const ExcludeSemantics(child: EmptySlot(label: 'Empty'))
+                    : CardFrame(child: card),
+                // Lies over the pile, so that its ink and focus highlight
+                // show on top of the card rather than behind it.
+                Positioned.fill(
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      onTap: widget.onTap,
+                      onFocusChange: (focused) =>
+                          setState(() => _focused = focused),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           Text(countLabel, style: Theme.of(context).textTheme.labelLarge),
