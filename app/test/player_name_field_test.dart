@@ -210,27 +210,6 @@ void main() {
           );
         },
       );
-
-      testWidgets(
-        "doesn't announce the characters remaining while typing",
-        (tester) async {
-          await pumpField(tester);
-          await tester.showKeyboard(find.byType(TextField));
-          await tester.enterText(find.byType(TextField), 'Alex');
-          await tester.pump();
-
-          expect(
-            find.bySemanticsLabel(RegExp('characters? remaining')),
-            findsNothing,
-          );
-          expect(
-            find.semantics.byPredicate(
-              (node) => node.getSemanticsData().flagsCollection.isLiveRegion,
-            ),
-            findsNothing,
-          );
-        },
-      );
     },
   );
 }

@@ -72,10 +72,6 @@ class PlayerNameField extends StatelessWidget {
           helperText: 'Optional',
           errorText: errorText,
           errorMaxLines: 2,
-          // Hides the counter, which screen readers would otherwise
-          // announce on every keystroke, while maxLength still limits the
-          // name.
-          counterText: '',
         ),
         maxLength: maxLength,
         textCapitalization: TextCapitalization.words,
