@@ -8,8 +8,6 @@ import 'home_screen.dart';
 import 'setup_screen.dart';
 
 void main() {
-  // Adds the licences of the bundled fonts to the [LicenseRegistry], so
-  // that they're shown on the licences page.
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(
       ['Caprasimo'],
