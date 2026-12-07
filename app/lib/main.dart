@@ -8,13 +8,8 @@ import 'home_screen.dart';
 import 'setup_screen.dart';
 
 void main() {
-  addFontLicenses();
-  runApp(const MyApp());
-}
-
-/// Adds the licences of the bundled fonts to the [LicenseRegistry], so that
-/// they're shown on the licences page.
-void addFontLicenses() {
+  // Adds the licences of the bundled fonts to the [LicenseRegistry], so
+  // that they're shown on the licences page.
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(
       ['Caprasimo'],
@@ -25,6 +20,8 @@ void addFontLicenses() {
       await rootBundle.loadString('assets/fonts/fredoka/OFL.txt'),
     );
   });
+
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {

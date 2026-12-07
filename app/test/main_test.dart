@@ -8,6 +8,7 @@ import 'package:spoilt_supper_lotto_game/game_scope.dart';
 import 'package:spoilt_supper_lotto_game/game_screen.dart';
 import 'package:spoilt_supper_lotto_game/home_screen.dart';
 import 'package:spoilt_supper_lotto_game/main.dart';
+import 'package:spoilt_supper_lotto_game/main.dart' as app;
 import 'package:spoilt_supper_lotto_game/setup_screen.dart';
 
 void main() {
@@ -185,13 +186,13 @@ void main() {
   );
 
   group(
-    'addFontLicenses',
+    'main',
     () {
       testWidgets(
         "adds the fonts' licences to the license registry",
         (tester) async {
           LicenseRegistry.reset();
-          addFontLicenses();
+          app.main();
 
           final licenses =
               (await tester.runAsync(() => LicenseRegistry.licenses.toList()))!;
