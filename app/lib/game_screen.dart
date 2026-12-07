@@ -71,13 +71,27 @@ class _GameScreenState extends State<GameScreen> {
         [for (final name in widget.playerNames) engine.Player(name: name)],
         random: widget.random,
       ),
-    );
+    )..addListener(_unfocus);
   }
 
   @override
   void dispose() {
     _notifier.dispose();
     super.dispose();
+  }
+
+  /// Takes keyboard focus off the screen's controls when a move is made,
+  /// leaving nothing on the screen with it, so that the next Tab starts
+  /// from the top of the screen.
+  ///
+  /// Otherwise, the control the player has just used would be disabled
+  /// with focus on it, and focus would fall back to the app bar's back
+  /// button, which a second press of Enter would then press.
+  void _unfocus() {
+    // Unfocuses the screen's focused control, if any, rather than the
+    // primary focus, which after an earlier move is the screen's scope,
+    // and unfocusing that would move focus out of the screen.
+    FocusScope.of(context).focusedChild?.unfocus();
   }
 
   @override
