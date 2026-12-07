@@ -24,22 +24,16 @@ class PlayerNameField extends StatelessWidget {
   /// the same name, or `null` if there isn't one.
   final String? errorText;
 
-  /// Whether to announce [errorText] to screen readers as it appears,
-  /// rather than only show it, such as `false` when another field shows
-  /// an error at the same time and announces it instead.
-  final bool announceError;
-
   /// Shows a field for the name of the player numbered [number], counting
   /// from 1, with the name typed into it held by [controller], the
   /// keyboard's action button doing [textInputAction], and [errorText]
-  /// shown under it, announced as it appears if [announceError] is true.
+  /// shown under it.
   const PlayerNameField({
     super.key,
     required this.number,
     required this.controller,
     this.textInputAction = TextInputAction.next,
     this.errorText,
-    this.announceError = true,
   }) : assert(number >= 1);
 
   /// Returns the default name of the player numbered [number], counting
@@ -76,19 +70,8 @@ class PlayerNameField extends StatelessWidget {
           border: const OutlineInputBorder(),
           labelText: defaultNameOf(number),
           helperText: 'Optional',
-          // Shown as a live region, rather than with errorText, so screen
-          // readers announce it once as it appears, and read it once
-          // rather than also as the field's hint.
-          error: errorText == null
-              ? null
-              : Semantics(
-                  liveRegion: announceError,
-                  child: Text(
-                    errorText!,
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 2,
-                  ),
-                ),
+          errorText: errorText,
+          errorMaxLines: 2,
           // Hides the counter, which screen readers would otherwise
           // announce on every keystroke, while maxLength still limits the
           // name.

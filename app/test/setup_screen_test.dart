@@ -235,49 +235,9 @@ void main() {
           await tester.pump();
 
           expect(nameErrorsOf(tester), [
+            'Another player is called sam. Add an initial to tell them apart.',
             'Another player is called Sam. Add an initial to tell them apart.',
-            'Another player is called sam. Add an initial to tell them apart.',
           ]);
-        },
-      );
-
-      testWidgets(
-        'announces a clash once, on the last field with the error',
-        (tester) async {
-          await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
-          await tester.tap(find.text('4 players'));
-          await tester.pump();
-          await tester.enterText(nameFieldOf(1), 'Sam');
-          await tester.enterText(nameFieldOf(2), 'Alex');
-          await tester.enterText(nameFieldOf(3), 'sam');
-          await tester.enterText(nameFieldOf(4), 'alex');
-          await tester.pump();
-
-          expect(
-            tester
-                .widgetList<PlayerNameField>(find.byType(PlayerNameField))
-                .map((field) => field.announceError)
-                .toList(),
-            [false, false, true, true],
-          );
-        },
-      );
-
-      testWidgets(
-        "doesn't change an error as the other player changes the case of "
-        'their name',
-        (tester) async {
-          await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
-          await tester.enterText(nameFieldOf(1), 'Sam');
-          await tester.enterText(nameFieldOf(2), 'sam');
-          await tester.pump();
-          await tester.enterText(nameFieldOf(1), 'SAM');
-          await tester.pump();
-
-          expect(
-            nameErrorsOf(tester)[1],
-            'Another player is called sam. Add an initial to tell them apart.',
-          );
         },
       );
 

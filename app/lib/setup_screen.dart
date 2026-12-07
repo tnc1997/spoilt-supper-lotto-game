@@ -101,7 +101,6 @@ class _SetupScreenState extends State<SetupScreen> {
               ListenableBuilder(
                 listenable: Listenable.merge(_nameControllers),
                 builder: (context, child) {
-                  final names = playerNames;
                   final errors = _nameErrors;
                   final onStart = widget.onStart;
 
@@ -125,8 +124,6 @@ class _SetupScreenState extends State<SetupScreen> {
                                     ? TextInputAction.done
                                     : TextInputAction.next,
                                 errorText: errors[index],
-                                announceError:
-                                    _announcesErrorOf(names, errors, index),
                               ),
                           ],
                         ),
@@ -164,38 +161,13 @@ class _SetupScreenState extends State<SetupScreen> {
     );
   }
 
-  /// Whether the name field of the player at [index] in [names] announces
-  /// its error in [errors] as it appears.
-  ///
-  /// Every field in a clash shows an error in the same frame, so only the
-  /// last field with an error for that name announces it, and the clash is
-  /// announced once rather than once per field.
-  static bool _announcesErrorOf(
-    List<String> names,
-    List<String?> errors,
-    int index,
-  ) {
-    for (var other = index + 1; other < names.length; other++) {
-      if (errors[other] != null &&
-          PlayerNameField.isSameName(names[index], names[other])) {
-        return false;
-      }
-    }
-
-    return true;
-  }
-
   /// Returns the error to show for the player at [index] in [names] if
   /// another player has the same name, or `null` if none does.
-  ///
-  /// The error quotes this player's name rather than the other player's,
-  /// which may differ in case, so it only changes as this name does, and
-  /// isn't announced again as the other player changes the case of theirs.
   static String? _duplicateErrorOf(List<String> names, int index) {
     for (var other = 0; other < names.length; other++) {
       if (other != index &&
           PlayerNameField.isSameName(names[index], names[other])) {
-        return 'Another player is called ${names[index]}. '
+        return 'Another player is called ${names[other]}. '
             'Add an initial to tell them apart.';
       }
     }

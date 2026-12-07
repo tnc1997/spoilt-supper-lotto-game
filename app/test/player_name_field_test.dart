@@ -15,7 +15,6 @@ void main() {
         int number = 1,
         TextInputAction textInputAction = TextInputAction.next,
         String? errorText,
-        bool announceError = true,
       }) async {
         final controller = TextEditingController();
         addTearDown(controller.dispose);
@@ -28,7 +27,6 @@ void main() {
                 controller: controller,
                 textInputAction: textInputAction,
                 errorText: errorText,
-                announceError: announceError,
               ),
             ),
           ),
@@ -184,40 +182,6 @@ void main() {
       );
 
       testWidgets(
-        'announces the error as it appears',
-        (tester) async {
-          await pumpField(tester, errorText: 'Another player is called Sam.');
-
-          expect(
-            tester.getSemantics(find.text('Another player is called Sam.')),
-            isSemantics(
-              label: 'Another player is called Sam.',
-              isLiveRegion: true,
-            ),
-          );
-        },
-      );
-
-      testWidgets(
-        "doesn't announce the error when told not to",
-        (tester) async {
-          await pumpField(
-            tester,
-            errorText: 'Another player is called Sam.',
-            announceError: false,
-          );
-
-          expect(
-            tester.getSemantics(find.text('Another player is called Sam.')),
-            isSemantics(
-              label: 'Another player is called Sam.',
-              isLiveRegion: false,
-            ),
-          );
-        },
-      );
-
-      testWidgets(
         'marks the field as invalid while it shows an error',
         (tester) async {
           await pumpField(tester, errorText: 'Another player is called Sam.');
@@ -243,22 +207,6 @@ void main() {
               isTextField: true,
               validationResult: SemanticsValidationResult.valid,
             ),
-          );
-        },
-      );
-
-      testWidgets(
-        'reads the error once when the field is reached',
-        (tester) async {
-          await pumpField(tester, errorText: 'Another player is called Sam.');
-
-          expect(
-            find.bySemanticsLabel('Another player is called Sam.'),
-            findsOneWidget,
-          );
-          expect(
-            tester.getSemantics(find.byType(EditableText)),
-            isSemantics(label: 'Player 1', hint: '', isTextField: true),
           );
         },
       );
