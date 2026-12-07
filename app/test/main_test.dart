@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_engine/game_engine.dart' as engine;
@@ -9,6 +10,7 @@ import 'package:spoilt_supper_lotto_game/game_scope.dart';
 import 'package:spoilt_supper_lotto_game/game_screen.dart';
 import 'package:spoilt_supper_lotto_game/home_screen.dart';
 import 'package:spoilt_supper_lotto_game/main.dart';
+import 'package:spoilt_supper_lotto_game/main.dart' as app;
 import 'package:spoilt_supper_lotto_game/setup_screen.dart';
 
 void main() {
@@ -166,7 +168,7 @@ void main() {
 
           expect(
             textThemeOf(tester).displayLarge?.fontFamily,
-            startsWith('Caprasimo'),
+            'Caprasimo',
           );
         },
       );
@@ -178,7 +180,7 @@ void main() {
 
           expect(
             textThemeOf(tester).labelLarge?.fontFamily,
-            startsWith('Fredoka'),
+            'Fredoka',
           );
         },
       );
@@ -207,6 +209,33 @@ void main() {
           final colorScheme =
               Theme.of(tester.element(find.byType(HomeScreen))).colorScheme;
           expect(playButtonSide(), focusOutline(colorScheme));
+        },
+      );
+    },
+  );
+
+  group(
+    'main',
+    () {
+      testWidgets(
+        "adds the fonts' licences to the license registry",
+        (tester) async {
+          LicenseRegistry.reset();
+          app.main();
+
+          final licenses =
+              (await tester.runAsync(() => LicenseRegistry.licenses.toList()))!;
+
+          for (final family in ['Caprasimo', 'Fredoka']) {
+            final license = licenses.singleWhere(
+              (license) => license.packages.contains(family),
+            );
+
+            expect(
+              license.paragraphs.map((paragraph) => paragraph.text).join('\n'),
+              contains('SIL Open Font License, Version 1.1'),
+            );
+          }
         },
       );
     },

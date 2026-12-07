@@ -34,7 +34,6 @@ dependencies:
     sdk: flutter
   game_engine:
     path: ../packages/game_engine
-  google_fonts: ^8.2.1
   material_ui: ^1.2.0
 
 dev_dependencies:
@@ -54,6 +53,18 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/fonts/caprasimo/OFL.txt
+    - assets/fonts/fredoka/OFL.txt
+
+  fonts:
+    - family: Caprasimo
+      fonts:
+        - asset: assets/fonts/caprasimo/Caprasimo-Regular.ttf
+    - family: Fredoka
+      fonts:
+        - asset: assets/fonts/fredoka/Fredoka-Regular.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:
