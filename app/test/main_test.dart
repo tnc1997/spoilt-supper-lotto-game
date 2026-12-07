@@ -1,12 +1,16 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_engine/game_engine.dart' as engine;
 import 'package:material_ui/material_ui.dart';
 import 'package:spoilt_supper_lotto_game/card_images.dart';
 import 'package:spoilt_supper_lotto_game/card_images_data.dart';
+import 'package:spoilt_supper_lotto_game/focus_outline.dart';
 import 'package:spoilt_supper_lotto_game/game_scope.dart';
 import 'package:spoilt_supper_lotto_game/game_screen.dart';
 import 'package:spoilt_supper_lotto_game/home_screen.dart';
 import 'package:spoilt_supper_lotto_game/main.dart';
+import 'package:spoilt_supper_lotto_game/main.dart' as app;
 import 'package:spoilt_supper_lotto_game/setup_screen.dart';
 
 void main() {
@@ -164,7 +168,7 @@ void main() {
 
           expect(
             textThemeOf(tester).displayLarge?.fontFamily,
-            startsWith('Caprasimo'),
+            'Caprasimo',
           );
         },
       );
@@ -176,8 +180,62 @@ void main() {
 
           expect(
             textThemeOf(tester).labelLarge?.fontFamily,
-            startsWith('Fredoka'),
+            'Fredoka',
           );
+        },
+      );
+
+      testWidgets(
+        'outlines a button while it has keyboard focus',
+        (tester) async {
+          /// Returns the side of the play button's outline.
+          BorderSide playButtonSide() {
+            final material = tester.widget<Material>(
+              find.descendant(
+                of: find.widgetWithText(FilledButton, 'Play'),
+                matching: find.byType(Material),
+              ),
+            );
+            return (material.shape! as OutlinedBorder).side;
+          }
+
+          await tester.pumpWidget(const MyApp());
+
+          expect(playButtonSide(), BorderSide.none);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+
+          final colorScheme =
+              Theme.of(tester.element(find.byType(HomeScreen))).colorScheme;
+          expect(playButtonSide(), focusOutline(colorScheme));
+        },
+      );
+    },
+  );
+
+  group(
+    'main',
+    () {
+      testWidgets(
+        "adds the fonts' licences to the license registry",
+        (tester) async {
+          LicenseRegistry.reset();
+          app.main();
+
+          final licenses =
+              (await tester.runAsync(() => LicenseRegistry.licenses.toList()))!;
+
+          for (final family in ['Caprasimo', 'Fredoka']) {
+            final license = licenses.singleWhere(
+              (license) => license.packages.contains(family),
+            );
+
+            expect(
+              license.paragraphs.map((paragraph) => paragraph.text).join('\n'),
+              contains('SIL Open Font License, Version 1.1'),
+            );
+          }
         },
       );
     },

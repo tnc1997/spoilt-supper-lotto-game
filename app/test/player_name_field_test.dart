@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spoilt_supper_lotto_game/player_name_field.dart';
@@ -177,6 +178,36 @@ void main() {
 
           expect(find.text('Another player is called Sam.'), findsOneWidget);
           expect(find.text('Optional'), findsNothing);
+        },
+      );
+
+      testWidgets(
+        'marks the field as invalid while it shows an error',
+        (tester) async {
+          await pumpField(tester, errorText: 'Another player is called Sam.');
+
+          expect(
+            tester.getSemantics(find.byType(EditableText)),
+            isSemantics(
+              isTextField: true,
+              validationResult: SemanticsValidationResult.invalid,
+            ),
+          );
+        },
+      );
+
+      testWidgets(
+        'marks the field as valid without an error',
+        (tester) async {
+          await pumpField(tester);
+
+          expect(
+            tester.getSemantics(find.byType(EditableText)),
+            isSemantics(
+              isTextField: true,
+              validationResult: SemanticsValidationResult.valid,
+            ),
+          );
         },
       );
     },

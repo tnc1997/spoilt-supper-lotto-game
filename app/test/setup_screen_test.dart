@@ -104,7 +104,7 @@ void main() {
         'chooses the number of players tapped',
         (tester) async {
           await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
-          await tester.tap(find.text('3 players'));
+          await tester.tap(find.text('3'));
           await tester.pump();
 
           expect(playerCountOf(tester), 3);
@@ -133,7 +133,7 @@ void main() {
 
           expect(numbersOfNameFields(tester), [1, 2]);
 
-          await tester.tap(find.text('4 players'));
+          await tester.tap(find.text('4'));
           await tester.pump();
 
           expect(numbersOfNameFields(tester), [1, 2, 3, 4]);
@@ -144,15 +144,15 @@ void main() {
         'keeps the names typed when the number of players changes',
         (tester) async {
           await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
-          await tester.tap(find.text('3 players'));
+          await tester.tap(find.text('3'));
           await tester.pump();
           await tester.enterText(nameFieldOf(3), 'Sam');
-          await tester.tap(find.text('2 players'));
+          await tester.tap(find.text('2'));
           await tester.pump();
 
           expect(numbersOfNameFields(tester), [1, 2]);
 
-          await tester.tap(find.text('3 players'));
+          await tester.tap(find.text('3'));
           await tester.pump();
 
           expect(
@@ -166,7 +166,7 @@ void main() {
         'moves to the next field from every name field but the last',
         (tester) async {
           await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
-          await tester.tap(find.text('3 players'));
+          await tester.tap(find.text('3'));
           await tester.pump();
 
           expect(
@@ -186,7 +186,7 @@ void main() {
         'starts with each player playing, with the default name if none is typed',
         (tester) async {
           final starts = await pumpSetupScreen(tester);
-          await tester.tap(find.text('3 players'));
+          await tester.tap(find.text('3'));
           await tester.pump();
           await tester.enterText(nameFieldOf(1), 'Alex');
           await tapStart(tester);
@@ -201,10 +201,10 @@ void main() {
         'starts without the players no longer playing',
         (tester) async {
           final starts = await pumpSetupScreen(tester);
-          await tester.tap(find.text('3 players'));
+          await tester.tap(find.text('3'));
           await tester.pump();
           await tester.enterText(nameFieldOf(3), 'Sam');
-          await tester.tap(find.text('2 players'));
+          await tester.tap(find.text('2'));
           await tester.pump();
           await tapStart(tester);
 
@@ -274,11 +274,11 @@ void main() {
         'ignores the names of players no longer playing',
         (tester) async {
           await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
-          await tester.tap(find.text('3 players'));
+          await tester.tap(find.text('3'));
           await tester.pump();
           await tester.enterText(nameFieldOf(1), 'Sam');
           await tester.enterText(nameFieldOf(3), 'Sam');
-          await tester.tap(find.text('2 players'));
+          await tester.tap(find.text('2'));
           await tester.pump();
 
           expect(nameErrorsOf(tester), [null, null]);

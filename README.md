@@ -279,6 +279,9 @@ A short summary of the decisions that shape this codebase — see
   these files.
 - Contributors **must not** submit copyrighted third-party art, scans, or
   trademarked assets to this repository.
+- The Caprasimo and Fredoka fonts in `app/assets/fonts/` are third-party
+  fonts licensed under the SIL Open Font License 1.1; see the `OFL.txt`
+  beside each font.
 
 ---
 

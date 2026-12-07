@@ -1,12 +1,25 @@
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'card_images.dart';
+import 'focus_outline.dart';
 import 'game_screen.dart';
 import 'home_screen.dart';
 import 'setup_screen.dart';
 
 void main() {
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      ['Caprasimo'],
+      await rootBundle.loadString('assets/fonts/caprasimo/OFL.txt'),
+    );
+    yield LicenseEntryWithLineBreaks(
+      ['Fredoka'],
+      await rootBundle.loadString('assets/fonts/fredoka/OFL.txt'),
+    );
+  });
+
   runApp(const MyApp());
 }
 
@@ -16,30 +29,42 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: Colors.red,
+      dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+    );
+
     return CardImages(
       child: MaterialApp(
         title: 'Spoilt Supper',
         theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: Colors.red,
-            dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+          colorScheme: colorScheme,
+          // Shows Material 3's focus ring around the buttons while they have
+          // keyboard focus, since Flutter only draws a faint overlay. Not
+          // for the segmented button, whose side is shared by every segment
+          // and the dividers between them, so it can't ring one segment.
+          filledButtonTheme: FilledButtonThemeData(
+            style: ButtonStyle(side: focusOutlineSide(colorScheme)),
+          ),
+          outlinedButtonTheme: OutlinedButtonThemeData(
+            style: ButtonStyle(side: focusOutlineSide(colorScheme)),
           ),
           textTheme: TextTheme(
-            displayLarge: GoogleFonts.caprasimo(),
-            displayMedium: GoogleFonts.caprasimo(),
-            displaySmall: GoogleFonts.caprasimo(),
-            headlineLarge: GoogleFonts.fredoka(),
-            headlineMedium: GoogleFonts.fredoka(),
-            headlineSmall: GoogleFonts.fredoka(),
-            titleLarge: GoogleFonts.fredoka(),
-            titleMedium: GoogleFonts.fredoka(),
-            titleSmall: GoogleFonts.fredoka(),
-            bodyLarge: GoogleFonts.fredoka(),
-            bodyMedium: GoogleFonts.fredoka(),
-            bodySmall: GoogleFonts.fredoka(),
-            labelLarge: GoogleFonts.fredoka(),
-            labelMedium: GoogleFonts.fredoka(),
-            labelSmall: GoogleFonts.fredoka(),
+            displayLarge: TextStyle(fontFamily: 'Caprasimo'),
+            displayMedium: TextStyle(fontFamily: 'Caprasimo'),
+            displaySmall: TextStyle(fontFamily: 'Caprasimo'),
+            headlineLarge: TextStyle(fontFamily: 'Fredoka'),
+            headlineMedium: TextStyle(fontFamily: 'Fredoka'),
+            headlineSmall: TextStyle(fontFamily: 'Fredoka'),
+            titleLarge: TextStyle(fontFamily: 'Fredoka'),
+            titleMedium: TextStyle(fontFamily: 'Fredoka'),
+            titleSmall: TextStyle(fontFamily: 'Fredoka'),
+            bodyLarge: TextStyle(fontFamily: 'Fredoka'),
+            bodyMedium: TextStyle(fontFamily: 'Fredoka'),
+            bodySmall: TextStyle(fontFamily: 'Fredoka'),
+            labelLarge: TextStyle(fontFamily: 'Fredoka'),
+            labelMedium: TextStyle(fontFamily: 'Fredoka'),
+            labelSmall: TextStyle(fontFamily: 'Fredoka'),
           ),
         ),
         home: Builder(
