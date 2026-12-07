@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Lets a player optionally type their name, falling back to a default
@@ -56,18 +57,26 @@ class PlayerNameField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      decoration: InputDecoration(
-        border: const OutlineInputBorder(),
-        labelText: defaultNameOf(number),
-        helperText: 'Optional',
-        errorText: errorText,
-        errorMaxLines: 2,
+    // Marks the field as invalid while it shows an error, as a FormField
+    // does, so screen readers say so when the field is reached, such as
+    // with aria-invalid on the web.
+    return Semantics(
+      validationResult: errorText == null
+          ? SemanticsValidationResult.valid
+          : SemanticsValidationResult.invalid,
+      child: TextField(
+        controller: controller,
+        decoration: InputDecoration(
+          border: const OutlineInputBorder(),
+          labelText: defaultNameOf(number),
+          helperText: 'Optional',
+          errorText: errorText,
+          errorMaxLines: 2,
+        ),
+        maxLength: maxLength,
+        textCapitalization: TextCapitalization.words,
+        textInputAction: textInputAction,
       ),
-      maxLength: maxLength,
-      textCapitalization: TextCapitalization.words,
-      textInputAction: textInputAction,
     );
   }
 }
