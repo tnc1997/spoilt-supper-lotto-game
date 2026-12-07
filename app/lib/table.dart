@@ -21,23 +21,13 @@ class Table extends StatelessWidget {
   /// find where to go when it's discarded.
   final GlobalKey discardPileKey;
 
-  /// The focus node of the draw pile, or `null` for it to have its own.
-  final FocusNode? drawPileFocusNode;
-
-  /// The focus node of the discard pile, or `null` for it to have its own.
-  final FocusNode? discardPileFocusNode;
-
   /// Shows [player]'s plate, with [plateKey], above the piles and the drawn
-  /// card, with the discard pile's top card shown with [discardPileKey],
-  /// and the piles focused with [drawPileFocusNode] and
-  /// [discardPileFocusNode].
+  /// card, with the discard pile's top card shown with [discardPileKey].
   const Table({
     super.key,
     required this.player,
     required this.plateKey,
     required this.discardPileKey,
-    this.drawPileFocusNode,
-    this.discardPileFocusNode,
   });
 
   @override
@@ -53,11 +43,8 @@ class Table extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 24,
           children: [
-            DrawPile(focusNode: drawPileFocusNode),
-            DiscardPile(
-              cardKey: discardPileKey,
-              focusNode: discardPileFocusNode,
-            ),
+            const DrawPile(),
+            DiscardPile(cardKey: discardPileKey),
             DrawnCard(plateKey: plateKey, discardPileKey: discardPileKey),
           ],
         ),

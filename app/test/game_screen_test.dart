@@ -638,6 +638,14 @@ void main() {
             } while (tester.binding.hasScheduledFrame);
           }
 
+          /// Presses Tab [times] times.
+          Future<void> tab(WidgetTester tester, int times) async {
+            for (var i = 0; i < times; i++) {
+              await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+            }
+            await tester.pump();
+          }
+
           /// Finds the pile that the current player of [notifier]'s game
           /// draws from.
           Finder pileToDrawFrom(GameNotifier notifier) {
@@ -672,13 +680,11 @@ void main() {
           }
 
           testWidgets(
-            'stays in the game after a draw, then moves to the pile to draw '
-            'from once the turn ends',
+            'stays off the back button after a draw, with the pile to draw '
+            'from two Tabs away once the turn ends',
             (tester) async {
               final notifier = await pushGame(tester);
-              await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-              await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-              await tester.pump();
+              await tab(tester, 2);
 
               expect(focused(find.byType(DrawPile)), findsOneWidget);
 
@@ -689,37 +695,33 @@ void main() {
               await pumpAndSettleInGame(tester);
 
               expect(find.text("Alex's turn"), findsOneWidget);
+
+              await tab(tester, 2);
+
               expect(focused(pileToDrawFrom(notifier)), findsOneWidget);
-            },
-          );
-
-          testWidgets(
-            'moves to Place after a draw with a choice',
-            (tester) async {
-              final notifier = await pushGame(tester);
-
-              drawUntilChoice(notifier);
-              await tester.pump();
-
-              expect(
-                focused(find.widgetWithText(FilledButton, 'Place')),
-                findsOneWidget,
-              );
             },
           );
 
           for (final action in ['Place', 'Discard']) {
             testWidgets(
-              'moves to the pile to draw from after $action',
+              'stays off the back button after $action, with the pile to '
+              'draw from two Tabs away',
               (tester) async {
                 final notifier = await pushGame(tester);
                 drawUntilChoice(notifier);
                 await tester.pump();
+                await tab(tester, action == 'Place' ? 2 : 3);
 
-                if (action == 'Discard') {
-                  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-                  await tester.pump();
-                }
+                expect(
+                  focused(
+                    find.widgetWithText(
+                      action == 'Place' ? FilledButton : OutlinedButton,
+                      action,
+                    ),
+                  ),
+                  findsOneWidget,
+                );
+
                 await tester.sendKeyEvent(LogicalKeyboardKey.enter);
 
                 expect(notifier.drawnCardPlay, isNotNull);
@@ -731,25 +733,13 @@ void main() {
                   notifier.playedCards.last.play.name,
                   action.toLowerCase(),
                 );
+
+                await tab(tester, 2);
+
                 expect(focused(pileToDrawFrom(notifier)), findsOneWidget);
               },
             );
           }
-
-          testWidgets(
-            'moves to play again once a player has won',
-            (tester) async {
-              final notifier = await pushGame(tester);
-
-              playOut(notifier);
-              await tester.pump();
-
-              expect(
-                focused(find.widgetWithText(FilledButton, 'Play again')),
-                findsOneWidget,
-              );
-            },
-          );
         },
       );
 

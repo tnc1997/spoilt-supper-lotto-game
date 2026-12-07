@@ -62,14 +62,6 @@ class _GameScreenState extends State<GameScreen> {
   /// find where to go when it's discarded.
   final _discardPileKey = GlobalKey();
 
-  final _drawPileFocusNode = FocusNode();
-
-  final _discardPileFocusNode = FocusNode();
-
-  final _placeFocusNode = FocusNode();
-
-  final _playAgainFocusNode = FocusNode();
-
   @override
   void initState() {
     super.initState();
@@ -79,53 +71,27 @@ class _GameScreenState extends State<GameScreen> {
         [for (final name in widget.playerNames) engine.Player(name: name)],
         random: widget.random,
       ),
-    )..addListener(_moveFocus);
+    )..addListener(_unfocus);
   }
 
   @override
   void dispose() {
     _notifier.dispose();
-    _drawPileFocusNode.dispose();
-    _discardPileFocusNode.dispose();
-    _placeFocusNode.dispose();
-    _playAgainFocusNode.dispose();
     super.dispose();
   }
 
-  /// Moves keyboard focus to what the player uses next, once the screen
-  /// has been rebuilt for the move just made: the Place button once they
-  /// have a choice of how to play the card they have drawn, the pile to
-  /// draw from once a turn starts, or the play again button once a player
-  /// has won. Until then, and while there's nothing to use, nothing on the
-  /// screen has it.
+  /// Takes keyboard focus off the screen's controls when a move is made,
+  /// leaving nothing on the screen with it, so that the next Tab starts
+  /// from the top of the screen.
   ///
   /// Otherwise, the control the player has just used would be disabled
   /// with focus on it, and focus would fall back to the app bar's back
-  /// button.
-  void _moveFocus() {
+  /// button, which a second press of Enter would then press.
+  void _unfocus() {
     // Unfocuses the screen's focused control, if any, rather than the
     // primary focus, which after an earlier move is the screen's scope,
     // and unfocusing that would move focus out of the screen.
     FocusScope.of(context).focusedChild?.unfocus();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
-        return;
-      }
-
-      final game = _notifier.game;
-
-      if (game.isGameOver) {
-        _playAgainFocusNode.requestFocus();
-      } else if (game.drawnCard == null) {
-        (game.canDrawFromDrawPile ? _drawPileFocusNode : _discardPileFocusNode)
-            .requestFocus();
-      } else if (game.canPlaceDrawnCard &&
-          game.canDiscardDrawnCard &&
-          _notifier.drawnCardPlay == null) {
-        _placeFocusNode.requestFocus();
-      }
-    });
   }
 
   @override
@@ -185,8 +151,6 @@ class _GameScreenState extends State<GameScreen> {
                           player: player,
                           plateKey: _plateKey,
                           discardPileKey: _discardPileKey,
-                          drawPileFocusNode: _drawPileFocusNode,
-                          discardPileFocusNode: _discardPileFocusNode,
                         ),
                       ),
                     ),
@@ -195,12 +159,11 @@ class _GameScreenState extends State<GameScreen> {
                     // so that they're easy to tap.
                     if (game.isGameOver)
                       FilledButton(
-                        focusNode: _playAgainFocusNode,
                         onPressed: widget.onPlayAgain,
                         child: const Text('Play again'),
                       )
                     else
-                      DrawnCardActions(placeFocusNode: _placeFocusNode),
+                      const DrawnCardActions(),
                   ],
                 ),
               ),

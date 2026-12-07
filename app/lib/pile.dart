@@ -44,14 +44,9 @@ class Pile extends StatefulWidget {
   /// as wide as the count below it, if that's wider, with [card] centred.
   final GlobalKey? cardKey;
 
-  /// The focus node of the pile's button, e.g. for moving keyboard focus to
-  /// it, or `null` for the button to have its own.
-  final FocusNode? focusNode;
-
   /// Shows a pile labelled [label], with [count] cards in it and [card] on
   /// top, [cardWidth] logical pixels wide, that calls [onTap] when tapped,
-  /// with its card's area keyed with [cardKey] and its button focused with
-  /// [focusNode].
+  /// with its card's area keyed with [cardKey].
   const Pile({
     super.key,
     required this.label,
@@ -60,7 +55,6 @@ class Pile extends StatefulWidget {
     required this.onTap,
     this.cardWidth = 120,
     this.cardKey,
-    this.focusNode,
   });
 
   @override
@@ -114,7 +108,6 @@ class _PileState extends State<Pile> {
                     type: MaterialType.transparency,
                     child: InkWell(
                       onTap: widget.onTap,
-                      focusNode: widget.focusNode,
                       onFocusChange: (focused) =>
                           setState(() => _focused = focused),
                     ),
