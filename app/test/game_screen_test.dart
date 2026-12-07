@@ -624,15 +624,17 @@ void main() {
           }
 
           /// Pumps frames until the drawn card has been played, checking on
-          /// each that keyboard focus is in the game, not on the back
-          /// button.
+          /// each that keyboard focus is on the game's route, on a control
+          /// or on nothing, but not on the back button.
           Future<void> pumpAndSettleInGame(WidgetTester tester) async {
+            final scope =
+                FocusScope.of(tester.element(find.byType(GameScreen)));
+
             do {
               await tester.pump(const Duration(milliseconds: 50));
 
-              expect(FocusManager.instance.primaryFocus, isNotNull);
+              expect(FocusManager.instance.primaryFocus?.nearestScope, scope);
               expect(focused(find.byType(BackButton)), findsNothing);
-              expect(focused(find.byType(GameScreen)), findsOneWidget);
             } while (tester.binding.hasScheduledFrame);
           }
 

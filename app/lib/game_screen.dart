@@ -70,11 +70,6 @@ class _GameScreenState extends State<GameScreen> {
 
   final _playAgainFocusNode = FocusNode();
 
-  /// The focus node of the table, which holds keyboard focus while there's
-  /// nothing for the player to use, e.g. while the drawn card turns over,
-  /// and which Tab skips.
-  final _tableFocusNode = FocusNode(skipTraversal: true);
-
   @override
   void initState() {
     super.initState();
@@ -94,7 +89,6 @@ class _GameScreenState extends State<GameScreen> {
     _discardPileFocusNode.dispose();
     _placeFocusNode.dispose();
     _playAgainFocusNode.dispose();
-    _tableFocusNode.dispose();
     super.dispose();
   }
 
@@ -102,14 +96,17 @@ class _GameScreenState extends State<GameScreen> {
   /// has been rebuilt for the move just made: the Place button once they
   /// have a choice of how to play the card they have drawn, the pile to
   /// draw from once a turn starts, or the play again button once a player
-  /// has won. Until then, and while there's nothing to use, the table holds
-  /// it.
+  /// has won. Until then, and while there's nothing to use, nothing on the
+  /// screen has it.
   ///
   /// Otherwise, the control the player has just used would be disabled
   /// with focus on it, and focus would fall back to the app bar's back
   /// button.
   void _moveFocus() {
-    _tableFocusNode.requestFocus();
+    // Unfocuses the screen's focused control, if any, rather than the
+    // primary focus, which after an earlier move is the screen's scope,
+    // and unfocusing that would move focus out of the screen.
+    FocusScope.of(context).focusedChild?.unfocus();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
@@ -184,18 +181,12 @@ class _GameScreenState extends State<GameScreen> {
                     // piles' cards stay the size of the plate's.
                     Expanded(
                       child: FittedBox(
-                        child: Focus(
-                          focusNode: _tableFocusNode,
-                          // Leaves the table's semantics as they are, since
-                          // it holds focus only while there's nothing to use.
-                          includeSemantics: false,
-                          child: Table(
-                            player: player,
-                            plateKey: _plateKey,
-                            discardPileKey: _discardPileKey,
-                            drawPileFocusNode: _drawPileFocusNode,
-                            discardPileFocusNode: _discardPileFocusNode,
-                          ),
+                        child: Table(
+                          player: player,
+                          plateKey: _plateKey,
+                          discardPileKey: _discardPileKey,
+                          drawPileFocusNode: _drawPileFocusNode,
+                          discardPileFocusNode: _discardPileFocusNode,
                         ),
                       ),
                     ),
