@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'card_frame.dart';
 import 'empty_slot.dart';
+import 'focus_outline.dart';
 
 /// A pile of cards on the table, such as the draw pile or the discard
 /// pile, showing its top [card] with the number of cards in it below.
@@ -9,12 +10,13 @@ import 'empty_slot.dart';
 /// The pile is one button, labelled [label], which takes on the focus state
 /// and tap action of its ink, so a screen reader announces it as it gains
 /// keyboard focus, along with whatever [card] announces and the count below
-/// it, e.g. "Discard pile", "Sausages, Main", "2 cards". Tapping it calls
-/// [onTap], and it is disabled while [onTap] is `null`.
+/// it, e.g. "Discard pile", "Sausages, Main", "2 cards". While it has
+/// keyboard focus, its card is outlined with a [focusOutline]. Tapping it
+/// calls [onTap], and it is disabled while [onTap] is `null`.
 ///
 /// While [card] is `null`, the pile is empty and shows as a plain
 /// card-shaped area.
-class Pile extends StatelessWidget {
+class Pile extends StatefulWidget {
   /// What the pile is announced as, e.g. "Draw pile".
   final String label;
 
@@ -56,22 +58,41 @@ class Pile extends StatelessWidget {
   });
 
   @override
+  State<Pile> createState() => _PileState();
+}
+
+class _PileState extends State<Pile> {
+  /// Whether the pile has keyboard focus.
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
-    final card = this.card;
-    final countLabel = count == 1 ? '1 card' : '$count cards';
+    final card = widget.card;
+    final countLabel = widget.count == 1 ? '1 card' : '${widget.count} cards';
 
     return Semantics(
       container: true,
       button: true,
-      enabled: onTap != null,
-      label: label,
+      enabled: widget.onTap != null,
+      label: widget.label,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: 8,
         children: [
-          SizedBox(
-            key: cardKey,
-            width: cardWidth,
+          Container(
+            key: widget.cardKey,
+            width: widget.cardWidth,
+            // Rings the card while the pile has keyboard focus, since the
+            // ink's focus highlight is too faint to see. Always decorated,
+            // only changing the border, since adding or removing the
+            // decoration would rebuild the ink below and lose its focus.
+            foregroundDecoration: BoxDecoration(
+              border: _focused
+                  ? Border.fromBorderSide(
+                      focusOutline(Theme.of(context).colorScheme),
+                    )
+                  : null,
+            ),
             // Takes its size, in the card's shape, from the pile.
             child: Stack(
               children: [
@@ -85,7 +106,11 @@ class Pile extends StatelessWidget {
                 Positioned.fill(
                   child: Material(
                     type: MaterialType.transparency,
-                    child: InkWell(onTap: onTap),
+                    child: InkWell(
+                      onTap: widget.onTap,
+                      onFocusChange: (focused) =>
+                          setState(() => _focused = focused),
+                    ),
                   ),
                 ),
               ],

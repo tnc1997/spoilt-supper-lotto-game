@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'card_images.dart';
+import 'focus_outline.dart';
 import 'game_screen.dart';
 import 'home_screen.dart';
 import 'setup_screen.dart';
@@ -28,13 +29,25 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: Colors.red,
+      dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+    );
+
     return CardImages(
       child: MaterialApp(
         title: 'Spoilt Supper',
         theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: Colors.red,
-            dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+          colorScheme: colorScheme,
+          // Shows Material 3's focus ring around the buttons while they have
+          // keyboard focus, since Flutter only draws a faint overlay. Not
+          // for the segmented button, whose side is shared by every segment
+          // and the dividers between them, so it can't ring one segment.
+          filledButtonTheme: FilledButtonThemeData(
+            style: ButtonStyle(side: focusOutlineSide(colorScheme)),
+          ),
+          outlinedButtonTheme: OutlinedButtonThemeData(
+            style: ButtonStyle(side: focusOutlineSide(colorScheme)),
           ),
           textTheme: TextTheme(
             displayLarge: TextStyle(fontFamily: 'Caprasimo'),

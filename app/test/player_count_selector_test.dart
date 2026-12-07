@@ -54,12 +54,45 @@ void main() {
       );
 
       testWidgets(
+        'marks the chosen number of players with a check mark',
+        (tester) async {
+          await pumpSelector(tester, playerCount: 3, onChanged: (_) {});
+
+          expect(find.byIcon(Icons.check), findsOneWidget);
+          expect(
+            find.descendant(
+              of: find.ancestor(
+                of: find.text('3'),
+                matching: find.byType(TextButton),
+              ),
+              matching: find.byIcon(Icons.check),
+            ),
+            findsOneWidget,
+          );
+        },
+      );
+
+      testWidgets(
+        'labels each option with its number of players for screen readers',
+        (tester) async {
+          await pumpSelector(tester, onChanged: (_) {});
+
+          for (final count in [2, 3, 4]) {
+            expect(
+              tester.getSemantics(find.text('$count')),
+              isSemantics(label: '$count players'),
+            );
+          }
+        },
+      );
+
+      testWidgets(
         'calls onChanged with the number of players chosen',
         (tester) async {
           int? chosen;
 
           await pumpSelector(tester, onChanged: (count) => chosen = count);
-          await tester.tap(find.text('4 players'));
+          await tester.tap(find.text('4'));
 
           expect(chosen, 4);
         },
@@ -72,7 +105,7 @@ void main() {
 
           for (final count in [2, 3, 4]) {
             expect(
-              tester.getSemantics(find.text('$count players')),
+              tester.getSemantics(find.text('$count')),
               isSemantics(isEnabled: false),
             );
           }
@@ -89,7 +122,7 @@ void main() {
           await pumpSelector(tester);
 
           final heights = [2, 3, 4].map(
-            (count) => tester.getSize(find.text('$count players')).height,
+            (count) => tester.getSize(find.text('$count')).height,
           );
 
           expect(heights.toSet(), hasLength(1));
