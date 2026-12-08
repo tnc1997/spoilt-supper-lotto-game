@@ -320,6 +320,3 @@ understand the design decisions already made, especially around scope
 (see [Out of Scope / Non-Goals](#out-of-scope--non-goals)) and the
 [Assets & Copyright Policy](#assets--copyright-policy) if you're
 contributing artwork or card data.
-
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how commit messages are written
-and how releases are made.
