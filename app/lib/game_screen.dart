@@ -62,6 +62,14 @@ class _GameScreenState extends State<GameScreen> {
   /// find where to go when it's discarded.
   final _discardPileKey = GlobalKey();
 
+  /// The controller of the body's scrolling, so that it can be scrolled
+  /// back to the top for each turn.
+  final _scrollController = ScrollController();
+
+  /// The index of the player whose turn was last shown, so that a new turn
+  /// can be told apart from another move in the same turn.
+  late int _currentPlayerIndex;
+
   @override
   void initState() {
     super.initState();
@@ -71,11 +79,15 @@ class _GameScreenState extends State<GameScreen> {
         [for (final name in widget.playerNames) engine.Player(name: name)],
         random: widget.random,
       ),
-    )..addListener(_unfocus);
+    )
+      ..addListener(_unfocus)
+      ..addListener(_scrollToTopOnNewTurn);
+    _currentPlayerIndex = _notifier.game.currentPlayerIndex;
   }
 
   @override
   void dispose() {
+    _scrollController.dispose();
     _notifier.dispose();
     super.dispose();
   }
@@ -92,6 +104,20 @@ class _GameScreenState extends State<GameScreen> {
     // primary focus, which after an earlier move is the screen's scope,
     // and unfocusing that would move focus out of the screen.
     FocusScope.of(context).focusedChild?.unfocus();
+  }
+
+  /// Scrolls the body back to the top when a move starts the next player's
+  /// turn, so that the heading saying whose turn it is is in view, rather
+  /// than the body staying where the last player left it.
+  void _scrollToTopOnNewTurn() {
+    final currentPlayerIndex = _notifier.game.currentPlayerIndex;
+
+    if (currentPlayerIndex != _currentPlayerIndex &&
+        _scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+
+    _currentPlayerIndex = currentPlayerIndex;
   }
 
   @override
@@ -111,6 +137,7 @@ class _GameScreenState extends State<GameScreen> {
             // e.g. when the browser is zoomed in, rather than shrinking the
             // table until it's unreadable or overflowing.
             return SingleChildScrollView(
+              controller: _scrollController,
               padding: _padding,
               // Takes the full width of the body, whose width is loose, so
               // that the column's children are centred in the window, rather
