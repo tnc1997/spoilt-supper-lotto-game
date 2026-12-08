@@ -114,24 +114,6 @@ with `flutter build web` in `app/` and serve `app/build/web`. If the site
 isn't served from the root of its domain, pass the path with `--base-href`,
 e.g. `flutter build web --base-href /spoilt-supper/`.
 
-### Releasing the app
-
-To release a version, run the [Release workflow](.github/workflows/release.yml)
-from the **Actions** tab on `main`. Its `bump` input is `auto` by default,
-which works out the next version from the
-[Conventional Commits](https://www.conventionalcommits.org) since the last
-release; choose `major`, `minor` or `patch` to override it. Before 1.0.0, a
-breaking change bumps the minor version rather than the major.
-
-The workflow updates [`CHANGELOG.md`](CHANGELOG.md) and the version in
-`app/pubspec.yaml`, commits and tags the release, and creates a GitHub
-release with that version's changes as its notes.
-
-The build number is derived from the version as
-`major * 10000 + minor * 100 + patch`, e.g. `0.5.1+501`, so each release has
-a higher build number than the last. This means the minor and patch versions
-can't go over 99.
-
 ---
 
 ## Using Your Own Card Images
@@ -339,10 +321,5 @@ understand the design decisions already made, especially around scope
 [Assets & Copyright Policy](#assets--copyright-policy) if you're
 contributing artwork or card data.
 
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org),
-as the changelog and version numbers are generated from them. Mark a breaking
-change with `!` in the squash commit's title (e.g. `feat(app)!: …`); for a
-pull request with a single commit, GitHub takes that title from the commit
-rather than the pull request. A `BREAKING CHANGE:` footer in any of a
-branch's commits also counts, as the squash commit's message keeps them, so
-only use one for a change that's breaking on `main`.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how commit messages are written
+and how releases are made.
