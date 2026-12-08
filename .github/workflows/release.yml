@@ -29,8 +29,6 @@ jobs:
       GIT_CLIFF__BUMP__BREAKING_ALWAYS_BUMP_MAJOR: "false"
     runs-on: ubuntu-latest
     steps:
-      # Fail rather than skip the job, so a run from another branch isn't
-      # mistaken for a release.
       - name: Check the branch
         run: |
           if [[ "$GITHUB_REF" != refs/heads/main ]]; then
