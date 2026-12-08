@@ -37,6 +37,8 @@ class MyApp extends StatelessWidget {
     return CardImages(
       child: MaterialApp(
         title: 'Spoilt Supper',
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale('en', 'GB')],
         theme: ThemeData(
           colorScheme: colorScheme,
           // Shows Material 3's focus ring around the buttons while they have
