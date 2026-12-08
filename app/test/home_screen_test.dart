@@ -80,6 +80,17 @@ void main() {
           expect(button.enabled, isFalse);
         },
       );
+
+      testWidgets(
+        'opens the licences page when the licences button is pressed',
+        (tester) async {
+          await pumpHomeScreen(tester);
+          await tester.tap(find.widgetWithText(TextButton, 'Licences'));
+          await tester.pumpAndSettle();
+
+          expect(find.byType(LicensePage), findsOneWidget);
+        },
+      );
     },
   );
 }

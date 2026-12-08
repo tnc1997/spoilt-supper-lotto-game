@@ -211,6 +211,34 @@ void main() {
           expect(playButtonSide(), focusOutline(colorScheme));
         },
       );
+
+      testWidgets(
+        'outlines a text button while it has keyboard focus',
+        (tester) async {
+          /// Returns the side of the licences button's outline.
+          BorderSide licencesButtonSide() {
+            final material = tester.widget<Material>(
+              find.descendant(
+                of: find.widgetWithText(TextButton, 'Licences'),
+                matching: find.byType(Material),
+              ),
+            );
+            return (material.shape! as OutlinedBorder).side;
+          }
+
+          await tester.pumpWidget(const MyApp());
+
+          expect(licencesButtonSide(), BorderSide.none);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+
+          final colorScheme =
+              Theme.of(tester.element(find.byType(HomeScreen))).colorScheme;
+          expect(licencesButtonSide(), focusOutline(colorScheme));
+        },
+      );
     },
   );
 

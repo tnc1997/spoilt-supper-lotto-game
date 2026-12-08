@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'heading.dart';
 
-/// The first screen of the game: its title, and a button to start playing.
+/// The first screen of the game: its title, a button to start playing,
+/// and a button to see the licences of the software and fonts it uses.
 ///
 /// The title is set in the `displayLarge` text style, which is reserved
 /// for it, and everything else in the theme's other styles.
@@ -29,6 +30,11 @@ class HomeScreen extends StatelessWidget {
               FilledButton(
                 onPressed: onPlay,
                 child: const Text('Play'),
+              ),
+              const SizedBox(height: 16),
+              TextButton(
+                onPressed: () => showLicensePage(context: context),
+                child: const Text('Licences'),
               ),
             ],
           ),
