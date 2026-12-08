@@ -49,7 +49,9 @@ jobs:
         env:
           VERSION: ${{ steps.notes.outputs.version }}
         run: |
-          # An explicit bump always bumps, so check for changes to release.
+          # Stop if the release notes have no entries, i.e. there are no changes
+          # since the last release. The version can't be used to tell: with a
+          # major, minor or patch bump, git-cliff bumps it even with no changes.
           if ! grep --quiet '^- ' "$RUNNER_TEMP/notes.md"; then
             echo "::error::There is nothing to release since the last release."
             exit 1
