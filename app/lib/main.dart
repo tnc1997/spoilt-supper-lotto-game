@@ -49,6 +49,9 @@ class MyApp extends StatelessWidget {
           outlinedButtonTheme: OutlinedButtonThemeData(
             style: ButtonStyle(side: focusOutlineSide(colorScheme)),
           ),
+          textButtonTheme: TextButtonThemeData(
+            style: ButtonStyle(side: focusOutlineSide(colorScheme)),
+          ),
           textTheme: TextTheme(
             displayLarge: TextStyle(fontFamily: 'Caprasimo'),
             displayMedium: TextStyle(fontFamily: 'Caprasimo'),
