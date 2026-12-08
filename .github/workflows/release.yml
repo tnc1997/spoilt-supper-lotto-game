@@ -27,9 +27,16 @@ jobs:
     env:
       # Before 1.0.0, bump the minor version for breaking changes, not the major.
       GIT_CLIFF__BUMP__BREAKING_ALWAYS_BUMP_MAJOR: "false"
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
+      # Fail rather than skip the job, so a run from another branch isn't
+      # mistaken for a release.
+      - name: Check the branch
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Releases can only be made from main, not $GITHUB_REF_NAME."
+            exit 1
+          fi
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -44,12 +51,13 @@ jobs:
         env:
           VERSION: ${{ steps.notes.outputs.version }}
         run: |
-          # The first release has no previous tag to take the v prefix from.
-          version="v${VERSION#v}"
-          if git rev-parse --quiet --verify "refs/tags/$version" > /dev/null; then
-            echo "::error::There is nothing to release since $version."
+          # An explicit bump always bumps, so check for changes to release.
+          if ! grep --quiet '^- ' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::There is nothing to release since the last release."
             exit 1
           fi
+          # The first release has no previous tag to take the v prefix from.
+          version="v${VERSION#v}"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Generate the changelog
         uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
@@ -59,7 +67,11 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          sed --in-place --regexp-extended "s/^version: [^+]+/version: ${VERSION#v}/" app/pubspec.yaml
+          sed --in-place --regexp-extended "s/^version: [0-9]+\.[0-9]+\.[0-9]+\+/version: ${VERSION#v}+/" app/pubspec.yaml
+          if ! grep --quiet --extended-regexp "^version: ${VERSION#v}\+[0-9]+$" app/pubspec.yaml; then
+            echo "::error::Couldn't set the version in app/pubspec.yaml."
+            exit 1
+          fi
       - name: Commit and tag the release
         env:
           VERSION: ${{ steps.version.outputs.version }}
