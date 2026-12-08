@@ -32,8 +32,12 @@ release; choose `major`, `minor` or `patch` to override it. Before 1.0.0, a
 breaking change bumps the minor version rather than the major.
 
 The workflow updates [`CHANGELOG.md`](CHANGELOG.md) and the version in
-`app/pubspec.yaml`, commits and tags the release, and creates a GitHub
-release with that version's changes as its notes.
+`app/pubspec.yaml`, commits and tags the release, creates a GitHub release
+with that version's changes as its notes, and runs the
+[Deploy workflow](.github/workflows/deploy.yml) on the release's tag to
+deploy it to GitHub Pages. Release doesn't wait for Deploy, so check
+Deploy's run to see whether the site was deployed; if it failed, run Deploy
+from the **Actions** tab on the release's tag.
 
 The build number is derived from the version as
 `major * 10000 + minor * 100 + patch`, e.g. `0.5.1+501`, so each release has

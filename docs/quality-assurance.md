@@ -12,10 +12,11 @@ It still walks every rule path once, end to end, as a player would.
    ([find it here](https://github.com/tnc1997/spoilt-supper-lotto-game/issues?q=is%3Aissue+in%3Atitle+%22Quality+assurance%22)),
    and paste in everything from [Setup](#setup) to the end of this file,
    below its description.
-2. Work through it against the deployed app at
-   [spoiltsupper.thomasclark.app](https://spoiltsupper.thomasclark.app), or
-   against a local release build (`flutter build web` in `app/`, then serve
-   `app/build/web`), ticking each item as it passes.
+2. Work through it against a local release build of `main`
+   (`flutter build web` in `app/`, then serve `app/build/web`), ticking each
+   item as it passes. Don't use the deployed app at
+   [spoiltsupper.thomasclark.app](https://spoiltsupper.thomasclark.app): it
+   runs the last release, not what's about to be released.
 3. For each item that fails, open an issue describing what you did and what
    you saw, and link it from the run's issue.
 4. Close the run's issue once every item has passed or has a linked issue.
