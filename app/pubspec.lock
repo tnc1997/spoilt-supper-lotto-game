@@ -179,7 +179,7 @@ packages:
       path: "../packages/game_engine"
       relative: true
     source: path
-    version: "1.0.0"
+    version: "0.0.0"
   intl:
     dependency: transitive
     description:
