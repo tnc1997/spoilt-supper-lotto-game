@@ -114,6 +114,24 @@ with `flutter build web` in `app/` and serve `app/build/web`. If the site
 isn't served from the root of its domain, pass the path with `--base-href`,
 e.g. `flutter build web --base-href /spoilt-supper/`.
 
+### Releasing the app
+
+To release a version, run the [Release workflow](.github/workflows/release.yml)
+from the **Actions** tab on `main`. Its `bump` input is `auto` by default,
+which works out the next version from the
+[Conventional Commits](https://www.conventionalcommits.org) since the last
+release; choose `major`, `minor` or `patch` to override it. Before 1.0.0, a
+breaking change bumps the minor version rather than the major.
+
+The workflow updates [`CHANGELOG.md`](CHANGELOG.md) and the version in
+`app/pubspec.yaml`, commits and tags the release, creates a GitHub release
+with that version's changes as its notes, and then deploys the site.
+
+The build number is derived from the version as
+`major * 10000 + minor * 100 + patch`, e.g. `0.5.1+501`, so each release has
+a higher build number than the last. This means the minor and patch versions
+can't go over 99.
+
 ---
 
 ## Using Your Own Card Images
@@ -320,3 +338,8 @@ understand the design decisions already made, especially around scope
 (see [Out of Scope / Non-Goals](#out-of-scope--non-goals)) and the
 [Assets & Copyright Policy](#assets--copyright-policy) if you're
 contributing artwork or card data.
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org),
+as the changelog and version numbers are generated from them. Mark a breaking
+change with `!` in the pull request's title (e.g. `feat(app)!: …`), since
+`BREAKING CHANGE:` footers in a squash-merged branch's commits are counted too.
