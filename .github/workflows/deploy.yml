@@ -1,9 +1,6 @@
 name: Deploy
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
@@ -17,6 +14,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Check the ref
+        run: |
+          if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
+            echo "::error::Only release tags can be deployed, not $GITHUB_REF_NAME."
+            exit 1
+          fi
       - name: Checkout
         uses: actions/checkout@v4
       - name: Set up Flutter
