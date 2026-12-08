@@ -239,6 +239,19 @@ void main() {
           expect(licencesButtonSide(), focusOutline(colorScheme));
         },
       );
+
+      testWidgets(
+        'shows the licences page in British English',
+        (tester) async {
+          await tester.pumpWidget(const MyApp());
+          await tester.tap(find.widgetWithText(TextButton, 'Licences'));
+          await tester.pumpAndSettle();
+
+          expect(find.byType(LicensePage), findsOneWidget);
+          expect(find.text('Licences'), findsOneWidget);
+          expect(find.text('Licenses'), findsNothing);
+        },
+      );
     },
   );
 

@@ -37,6 +37,11 @@ class MyApp extends StatelessWidget {
     return CardImages(
       child: MaterialApp(
         title: 'Spoilt Supper',
+        // Uses British English for Flutter's built-in text, such as the
+        // licences page's title, to match the app's own text. Every device
+        // locale resolves to the only supported locale.
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale('en', 'GB')],
         theme: ThemeData(
           colorScheme: colorScheme,
           // Shows Material 3's focus ring around the buttons while they have
