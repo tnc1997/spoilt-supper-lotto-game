@@ -54,9 +54,9 @@ jobs:
             echo "::error::There is nothing to release since the last release."
             exit 1
           fi
-          # The first release has no previous tag to take the v prefix from.
-          version="v${VERSION#v}"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # git-cliff omits the v prefix on the first release, when there's no
+          # previous tag to take it from.
+          echo "version=${VERSION#v}" >> "$GITHUB_OUTPUT"
       - name: Generate the changelog
         uses: orhun/git-cliff-action@v4
         with:
@@ -65,10 +65,10 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          IFS=. read -r major minor patch <<< "${VERSION#v}"
+          IFS=. read -r major minor patch <<< "$VERSION"
           build=$((major * 10000 + minor * 100 + patch))
-          sed --in-place --regexp-extended "s/^version: [0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$/version: ${VERSION#v}+$build/" app/pubspec.yaml
-          if ! grep --quiet --line-regexp "version: ${VERSION#v}+$build" app/pubspec.yaml; then
+          sed --in-place --regexp-extended "s/^version: [0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$/version: $VERSION+$build/" app/pubspec.yaml
+          if ! grep --quiet --line-regexp "version: $VERSION+$build" app/pubspec.yaml; then
             echo "::error::Couldn't set the version in app/pubspec.yaml."
             exit 1
           fi
@@ -79,14 +79,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
           git add CHANGELOG.md app/pubspec.yaml
-          git commit --message "chore(release): prepare for $VERSION"
-          git tag "$VERSION"
-          git push --atomic origin HEAD:main "$VERSION"
+          git commit --message "chore(release): prepare for v$VERSION"
+          git tag "v$VERSION"
+          git push --atomic origin HEAD:main "v$VERSION"
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
-        run: gh release create "$VERSION" --notes-file "$RUNNER_TEMP/notes.md" --title "$VERSION" --verify-tag
+        run: gh release create "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md" --title "v$VERSION" --verify-tag
       # The release commit is pushed with GITHUB_TOKEN, so it doesn't start
       # Deploy, which would update the version in the site's version.json.
       - name: Deploy the release
