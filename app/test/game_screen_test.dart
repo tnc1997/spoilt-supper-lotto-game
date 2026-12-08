@@ -535,7 +535,10 @@ void main() {
           await tester.pump();
 
           expect(notifier.game.currentPlayerIndex, 1);
-          expect(tester.getRect(heading).top, greaterThanOrEqualTo(0));
+          expect(
+            tester.getRect(heading).top,
+            greaterThanOrEqualTo(tester.getRect(find.byType(AppBar)).bottom),
+          );
         },
       );
 
