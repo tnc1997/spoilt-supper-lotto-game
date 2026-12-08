@@ -341,5 +341,8 @@ contributing artwork or card data.
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org),
 as the changelog and version numbers are generated from them. Mark a breaking
-change with `!` in the pull request's title (e.g. `feat(app)!: …`), since
-`BREAKING CHANGE:` footers in a squash-merged branch's commits are counted too.
+change with `!` in the squash commit's title (e.g. `feat(app)!: …`); for a
+pull request with a single commit, GitHub takes that title from the commit
+rather than the pull request. A `BREAKING CHANGE:` footer in any of a
+branch's commits also counts, as the squash commit's message keeps them, so
+only use one for a change that's breaking on `main`.
