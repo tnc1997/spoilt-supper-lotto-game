@@ -13,6 +13,7 @@ import 'package:spoilt_supper_lotto_game/empty_slot.dart';
 import 'package:spoilt_supper_lotto_game/game_notifier.dart';
 import 'package:spoilt_supper_lotto_game/game_scope.dart';
 import 'package:spoilt_supper_lotto_game/game_screen.dart';
+import 'package:spoilt_supper_lotto_game/heading.dart';
 import 'package:spoilt_supper_lotto_game/plate.dart';
 import 'package:spoilt_supper_lotto_game/table.dart';
 
@@ -503,6 +504,41 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(tester.getRect(actions).bottom, lessThanOrEqualTo(270));
+        },
+      );
+
+      testWidgets(
+        'scrolls back to the top at the start of each turn',
+        (tester) async {
+          // 1920×1080 at 400% browser zoom.
+          tester.view
+            ..physicalSize = const Size(480, 270)
+            ..devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+
+          await tester.pumpWidget(
+            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+          );
+
+          final notifier = notifierOf(tester);
+          final heading = find.byType(Heading);
+
+          await tester.ensureVisible(find.byType(DrawnCardActions));
+          await tester.pumpAndSettle();
+
+          expect(tester.getRect(heading).bottom, lessThan(0));
+
+          // The first card drawn goes on Sam's empty plate, ending the turn.
+          notifier.drawFromDrawPile();
+          await tester.pump();
+          notifier.placeDrawnCard();
+          await tester.pump();
+
+          expect(notifier.game.currentPlayerIndex, 1);
+          expect(
+            tester.getRect(heading).top,
+            greaterThanOrEqualTo(tester.getRect(find.byType(AppBar)).bottom),
+          );
         },
       );
 

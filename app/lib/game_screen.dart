@@ -111,6 +111,10 @@ class _GameScreenState extends State<GameScreen> {
             // e.g. when the browser is zoomed in, rather than shrinking the
             // table until it's unreadable or overflowing.
             return SingleChildScrollView(
+              // Starts a new scroll view, at the top, for each turn, so that
+              // the heading saying whose turn it is is in view, rather than
+              // the body staying where the last player left it.
+              key: ValueKey(game.currentPlayerIndex),
               padding: _padding,
               // Takes the full width of the body, whose width is loose, so
               // that the column's children are centred in the window, rather

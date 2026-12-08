@@ -12,6 +12,10 @@ import 'game_scope.dart';
 /// way to their plate or the discard pile. The rest of the time, the
 /// actions keep their space, hidden and disabled, so that nothing around
 /// them moves when they show.
+///
+/// While they show, they're scrolled into view, if they're in a scrollable
+/// that has scrolled them out of it, e.g. in a short window, so that the
+/// player can see that the game is waiting for their choice.
 class DrawnCardActions extends StatelessWidget {
   /// Shows the actions for the drawn card.
   const DrawnCardActions({super.key});
@@ -23,6 +27,20 @@ class DrawnCardActions extends StatelessWidget {
     final hasChoice = game.canPlaceDrawnCard &&
         game.canDiscardDrawnCard &&
         notifier.drawnCardPlay == null;
+
+    if (hasChoice) {
+      // Waits for the actions to be laid out, then scrolls as little as is
+      // needed, so that as much as possible of the table above stays in
+      // view.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) {
+          Scrollable.ensureVisible(
+            context,
+            alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          );
+        }
+      });
+    }
 
     return Visibility(
       visible: hasChoice,

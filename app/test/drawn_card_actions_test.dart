@@ -158,6 +158,78 @@ void main() {
         },
       );
 
+      group(
+        'in a scrollable that has scrolled them out of view',
+        () {
+          /// Shows the drawn card's actions in the game of [notifier], below
+          /// a box that fills a window 270 pixels tall, so that they're out
+          /// of view until they're scrolled to.
+          Future<void> pumpActionsBelowFold(
+            WidgetTester tester,
+            GameNotifier notifier,
+          ) {
+            tester.view
+              ..physicalSize = const Size(480, 270)
+              ..devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+
+            return tester.pumpWidget(
+              MaterialApp(
+                home: GameScope(
+                  notifier: notifier,
+                  child: const SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        SizedBox(height: 270),
+                        DrawnCardActions(),
+                        SizedBox(height: 270),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
+
+          testWidgets(
+            'scrolls them into view, at its end, when they show',
+            (tester) async {
+              final notifier = notifierWith(
+                drawn: sausages,
+                plate: [fishFingers],
+              );
+              await pumpActionsBelowFold(tester, notifier);
+
+              final actions = find.byType(DrawnCardActions);
+              expect(tester.getRect(actions).top, greaterThanOrEqualTo(270));
+
+              notifier.drawFromDrawPile();
+              await tester.pumpAndSettle();
+
+              // Scrolls no further than needed, keeping what's above them
+              // in view.
+              expect(tester.getRect(actions).bottom, moreOrLessEquals(270));
+            },
+          );
+
+          testWidgets(
+            "doesn't scroll if the player has no choice",
+            (tester) async {
+              final notifier = notifierWith(drawn: sausages);
+              await pumpActionsBelowFold(tester, notifier);
+
+              notifier.drawFromDrawPile();
+              await tester.pumpAndSettle();
+
+              expect(
+                tester.getRect(find.byType(DrawnCardActions)).top,
+                greaterThanOrEqualTo(270),
+              );
+            },
+          );
+        },
+      );
+
       testWidgets(
         'disables the actions while they are hidden',
         (tester) async {
