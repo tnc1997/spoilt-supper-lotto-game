@@ -1,0 +1,90 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        default: auto
+        description: Which part of the version to bump (auto works it out from the commits)
+        options:
+          - auto
+          - major
+          - minor
+          - patch
+        required: true
+        type: choice
+
+permissions:
+  contents: write
+
+concurrency:
+  cancel-in-progress: false
+  group: release
+
+jobs:
+  release:
+    env:
+      # Before 1.0.0, bump the minor version for breaking changes, not the major.
+      GIT_CLIFF__BUMP__BREAKING_ALWAYS_BUMP_MAJOR: "false"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the branch
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Releases can only be made from main, not $GITHUB_REF_NAME."
+            exit 1
+          fi
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Generate the release notes
+        id: notes
+        uses: orhun/git-cliff-action@v4
+        with:
+          args: --bump ${{ inputs.bump }} --output ${{ runner.temp }}/notes.md --strip header --unreleased
+      - name: Work out the version
+        id: version
+        env:
+          VERSION: ${{ steps.notes.outputs.version }}
+        run: |
+          # Stop if the release notes have no entries, i.e. there are no changes
+          # since the last release. The version can't be used to tell: with a
+          # major, minor or patch bump, git-cliff bumps it even with no changes.
+          if ! grep --quiet '^- ' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::There is nothing to release since the last release."
+            exit 1
+          fi
+          # git-cliff omits the v prefix on the first release, when there's no
+          # previous tag to take it from.
+          echo "version=${VERSION#v}" >> "$GITHUB_OUTPUT"
+      - name: Generate the changelog
+        uses: orhun/git-cliff-action@v4
+        with:
+          args: --bump ${{ inputs.bump }} --output CHANGELOG.md
+      - name: Update the app's version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          IFS=. read -r major minor patch <<< "$VERSION"
+          build=$((major * 10000 + minor * 100 + patch))
+          sed --in-place --regexp-extended "s/^version: [0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$/version: $VERSION+$build/" app/pubspec.yaml
+          if ! grep --quiet --line-regexp "version: $VERSION+$build" app/pubspec.yaml; then
+            echo "::error::Couldn't set the version in app/pubspec.yaml."
+            exit 1
+          fi
+      - name: Commit and tag the release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add CHANGELOG.md app/pubspec.yaml
+          git commit --message "chore(release): prepare for v$VERSION"
+          git tag "v$VERSION"
+          git push --atomic origin HEAD:main "v$VERSION"
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gh release create "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md" --title "v$VERSION" --verify-tag
