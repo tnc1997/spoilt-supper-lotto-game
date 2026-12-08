@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        default: auto
+        description: Which part of the version to bump (auto works it out from the commits)
+        options:
+          - auto
+          - major
+          - minor
+          - patch
+        required: true
+        type: choice
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency:
+  cancel-in-progress: false
+  group: release
+
+jobs:
+  release:
+    env:
+      # Before 1.0.0, bump the minor version for breaking changes, not the major.
+      GIT_CLIFF__BUMP__BREAKING_ALWAYS_BUMP_MAJOR: "false"
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Generate the release notes
+        id: notes
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
+        with:
+          args: --bump ${{ inputs.bump }} --output ${{ runner.temp }}/notes.md --strip header --unreleased
+      - name: Work out the version
+        id: version
+        env:
+          VERSION: ${{ steps.notes.outputs.version }}
+        run: |
+          # The first release has no previous tag to take the v prefix from.
+          version="v${VERSION#v}"
+          if git rev-parse --quiet --verify "refs/tags/$version" > /dev/null; then
+            echo "::error::There is nothing to release since $version."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Generate the changelog
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
+        with:
+          args: --bump ${{ inputs.bump }} --output CHANGELOG.md
+      - name: Update the app's version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          sed --in-place --regexp-extended "s/^version: [^+]+/version: ${VERSION#v}/" app/pubspec.yaml
+      - name: Commit and tag the release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add CHANGELOG.md app/pubspec.yaml
+          git commit --message "chore(release): prepare for $VERSION"
+          git tag "$VERSION"
+          git push --atomic origin HEAD:main "$VERSION"
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gh release create "$VERSION" --notes-file "$RUNNER_TEMP/notes.md" --title "$VERSION" --verify-tag
+      # The release commit is pushed with GITHUB_TOKEN, so it doesn't start
+      # Deploy, which would update the version in the site's version.json.
+      - name: Deploy the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
