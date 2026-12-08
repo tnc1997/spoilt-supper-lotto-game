@@ -101,23 +101,18 @@ including build and test commands.
 
 ### Deploying the app
 
-Each version released with the [Release workflow](.github/workflows/release.yml)
-is built and deployed to GitHub Pages at
-[spoiltsupper.thomasclark.app](https://spoiltsupper.thomasclark.app), using
-the [Deploy workflow](.github/workflows/deploy.yml). Pushes to `main` aren't
-deployed until they're released, so the site always runs a released version.
-
-To redeploy, e.g. after changing the custom domain, or to roll back to an
-earlier version, run the Deploy workflow from the **Actions** tab and choose
-the release's tag (e.g. `v0.1.0`) under **Use workflow from**. The
-`github-pages` environment only allows deployments from tags matching `v*`,
-so a run on `main` or any other branch is refused.
+The web app is deployed to GitHub Pages at
+[spoiltsupper.thomasclark.app](https://spoiltsupper.thomasclark.app), which
+always runs the latest release. Releasing deploys it; see
+[Releasing](CONTRIBUTING.md#releasing) for how, and for redeploying and
+rolling back.
 
 To deploy a fork, set your fork's Pages source to **GitHub Actions** in its
 repository settings, and enable workflows in its **Actions** tab, as GitHub
 disables them on forks. Then, under **Settings** → **Environments** →
 **github-pages**, allow deployments only from tags matching `v*`, and
-release a version (or push a `v*` tag and run Deploy on it) to deploy it.
+release a version (or push a `v*` tag and run the
+[Deploy workflow](.github/workflows/deploy.yml) on it) to deploy it.
 
 The web build is a static site, so it runs on any static host too. Build it
 with `flutter build web` in `app/` and serve `app/build/web`. If the site

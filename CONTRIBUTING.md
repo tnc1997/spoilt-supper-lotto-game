@@ -1,7 +1,8 @@
 # Contributing
 
 Thanks for contributing to Spoilt Supper. This document explains how commit
-messages are written and how a change on `main` becomes a tagged release.
+messages are written and how a change on `main` becomes a tagged release
+and is deployed.
 
 See [`README.md`](README.md) first for the project overview and how to run
 and deploy the app, and [`SPECIFICATION.md`](SPECIFICATION.md) for the design
@@ -38,6 +39,13 @@ with that version's changes as its notes, and runs the
 deploy it to GitHub Pages. Release doesn't wait for Deploy, so check
 Deploy's run to see whether the site was deployed; if it failed, run Deploy
 from the **Actions** tab on the release's tag.
+
+To redeploy, e.g. after changing the custom domain, or to roll back to an
+earlier version, run the Deploy workflow from the **Actions** tab and choose
+the release's tag (e.g. `v0.1.0`) under **Use workflow from**. Only release
+tags can be deployed: the `github-pages` environment allows deployments only
+from tags matching `v*`, and Deploy fails on any other ref, so a run on
+`main` or another branch is refused.
 
 The build number is derived from the version as
 `major * 10000 + minor * 100 + patch`, e.g. `0.5.1+501`, so each release has
