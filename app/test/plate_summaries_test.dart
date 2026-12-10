@@ -51,7 +51,14 @@ void main() {
               for (final player in players)
                 if (plates[player.name] case final cards?) player: cards,
             },
-            drawPile: const [peas],
+            drawPile: const [
+              engine.Card(
+                id: '5',
+                type: engine.CardType.standard,
+                category: engine.Category.carbohydrate,
+                name: 'Chips',
+              ),
+            ],
             currentPlayerIndex: currentPlayerIndex,
           ),
         );
