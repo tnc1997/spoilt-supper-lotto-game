@@ -25,10 +25,6 @@ class PlateSummaries extends StatelessWidget {
   /// The smallest height of each row, in logical pixels.
   static const rowHeight = 28.0;
 
-  /// The widest the rows grow, in logical pixels, so that a name stays
-  /// close to its icons on a wide screen.
-  static const _maxWidth = 360.0;
-
   /// Shows the summary of each other player's plate.
   const PlateSummaries({super.key});
 
@@ -37,17 +33,14 @@ class PlateSummaries extends StatelessWidget {
     final game = GameScope.of(context).game;
     final players = game.players;
 
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: _maxWidth),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 1; i < players.length; i++)
-            _PlateSummary(
-              player: players[(game.currentPlayerIndex + i) % players.length],
-            ),
-        ],
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 1; i < players.length; i++)
+          _PlateSummary(
+            player: players[(game.currentPlayerIndex + i) % players.length],
+          ),
+      ],
     );
   }
 }
@@ -86,10 +79,13 @@ class _PlateSummary extends StatelessWidget {
           constraints: const BoxConstraints(
             minHeight: PlateSummaries.rowHeight,
           ),
+          // Only as wide as its content, centred, with a long name cut short
+          // when the row doesn't fit.
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             spacing: 8,
             children: [
-              Expanded(
+              Flexible(
                 child: Text(
                   player.name,
                   style: textStyle,
