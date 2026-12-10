@@ -216,10 +216,6 @@ void main() {
           await pumpSummaries(tester, names: names, currentPlayerIndex: 3);
 
           expect(tester.takeException(), isNull);
-          expect(
-            tester.getSize(find.byType(PlateSummaries)).height,
-            moreOrLessEquals(3 * PlateSummaries.rowHeight),
-          );
           for (final name in names.take(3)) {
             expect(
               tester.widget<Text>(find.text(name)).overflow,

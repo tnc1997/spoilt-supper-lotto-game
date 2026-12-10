@@ -25,9 +25,6 @@ import 'plate.dart';
 /// needs a vegetable, a drink". It isn't a live region, since whoever
 /// shows whose turn it is announces each card played.
 class PlateSummaries extends StatelessWidget {
-  /// The smallest height of each row, in logical pixels.
-  static const rowHeight = 28.0;
-
   /// Shows the summary of each other player's plate.
   const PlateSummaries({super.key});
 
@@ -53,33 +50,30 @@ class PlateSummaries extends StatelessWidget {
           if (needed.isNotEmpty) 'needs ${needed.join(', ')}',
         ].join(', '),
         child: ExcludeSemantics(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: rowHeight),
-            // Only as wide as its content, with a long name cut short when
-            // the row doesn't fit.
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 8,
-              children: [
-                Flexible(
-                  child: Text(
-                    player.name,
-                    style: textStyle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+          // Only as wide as its content, with a long name cut short when
+          // the row doesn't fit.
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              Flexible(
+                child: Text(
+                  player.name,
+                  style: textStyle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                Text('$count/$total', style: textStyle),
-                for (final category in Plate.categories)
-                  Icon(
-                    plate.isFilled(category)
-                        ? Icons.check_box
-                        : Icons.check_box_outline_blank,
-                    size: 20,
-                    color: category.darkColor,
-                  ),
-              ],
-            ),
+              ),
+              Text('$count/$total', style: textStyle),
+              for (final category in Plate.categories)
+                Icon(
+                  plate.isFilled(category)
+                      ? Icons.check_box
+                      : Icons.check_box_outline_blank,
+                  size: 20,
+                  color: category.darkColor,
+                ),
+            ],
           ),
         ),
       );
@@ -88,6 +82,7 @@ class PlateSummaries extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: 8,
       children: [
         for (var i = 1; i < players.length; i++)
           summary(players[(game.currentPlayerIndex + i) % players.length]),

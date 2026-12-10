@@ -50,14 +50,10 @@ class _GameScreenState extends State<GameScreen> {
   /// with 4 players, the table's cards are 90 logical pixels wide, and a
   /// placeholder card's name, 14 logical pixels on a card 100 wide, 12.6.
   ///
-  /// It's the same for fewer players, so that the cards are at least as
-  /// big with fewer rows in the summary of the other players' plates.
-  static const _minimumBodyHeight = 745.0 +
-      _spacing +
-      (engine.GameController.maxPlayers - 1) * PlateSummaries.rowHeight;
-
-  /// The space between the parts of the body.
-  static const _spacing = 24.0;
+  /// It includes the summary of the other players' plates with 4 players,
+  /// 76 logical pixels, and the 24 between it and the action log, so that
+  /// the cards are at least as big with fewer players.
+  static const _minimumBodyHeight = 845.0;
 
   /// The padding around the body.
   static const _padding = EdgeInsets.all(24);
@@ -134,7 +130,7 @@ class _GameScreenState extends State<GameScreen> {
                 height: max(constraints.maxHeight, _minimumBodyHeight) -
                     _padding.vertical,
                 child: Column(
-                  spacing: _spacing,
+                  spacing: 24,
                   children: [
                     // Announces each card played, then whose turn it is, or
                     // who has won, to a screen reader, in one live region,

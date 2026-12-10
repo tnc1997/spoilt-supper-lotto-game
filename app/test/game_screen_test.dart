@@ -640,10 +640,6 @@ void main() {
             expect(find.text(name), findsOneWidget);
           }
           expect(
-            tester.getSize(find.byType(PlateSummaries)).height,
-            moreOrLessEquals(3 * PlateSummaries.rowHeight),
-          );
-          expect(
             tester.getRect(find.byType(DrawnCardActions)).bottom,
             greaterThan(640),
           );
