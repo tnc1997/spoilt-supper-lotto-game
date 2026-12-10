@@ -133,6 +133,26 @@ void main() {
       );
 
       testWidgets(
+        "lines up each slot's icons between rows with different names",
+        (tester) async {
+          await pumpSummaries(
+            tester,
+            names: ['Sam', 'Alexandra', 'Jo'],
+            plates: {
+              'Jo': [sausages],
+            },
+          );
+
+          final icons = find.byType(Icon);
+          final lefts = [
+            for (var i = 0; i < 10; i++) tester.getRect(icons.at(i)).left,
+          ];
+
+          expect(lefts.sublist(5), lefts.sublist(0, 5));
+        },
+      );
+
+      testWidgets(
         'colours each slot with its category, in contrast with the surface',
         (tester) async {
           await pumpSummaries(tester);

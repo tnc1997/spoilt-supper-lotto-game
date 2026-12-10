@@ -8,8 +8,11 @@ import 'plate.dart';
 
 /// Shows a compact, read-only summary of the plate of each player, in the
 /// game in the closest [GameScope], other than the current player, whose
-/// plate the table shows: a row with the player's name, an icon for each
-/// slot, in the plate's order, and how many food cards are on the plate.
+/// plate the table shows: a row with the player's name, how many food
+/// cards are on the plate, and an icon for each slot, in the plate's order.
+///
+/// The rows line up on their right edges, so that each slot's icons line
+/// up in a column, e.g. to see at a glance who needs a drink.
 ///
 /// The rows are in turn order, starting with the next player, whose needs
 /// matter most when deciding whether to discard.
@@ -35,6 +38,7 @@ class PlateSummaries extends StatelessWidget {
 
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         for (var i = 1; i < players.length; i++)
           _PlateSummary(
@@ -79,8 +83,8 @@ class _PlateSummary extends StatelessWidget {
           constraints: const BoxConstraints(
             minHeight: PlateSummaries.rowHeight,
           ),
-          // Only as wide as its content, centred, with a long name cut short
-          // when the row doesn't fit.
+          // Only as wide as its content, with a long name cut short when
+          // the row doesn't fit.
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: 8,
@@ -93,6 +97,7 @@ class _PlateSummary extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              Text('$count/$total', style: textStyle),
               for (final category in Plate.categories)
                 Icon(
                   isFilled(category)
@@ -106,7 +111,6 @@ class _PlateSummary extends StatelessWidget {
                       .withLightness(0.2)
                       .toColor(),
                 ),
-              Text('$count/$total', style: textStyle),
             ],
           ),
         ),
