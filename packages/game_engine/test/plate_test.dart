@@ -103,6 +103,44 @@ void main() {
       );
 
       group(
+        'isFilled',
+        () {
+          test(
+            'is false for an empty slot',
+            () {
+              expect(Plate().isFilled(Category.main), isFalse);
+            },
+          );
+
+          test(
+            'is true for a slot with a standard card',
+            () {
+              final plate = Plate([standard(Category.main)]);
+
+              expect(plate.isFilled(Category.main), isTrue);
+              expect(plate.isFilled(Category.drink), isFalse);
+            },
+          );
+
+          test(
+            'is false for a slot with a spoilt card',
+            () {
+              final plate = Plate([
+                const Card(
+                  id: 'spoilt',
+                  type: CardType.spoilt,
+                  category: Category.main,
+                  name: 'spoilt',
+                ),
+              ]);
+
+              expect(plate.isFilled(Category.main), isFalse);
+            },
+          );
+        },
+      );
+
+      group(
         'isFull',
         () {
           test(

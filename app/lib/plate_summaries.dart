@@ -60,14 +60,9 @@ class _PlateSummary extends StatelessWidget {
     final plate = GameScope.of(context).game.plateOf(player);
     final textStyle = Theme.of(context).textTheme.bodyMedium;
 
-    // Counts a slot as filled as [engine.Plate.isFull] does, so that the
-    // summary and the win condition can't disagree.
-    bool isFilled(engine.Category category) =>
-        plate[category]?.type == engine.CardType.standard;
-
     final needed = [
       for (final category in Plate.categories)
-        if (!isFilled(category)) 'a ${category.label.toLowerCase()}',
+        if (!plate.isFilled(category)) 'a ${category.label.toLowerCase()}',
     ];
     final count = Plate.categories.length - needed.length;
     final total = Plate.categories.length;
@@ -100,7 +95,7 @@ class _PlateSummary extends StatelessWidget {
               Text('$count/$total', style: textStyle),
               for (final category in Plate.categories)
                 Icon(
-                  isFilled(category)
+                  plate.isFilled(category)
                       ? Icons.check_box
                       : Icons.check_box_outline_blank,
                   size: 20,
