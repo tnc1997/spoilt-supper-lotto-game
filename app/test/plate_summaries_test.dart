@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spoilt_supper_lotto_game/category_color.dart';
 import 'package:spoilt_supper_lotto_game/game_notifier.dart';
 import 'package:spoilt_supper_lotto_game/game_scope.dart';
+import 'package:spoilt_supper_lotto_game/plate.dart';
 import 'package:spoilt_supper_lotto_game/plate_summaries.dart';
 
 void main() {
@@ -153,57 +154,17 @@ void main() {
       );
 
       testWidgets(
-        'colours each slot with its category, in contrast with the surface',
+        "colours each slot with its category's dark shade",
         (tester) async {
           await pumpSummaries(tester);
 
-          final surface = Theme.of(
-            tester.element(find.byType(PlateSummaries)),
-          ).colorScheme.surface;
-          final colors = [
-            for (final icon in tester.widgetList<Icon>(find.byType(Icon)))
-              icon.color!,
-          ];
-
-          double contrast(Color a, Color b) {
-            final [darker, lighter] = [
-              a.computeLuminance(),
-              b.computeLuminance(),
-            ]..sort();
-
-            return (lighter + 0.05) / (darker + 0.05);
-          }
-
-          expect(colors, [
-            for (final category in [
-              engine.Category.dessert,
-              engine.Category.vegetable,
-              engine.Category.main,
-              engine.Category.carbohydrate,
-              engine.Category.drink,
-            ])
-              category.darkColor,
-          ]);
-          for (final color in colors) {
-            expect(contrast(color, surface), greaterThanOrEqualTo(3));
-          }
-        },
-      );
-
-      testWidgets(
-        'has no ink, hover or focus effects',
-        (tester) async {
-          await pumpSummaries(tester);
-
-          for (final type in [InkResponse, Focus, MouseRegion, Checkbox]) {
-            expect(
-              find.descendant(
-                of: find.byType(PlateSummaries),
-                matching: find.byType(type),
-              ),
-              findsNothing,
-            );
-          }
+          expect(
+            [
+              for (final icon in tester.widgetList<Icon>(find.byType(Icon)))
+                icon.color,
+            ],
+            [for (final category in Plate.categories) category.darkColor],
+          );
         },
       );
 

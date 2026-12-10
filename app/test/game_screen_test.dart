@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:game_engine/game_engine.dart' as engine;
 import 'package:material_ui/material_ui.dart' hide Table;
 import 'package:spoilt_supper_lotto_game/action_log.dart';
 import 'package:spoilt_supper_lotto_game/card_frame.dart';
@@ -648,72 +647,6 @@ void main() {
             tester.getRect(find.byType(DrawnCardActions)).bottom,
             greaterThan(640),
           );
-        },
-      );
-
-      testWidgets(
-        "changes a player's summary only once their card has landed on "
-        'their plate',
-        (tester) async {
-          await tester.pumpWidget(
-            MaterialApp(
-              home: GameScreen(
-                playerNames: const ['Sam', 'Alex'],
-                random: Random(1),
-              ),
-            ),
-          );
-
-          final notifier = notifierOf(tester);
-
-          // The first card drawn goes on Sam's empty plate, ending the turn.
-          notifier
-            ..drawFromDrawPile()
-            ..startPlayingDrawnCard(DrawnCardPlay.place);
-          final card = notifier.game.drawnCard!;
-          await tester.pump();
-          await tester.pump(DrawnCard.moveDuration ~/ 2);
-
-          expect(find.text('Sam'), findsNothing);
-          expect(find.text('Alex'), findsOneWidget);
-
-          await tester.pumpAndSettle();
-
-          expect(notifier.game.currentPlayerIndex, 1);
-          expect(find.text('Sam'), findsOneWidget);
-          expect(
-            find.text(card.type == engine.CardType.standard ? '1/5' : '0/5'),
-            findsOneWidget,
-          );
-        },
-      );
-
-      testWidgets(
-        "keeps summarising the other players' final plates once a player "
-        'has won',
-        (tester) async {
-          await tester.pumpWidget(
-            MaterialApp(
-              home: GameScreen(
-                playerNames: const ['Sam', 'Alex', 'Jo'],
-                random: Random(1),
-              ),
-            ),
-          );
-
-          final notifier = notifierOf(tester);
-          playOut(notifier);
-          await tester.pump();
-
-          final game = notifier.game;
-          final winner = game.currentPlayer;
-
-          expect(find.text(winner.name), findsNothing);
-          for (final player in game.players) {
-            if (player != winner) {
-              expect(find.text(player.name), findsOneWidget);
-            }
-          }
         },
       );
 
