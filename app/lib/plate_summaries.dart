@@ -22,7 +22,7 @@ import 'plate.dart';
 /// counts towards a full plate.
 ///
 /// Each row is read by a screen reader as one sentence, e.g. "Sam, 3 of 5,
-/// needs a vegetable and a drink". It isn't a live region, since whoever
+/// needs a vegetable, a drink". It isn't a live region, since whoever
 /// shows whose turn it is announces each card played.
 class PlateSummaries extends StatelessWidget {
   /// The smallest height of each row, in logical pixels.
@@ -71,7 +71,7 @@ class _PlateSummary extends StatelessWidget {
       container: true,
       label: [
         '${player.name}, $count of $total',
-        if (needed.isNotEmpty) 'needs ${_join(needed)}',
+        if (needed.isNotEmpty) 'needs ${needed.join(', ')}',
       ].join(', '),
       child: ExcludeSemantics(
         child: ConstrainedBox(
@@ -106,14 +106,5 @@ class _PlateSummary extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  /// Joins [items] with commas and a final "and", e.g. `a, b and c`.
-  static String _join(List<String> items) {
-    if (items.length == 1) {
-      return items.single;
-    }
-
-    return '${items.take(items.length - 1).join(', ')} and ${items.last}';
   }
 }

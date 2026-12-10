@@ -211,15 +211,15 @@ void main() {
         (
           const <engine.Card>[],
           'Alex, 0 of 5, needs a dessert, a vegetable, a main, a '
-              'carbohydrate and a drink',
+              'carbohydrate, a drink',
         ),
         (
           [sausages, pondWater, jelly],
-          'Alex, 2 of 5, needs a vegetable, a carbohydrate and a drink',
+          'Alex, 2 of 5, needs a vegetable, a carbohydrate, a drink',
         ),
         (
           [sausages, jelly, peas],
-          'Alex, 3 of 5, needs a carbohydrate and a drink',
+          'Alex, 3 of 5, needs a carbohydrate, a drink',
         ),
       ]) {
         testWidgets(
