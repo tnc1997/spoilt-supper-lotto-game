@@ -455,46 +455,71 @@ void main() {
         },
       );
 
+      for (final playerNames in [
+        ['Sam', 'Alex'],
+        ['Sam', 'Alex', 'Player 3', 'Player 4'],
+      ]) {
+        testWidgets(
+          'keeps the cards readable in a short window, e.g. when zoomed in, '
+          'with ${playerNames.length} players',
+          (tester) async {
+            // 1920×1080 at 200% browser zoom.
+            tester.view
+              ..physicalSize = const Size(960, 540)
+              ..devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+
+            await tester.pumpWidget(
+              MaterialApp(home: GameScreen(playerNames: playerNames)),
+            );
+
+            final pile = tester.getRect(
+              find.descendant(
+                of: find.byType(DrawPile),
+                matching: find.byType(CardFrame),
+              ),
+            );
+            final slot = tester.getRect(
+              find
+                  .descendant(
+                    of: find.byType(Plate),
+                    matching: find.byType(EmptySlot),
+                  )
+                  .first,
+            );
+
+            // The table stops shrinking with cards 90 pixels wide, at which
+            // a placeholder card's name, 14 pixels on a card 100 pixels
+            // wide, is 12.6 pixels, whatever the number of rows in the
+            // summary of the other players' plates.
+            expect(tester.takeException(), isNull);
+            expect(slot.width, moreOrLessEquals(90));
+            expect(pile.width, moreOrLessEquals(slot.width));
+          },
+        );
+      }
+
       testWidgets(
-        'keeps the cards readable in a short window, e.g. when zoomed in',
+        "doesn't scroll a 2-player game in a window that fits it, without "
+        'room for the rows of 4 players',
         (tester) async {
-          // 1920×1080 at 200% browser zoom.
+          // The body is 804 pixels tall, below the app bar: enough for a
+          // 2-player game's single row in the summary, at 797, but not for
+          // the three rows of a 4-player game, at 853.
           tester.view
-            ..physicalSize = const Size(960, 540)
+            ..physicalSize = const Size(1280, 860)
             ..devicePixelRatio = 1;
           addTearDown(tester.view.reset);
 
           await tester.pumpWidget(
-            // With the most rows in the summary of the other players'
-            // plates, leaving the least space for the table.
-            const MaterialApp(
-              home: GameScreen(
-                playerNames: ['Sam', 'Alex', 'Player 3', 'Player 4'],
-              ),
-            ),
+            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
           );
 
-          final pile = tester.getRect(
-            find.descendant(
-              of: find.byType(DrawPile),
-              matching: find.byType(CardFrame),
-            ),
-          );
-          final slot = tester.getRect(
-            find
-                .descendant(
-                  of: find.byType(Plate),
-                  matching: find.byType(EmptySlot),
-                )
-                .first,
-          );
-
-          // The table stops shrinking with cards 90 pixels wide, at which a
-          // placeholder card's name, 14 pixels on a card 100 pixels wide, is
-          // 12.6 pixels.
           expect(tester.takeException(), isNull);
-          expect(slot.width, moreOrLessEquals(90));
-          expect(pile.width, moreOrLessEquals(slot.width));
+          expect(
+            tester.getRect(find.byType(DrawnCardActions)).bottom,
+            lessThanOrEqualTo(860),
+          );
         },
       );
 
