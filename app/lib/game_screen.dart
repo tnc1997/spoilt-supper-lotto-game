@@ -45,14 +45,16 @@ class GameScreen extends StatefulWidget {
 
 /// The state of a [GameScreen], owning the game being played.
 class _GameScreenState extends State<GameScreen> {
-  /// Returns the smallest height of the body for a game between
-  /// [playerCount] players, below which it scrolls rather than shrinking
-  /// the table further: the height at which, in a wide window, the table's
-  /// cards are 90 logical pixels wide, and a placeholder card's name, 14
-  /// logical pixels on a card 100 wide, 12.6, with a row in the summary of
-  /// the other players' plates for each player but the current one.
-  static double _minimumBodyHeightFor(int playerCount) =>
-      745.0 + _spacing + (playerCount - 1) * PlateSummaries.rowHeight;
+  /// The smallest height of the body, below which it scrolls rather than
+  /// shrinking the table further: the height at which, in a wide window,
+  /// with 4 players, the table's cards are 90 logical pixels wide, and a
+  /// placeholder card's name, 14 logical pixels on a card 100 wide, 12.6.
+  ///
+  /// It's the same for fewer players, so that the cards are at least as
+  /// big with fewer rows in the summary of the other players' plates.
+  static const _minimumBodyHeight = 745.0 +
+      _spacing +
+      (engine.GameController.maxPlayers - 1) * PlateSummaries.rowHeight;
 
   /// The space between the parts of the body.
   static const _spacing = 24.0;
@@ -129,10 +131,7 @@ class _GameScreenState extends State<GameScreen> {
               // left.
               child: SizedBox(
                 width: double.infinity,
-                height: max(
-                      constraints.maxHeight,
-                      _minimumBodyHeightFor(game.players.length),
-                    ) -
+                height: max(constraints.maxHeight, _minimumBodyHeight) -
                     _padding.vertical,
                 child: Column(
                   spacing: _spacing,
