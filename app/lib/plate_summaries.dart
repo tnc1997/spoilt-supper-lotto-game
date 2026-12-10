@@ -35,76 +35,63 @@ class PlateSummaries extends StatelessWidget {
   Widget build(BuildContext context) {
     final game = GameScope.of(context).game;
     final players = game.players;
+    final textStyle = Theme.of(context).textTheme.bodyMedium;
+
+    Widget summary(engine.Player player) {
+      final plate = game.plateOf(player);
+      final needed = [
+        for (final category in Plate.categories)
+          if (!plate.isFilled(category)) 'a ${category.label.toLowerCase()}',
+      ];
+      final count = Plate.categories.length - needed.length;
+      final total = Plate.categories.length;
+
+      return Semantics(
+        container: true,
+        label: [
+          '${player.name}, $count of $total',
+          if (needed.isNotEmpty) 'needs ${needed.join(', ')}',
+        ].join(', '),
+        child: ExcludeSemantics(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: rowHeight),
+            // Only as wide as its content, with a long name cut short when
+            // the row doesn't fit.
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                Flexible(
+                  child: Text(
+                    player.name,
+                    style: textStyle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Text('$count/$total', style: textStyle),
+                for (final category in Plate.categories)
+                  Icon(
+                    plate.isFilled(category)
+                        ? Icons.check_box
+                        : Icons.check_box_outline_blank,
+                    size: 20,
+                    color: category.darkColor,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         for (var i = 1; i < players.length; i++)
-          _PlateSummary(
-            player: players[(game.currentPlayerIndex + i) % players.length],
-          ),
+          summary(players[(game.currentPlayerIndex + i) % players.length]),
       ],
-    );
-  }
-}
-
-/// The summary of [player]'s plate.
-class _PlateSummary extends StatelessWidget {
-  final engine.Player player;
-
-  const _PlateSummary({required this.player});
-
-  @override
-  Widget build(BuildContext context) {
-    final plate = GameScope.of(context).game.plateOf(player);
-    final textStyle = Theme.of(context).textTheme.bodyMedium;
-
-    final needed = [
-      for (final category in Plate.categories)
-        if (!plate.isFilled(category)) 'a ${category.label.toLowerCase()}',
-    ];
-    final count = Plate.categories.length - needed.length;
-    final total = Plate.categories.length;
-
-    return Semantics(
-      container: true,
-      label: [
-        '${player.name}, $count of $total',
-        if (needed.isNotEmpty) 'needs ${needed.join(', ')}',
-      ].join(', '),
-      child: ExcludeSemantics(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: PlateSummaries.rowHeight,
-          ),
-          // Only as wide as its content, with a long name cut short when
-          // the row doesn't fit.
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 8,
-            children: [
-              Flexible(
-                child: Text(
-                  player.name,
-                  style: textStyle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Text('$count/$total', style: textStyle),
-              for (final category in Plate.categories)
-                Icon(
-                  plate.isFilled(category)
-                      ? Icons.check_box
-                      : Icons.check_box_outline_blank,
-                  size: 20,
-                  color: category.darkColor,
-                ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
