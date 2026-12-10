@@ -99,12 +99,7 @@ class _PlateSummary extends StatelessWidget {
                       ? Icons.check_box
                       : Icons.check_box_outline_blank,
                   size: 20,
-                  // The category's dark shade, as on a placeholder card's
-                  // text, which stands out against the surface, unlike the
-                  // category's own colour, e.g. yellow.
-                  color: HSLColor.fromColor(category.color)
-                      .withLightness(0.2)
-                      .toColor(),
+                  color: category.darkColor,
                 ),
             ],
           ),

@@ -12,4 +12,9 @@ extension CategoryColor on engine.Category {
         engine.Category.carbohydrate => Colors.yellow,
         engine.Category.drink => Colors.blue,
       };
+
+  /// A dark shade of [color], e.g. for icons on a light surface, which
+  /// stands out against it for every category, unlike [color] itself, e.g.
+  /// yellow.
+  Color get darkColor => HSLColor.fromColor(color).withLightness(0.2).toColor();
 }

@@ -182,7 +182,7 @@ void main() {
               engine.Category.carbohydrate,
               engine.Category.drink,
             ])
-              HSLColor.fromColor(category.color).withLightness(0.2).toColor(),
+              category.darkColor,
           ]);
           for (final color in colors) {
             expect(contrast(color, surface), greaterThanOrEqualTo(3));
