@@ -23,10 +23,13 @@ class Plate {
   /// The card occupying [category]'s slot, or `null` if it's empty.
   Card? operator [](Category category) => _slots[category];
 
-  /// Whether every slot has a [CardType.standard] card, i.e. the meal is
-  /// complete. A [CardType.spoilt] card keeps its slot from counting.
-  bool get isFull => Category.values
-      .every((category) => _slots[category]?.type == CardType.standard);
+  /// Whether [category]'s slot has a [CardType.standard] card, so that it
+  /// counts towards a full plate. A [CardType.spoilt] card doesn't.
+  bool isFilled(Category category) =>
+      _slots[category]?.type == CardType.standard;
+
+  /// Whether every slot is filled, i.e. the meal is complete.
+  bool get isFull => Category.values.every(isFilled);
 
   /// Whether [other] is a plate with the same card in every slot.
   @override

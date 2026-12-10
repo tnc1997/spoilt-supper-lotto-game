@@ -15,6 +15,7 @@ import 'package:spoilt_supper_lotto_game/game_scope.dart';
 import 'package:spoilt_supper_lotto_game/game_screen.dart';
 import 'package:spoilt_supper_lotto_game/heading.dart';
 import 'package:spoilt_supper_lotto_game/plate.dart';
+import 'package:spoilt_supper_lotto_game/plate_summaries.dart';
 import 'package:spoilt_supper_lotto_game/table.dart';
 
 void main() {
@@ -422,15 +423,17 @@ void main() {
 
           // The table is centred in the window, and grows until it fills
           // the width or the height of the space left for it, between the
-          // action log and the drawn card's actions.
+          // summary of the other players' plates and the drawn card's
+          // actions.
           final table = tester.getRect(find.byType(Table));
           final log = tester.getRect(find.byType(ActionLog));
+          final summaries = tester.getRect(find.byType(PlateSummaries));
           final drawnCardActions = tester.getRect(
             find.byType(DrawnCardActions),
           );
           final space = Rect.fromLTRB(
             24,
-            log.bottom + 24,
+            summaries.bottom + 24,
             1920 - 24,
             drawnCardActions.top - 24,
           );
@@ -439,7 +442,13 @@ void main() {
             min(space.width / table.width, space.height / table.height),
             moreOrLessEquals(1),
           );
-          for (final rect in [heading, log, table, drawnCardActions]) {
+          for (final rect in [
+            heading,
+            log,
+            summaries,
+            table,
+            drawnCardActions,
+          ]) {
             expect(rect.center.dx, moreOrLessEquals(1920 / 2));
           }
         },
@@ -455,7 +464,13 @@ void main() {
           addTearDown(tester.view.reset);
 
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            // With the most rows in the summary of the other players'
+            // plates, leaving the least space for the table.
+            const MaterialApp(
+              home: GameScreen(
+                playerNames: ['Sam', 'Alex', 'Player 3', 'Player 4'],
+              ),
+            ),
           );
 
           final pile = tester.getRect(
@@ -603,6 +618,31 @@ void main() {
           expect(slot.width, lessThan(120));
           expect(pile.width, moreOrLessEquals(slot.width));
           expect(discardPile.width, moreOrLessEquals(slot.width));
+        },
+      );
+
+      testWidgets(
+        "summarises the other players' plates on a phone, keeping the cards "
+        "readable and scrolling to what doesn't fit",
+        (tester) async {
+          tester.view
+            ..physicalSize = const Size(320, 640)
+            ..devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+
+          final names = ['W' * 20, 'M' * 20, 'Q' * 20, 'B' * 20];
+          await tester.pumpWidget(
+            MaterialApp(home: GameScreen(playerNames: names)),
+          );
+
+          expect(tester.takeException(), isNull);
+          for (final name in names.skip(1)) {
+            expect(find.text(name), findsOneWidget);
+          }
+          expect(
+            tester.getRect(find.byType(DrawnCardActions)).bottom,
+            greaterThan(640),
+          );
         },
       );
 
