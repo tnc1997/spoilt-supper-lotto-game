@@ -23,7 +23,7 @@ class Plate extends StatelessWidget {
   static const _dividerWidth = 1.0;
 
   /// The categories of the slots, from left to right.
-  static const _categories = [
+  static const categories = [
     engine.Category.dessert,
     engine.Category.vegetable,
     engine.Category.main,
@@ -43,13 +43,13 @@ class Plate extends StatelessWidget {
   /// The width of the plate, which the row of slots runs the full width
   /// of, in logical pixels.
   double get _width =>
-      _categories.length * cardWidth + (_categories.length - 1) * _dividerWidth;
+      categories.length * cardWidth + (categories.length - 1) * _dividerWidth;
 
   /// Returns where the top left corner of the slot for [category] is, from
   /// the top left corner of the plate, e.g. for a card to be moved into it.
   Offset slotOffsetOf(engine.Category category) {
     return Offset(
-      _categories.indexOf(category) * (cardWidth + _dividerWidth),
+      categories.indexOf(category) * (cardWidth + _dividerWidth),
       (_width / plateAspectRatio - cardWidth / cardAspectRatio) / 2,
     );
   }
@@ -92,7 +92,7 @@ class Plate extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final (index, category) in _categories.indexed) ...[
+            for (final (index, category) in categories.indexed) ...[
               if (index > 0) divider,
               slot(category),
             ],

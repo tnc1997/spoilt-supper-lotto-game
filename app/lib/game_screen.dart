@@ -8,6 +8,7 @@ import 'drawn_card_actions.dart';
 import 'game_notifier.dart';
 import 'game_scope.dart';
 import 'heading.dart';
+import 'plate_summaries.dart';
 import 'table.dart';
 
 /// The screen for playing a new Pass & Play game between players with the
@@ -46,9 +47,17 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen> {
   /// The smallest height of the body, below which it scrolls rather than
   /// shrinking the table further: the height at which, in a wide window,
-  /// the table's cards are 90 logical pixels wide, and a placeholder
-  /// card's name, 14 logical pixels on a card 100 wide, 12.6.
-  static const _minimumBodyHeight = 745.0;
+  /// with 4 players, the table's cards are 90 logical pixels wide, and a
+  /// placeholder card's name, 14 logical pixels on a card 100 wide, 12.6.
+  ///
+  /// It's the same for fewer players, so that the cards are at least as
+  /// big with fewer rows in the summary of the other players' plates.
+  static const _minimumBodyHeight = 745.0 +
+      _spacing +
+      (engine.GameController.maxPlayers - 1) * PlateSummaries.rowHeight;
+
+  /// The space between the parts of the body.
+  static const _spacing = 24.0;
 
   /// The padding around the body.
   static const _padding = EdgeInsets.all(24);
@@ -125,7 +134,7 @@ class _GameScreenState extends State<GameScreen> {
                 height: max(constraints.maxHeight, _minimumBodyHeight) -
                     _padding.vertical,
                 child: Column(
-                  spacing: 24,
+                  spacing: _spacing,
                   children: [
                     // Announces each card played, then whose turn it is, or
                     // who has won, to a screen reader, in one live region,
@@ -145,6 +154,12 @@ class _GameScreenState extends State<GameScreen> {
                       ),
                     ),
                     const ActionLog(),
+                    // Keeps the summary full size, outside the table, so
+                    // that it stays readable as the table shrinks. The plate
+                    // shown changes in the same move as the turn, once the
+                    // drawn card has landed, so a player's row only changes
+                    // after their card is seen on their plate.
+                    const PlateSummaries(),
                     // Scales the plate and piles together to fill the space
                     // left, growing them on large screens and shrinking them,
                     // rather than overflowing, on small ones, so that the
