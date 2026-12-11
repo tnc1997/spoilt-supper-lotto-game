@@ -41,13 +41,11 @@ class PlaceholderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    var baseColor = HSLColor.fromColor(card.category.color);
-    if (_isSpoilt) {
-      baseColor = baseColor.withSaturation(baseColor.saturation * 0.6);
-    }
-
-    final backgroundColor = baseColor.withLightness(0.8).toColor();
-    final foregroundColor = baseColor.withLightness(0.2).toColor();
+    final category = card.category;
+    final backgroundColor =
+        _isSpoilt ? category.spoiltLightColor : category.lightColor;
+    final foregroundColor =
+        _isSpoilt ? category.spoiltDarkColor : category.darkColor;
 
     final nameStyle = textTheme.titleSmall?.copyWith(color: foregroundColor);
     final labelStyle = textTheme.labelSmall?.copyWith(color: foregroundColor);

@@ -13,8 +13,31 @@ extension CategoryColor on engine.Category {
         engine.Category.drink => Colors.blue,
       };
 
+  /// A light shade of [color], e.g. for the background of a standard
+  /// placeholder card.
+  Color get lightColor => _shade(lightness: 0.8);
+
   /// A dark shade of [color], e.g. for icons on a light surface, which
   /// stands out against it for every category, unlike [color] itself, e.g.
   /// yellow.
-  Color get darkColor => HSLColor.fromColor(color).withLightness(0.2).toColor();
+  Color get darkColor => _shade(lightness: 0.2);
+
+  /// The version of [lightColor] for Spoilt cards, muted to 60% of its
+  /// saturation, e.g. for the background of a Spoilt placeholder card.
+  Color get spoiltLightColor => _shade(lightness: 0.8, saturation: 0.6);
+
+  /// The version of [darkColor] for Spoilt cards, muted to 60% of its
+  /// saturation, e.g. for the text on a Spoilt placeholder card.
+  Color get spoiltDarkColor => _shade(lightness: 0.2, saturation: 0.6);
+
+  /// The shade of [color] at [lightness], with [saturation] times its
+  /// saturation.
+  Color _shade({required double lightness, double saturation = 1}) {
+    final base = HSLColor.fromColor(color);
+
+    return base
+        .withSaturation(base.saturation * saturation)
+        .withLightness(lightness)
+        .toColor();
+  }
 }

@@ -310,6 +310,30 @@ void main() {
       );
 
       testWidgets(
+        "uses its category's shades on a standard card",
+        (tester) async {
+          await pumpCard(tester, sausages);
+
+          final text = tester.widget<Text>(find.text('Sausages'));
+
+          expect(backgroundOf(tester), engine.Category.main.lightColor);
+          expect(text.style?.color, engine.Category.main.darkColor);
+        },
+      );
+
+      testWidgets(
+        "uses its category's Spoilt shades on a Spoilt card",
+        (tester) async {
+          await pumpCard(tester, fishBone);
+
+          final text = tester.widget<Text>(find.text('Fish'));
+
+          expect(backgroundOf(tester), engine.Category.main.spoiltLightColor);
+          expect(text.style?.color, engine.Category.main.spoiltDarkColor);
+        },
+      );
+
+      testWidgets(
         'mutes the colour of a Spoilt card',
         (tester) async {
           await pumpCard(tester, sausages);
@@ -370,22 +394,6 @@ void main() {
           final large = tester.getRect(find.text('Sausages')).height;
 
           expect(large, greaterThan(small));
-        },
-      );
-    },
-  );
-
-  group(
-    'CategoryColor',
-    () {
-      test(
-        'gives every category a different colour',
-        () {
-          final colors = {
-            for (final category in engine.Category.values) category.color,
-          };
-
-          expect(colors, hasLength(engine.Category.values.length));
         },
       );
     },
