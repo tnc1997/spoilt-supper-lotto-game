@@ -24,20 +24,20 @@ extension CategoryColor on engine.Category {
 
   /// The version of [lightColor] for Spoilt cards, muted to 60% of its
   /// saturation, e.g. for the background of a Spoilt placeholder card.
-  Color get spoiltLightColor => _shade(lightness: 0.8, muted: true);
+  Color get spoiltLightColor => _shade(lightness: 0.8, saturation: 0.6);
 
   /// The version of [darkColor] for Spoilt cards, muted to 60% of its
   /// saturation, e.g. for the text on a Spoilt placeholder card.
-  Color get spoiltDarkColor => _shade(lightness: 0.2, muted: true);
+  Color get spoiltDarkColor => _shade(lightness: 0.2, saturation: 0.6);
 
-  /// The shade of [color] at [lightness], with 60% of its saturation if
-  /// [muted].
-  Color _shade({required double lightness, bool muted = false}) {
-    var shade = HSLColor.fromColor(color);
-    if (muted) {
-      shade = shade.withSaturation(shade.saturation * 0.6);
-    }
+  /// The shade of [color] at [lightness], with [saturation] times its
+  /// saturation.
+  Color _shade({required double lightness, double saturation = 1}) {
+    final base = HSLColor.fromColor(color);
 
-    return shade.withLightness(lightness).toColor();
+    return base
+        .withSaturation(base.saturation * saturation)
+        .withLightness(lightness)
+        .toColor();
   }
 }
