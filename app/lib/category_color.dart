@@ -22,13 +22,13 @@ extension CategoryColor on engine.Category {
   /// yellow.
   Color get darkColor => _shade(lightness: 0.2);
 
-  /// A muted version of [lightColor], e.g. for the background of a Spoilt
-  /// placeholder card.
-  Color get mutedLightColor => _shade(lightness: 0.8, muted: true);
+  /// The version of [lightColor] for Spoilt cards, muted to 60% of its
+  /// saturation, e.g. for the background of a Spoilt placeholder card.
+  Color get spoiltLightColor => _shade(lightness: 0.8, muted: true);
 
-  /// A muted version of [darkColor], e.g. for the text on a Spoilt
-  /// placeholder card.
-  Color get mutedDarkColor => _shade(lightness: 0.2, muted: true);
+  /// The version of [darkColor] for Spoilt cards, muted to 60% of its
+  /// saturation, e.g. for the text on a Spoilt placeholder card.
+  Color get spoiltDarkColor => _shade(lightness: 0.2, muted: true);
 
   /// The shade of [color] at [lightness], with 60% of its saturation if
   /// [muted].

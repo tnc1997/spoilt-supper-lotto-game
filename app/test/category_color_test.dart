@@ -51,10 +51,10 @@ void main() {
         );
 
         test(
-          'gives $category a muted light shade of its colour',
+          'gives $category a light shade of its colour for Spoilt cards',
           () {
             expectShade(
-              category.mutedLightColor,
+              category.spoiltLightColor,
               category,
               lightness: 0.8,
               saturation: 0.6,
@@ -63,10 +63,10 @@ void main() {
         );
 
         test(
-          'gives $category a muted dark shade of its colour',
+          'gives $category a dark shade of its colour for Spoilt cards',
           () {
             expectShade(
-              category.mutedDarkColor,
+              category.spoiltDarkColor,
               category,
               lightness: 0.2,
               saturation: 0.6,

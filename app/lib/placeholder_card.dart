@@ -43,9 +43,9 @@ class PlaceholderCard extends StatelessWidget {
 
     final category = card.category;
     final backgroundColor =
-        _isSpoilt ? category.mutedLightColor : category.lightColor;
+        _isSpoilt ? category.spoiltLightColor : category.lightColor;
     final foregroundColor =
-        _isSpoilt ? category.mutedDarkColor : category.darkColor;
+        _isSpoilt ? category.spoiltDarkColor : category.darkColor;
 
     final nameStyle = textTheme.titleSmall?.copyWith(color: foregroundColor);
     final labelStyle = textTheme.labelSmall?.copyWith(color: foregroundColor);

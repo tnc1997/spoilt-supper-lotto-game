@@ -322,14 +322,14 @@ void main() {
       );
 
       testWidgets(
-        "uses its category's muted shades on a Spoilt card",
+        "uses its category's Spoilt shades on a Spoilt card",
         (tester) async {
           await pumpCard(tester, fishBone);
 
           final text = tester.widget<Text>(find.text('Fish'));
 
-          expect(backgroundOf(tester), engine.Category.main.mutedLightColor);
-          expect(text.style?.color, engine.Category.main.mutedDarkColor);
+          expect(backgroundOf(tester), engine.Category.main.spoiltLightColor);
+          expect(text.style?.color, engine.Category.main.spoiltDarkColor);
         },
       );
 
