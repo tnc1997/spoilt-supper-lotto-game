@@ -115,9 +115,9 @@ release a version (or push a `v*` tag and run the
 [Deploy workflow](.github/workflows/deploy.yml) on it) to deploy it.
 
 The web build is a static site, so it runs on any static host too. Build it
-with `flutter build web` in `app/` and serve `app/build/web`. If the site
-isn't served from the root of its domain, pass the path with `--base-href`,
-e.g. `flutter build web --base-href /spoilt-supper/`.
+with `flutter build web --wasm` in `app/` and serve `app/build/web`. If the
+site isn't served from the root of its domain, pass the path with
+`--base-href`, e.g. `flutter build web --base-href /spoilt-supper/ --wasm`.
 
 ---
 
