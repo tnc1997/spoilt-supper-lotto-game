@@ -36,7 +36,7 @@ jobs:
       - name: Build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
-        run: flutter build web --base-href "$BASE_PATH/"
+        run: flutter build web --base-href "$BASE_PATH/" --wasm
         working-directory: app
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

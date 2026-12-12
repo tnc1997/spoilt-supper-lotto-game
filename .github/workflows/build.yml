@@ -23,5 +23,5 @@ jobs:
         run: flutter pub get
         working-directory: app
       - name: Build
-        run: flutter build web
+        run: flutter build web --wasm
         working-directory: app
