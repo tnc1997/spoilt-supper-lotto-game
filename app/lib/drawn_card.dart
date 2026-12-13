@@ -119,7 +119,10 @@ class DrawnCard extends StatelessWidget {
                         ? (plate is Plate ? plateKey : null)
                         : discardPileKey,
                     targetOffset: isPlacing && plate is Plate
-                        ? plate.slotOffsetOf(card.category)
+                        ? plate.slotOffsetOf(
+                            plateKey!.currentContext!,
+                            card.category,
+                          )
                         : Offset.zero,
                     duration: moveDuration,
                     onEnd: isPlacing

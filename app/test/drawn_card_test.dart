@@ -437,9 +437,10 @@ void main() {
           expect(movingCard.targetKey, plateKey);
           expect(
             movingCard.targetOffset,
-            tester
-                .widget<Plate>(find.byType(Plate))
-                .slotOffsetOf(engine.Category.main),
+            tester.widget<Plate>(find.byType(Plate)).slotOffsetOf(
+                  tester.element(find.byType(Plate)),
+                  engine.Category.main,
+                ),
           );
           expect(movingCard.duration, DrawnCard.moveDuration);
 

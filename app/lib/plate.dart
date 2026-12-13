@@ -18,11 +18,16 @@ import 'plate_aspect_ratio.dart';
 /// side of it. The row runs the full width of a plain board, centred from
 /// top to bottom, in the physical board's shape, [plateAspectRatio].
 ///
-/// To fit a narrow screen, the slots can instead be laid out like a place
-/// setting, filling a board edge to edge: the vegetable, the main and the
-/// carbohydrate in a row, with the dessert above the vegetable and the
-/// drink above the carbohydrate.
+/// On a screen narrower than [compactWidth], e.g. a phone held upright, the
+/// slots are instead laid out like a place setting, filling a board edge to
+/// edge: the vegetable, the main and the carbohydrate in a row, with the
+/// dessert above the vegetable and the drink above the carbohydrate, so
+/// that the cards aren't shrunk until they're unreadable.
 class Plate extends StatelessWidget {
+  /// The width of the screen, Material's compact window width, below which
+  /// the slots are laid out like a place setting, in logical pixels.
+  static const compactWidth = 600.0;
+
   /// The width of the dividers between neighbouring slots, in logical
   /// pixels.
   static const _dividerWidth = 1.0;
@@ -42,41 +47,42 @@ class Plate extends StatelessWidget {
   /// The width of each slot, in logical pixels.
   final double cardWidth;
 
-  /// Whether the slots are laid out like a place setting, in two rows, to
-  /// fit a narrow screen, rather than in one row.
-  final bool compact;
-
-  /// Shows [player]'s plate, with each slot [cardWidth] logical pixels wide,
-  /// laid out like a place setting if [compact].
-  const Plate({
-    super.key,
-    required this.player,
-    this.cardWidth = 120,
-    this.compact = false,
-  });
+  /// Shows [player]'s plate, with each slot [cardWidth] logical pixels wide.
+  const Plate({super.key, required this.player, this.cardWidth = 120});
 
   /// The height of each slot, in logical pixels.
   double get _cardHeight => cardWidth / cardAspectRatio;
 
+  /// Returns whether the slots are laid out like a place setting, on a
+  /// screen narrower than [compactWidth], in the [context] of the plate.
+  static bool _isCompact(BuildContext context) {
+    return MediaQuery.sizeOf(context).width < compactWidth;
+  }
+
   /// The width of the plate, which the rows of slots run the full width
-  /// of, in logical pixels.
-  double get _width {
+  /// of, laid out like a place setting if [compact], in logical pixels.
+  double _width({required bool compact}) {
     final columns = compact ? 3 : categories.length;
 
     return columns * cardWidth + (columns - 1) * _dividerWidth;
   }
 
-  /// The height of the plate, in logical pixels.
-  double get _height =>
-      compact ? 2 * _cardHeight + _dividerWidth : _width / plateAspectRatio;
+  /// The height of the plate, laid out like a place setting if [compact],
+  /// in logical pixels.
+  double _height({required bool compact}) {
+    return compact
+        ? 2 * _cardHeight + _dividerWidth
+        : _width(compact: false) / plateAspectRatio;
+  }
 
   /// Returns where the top left corner of the slot for [category] is, from
-  /// the top left corner of the plate, e.g. for a card to be moved into it.
-  Offset slotOffsetOf(engine.Category category) {
-    if (!compact) {
+  /// the top left corner of the plate shown in [context], e.g. for a card to
+  /// be moved into it.
+  Offset slotOffsetOf(BuildContext context, engine.Category category) {
+    if (!_isCompact(context)) {
       return Offset(
         categories.indexOf(category) * (cardWidth + _dividerWidth),
-        (_height - _cardHeight) / 2,
+        (_height(compact: false) - _cardHeight) / 2,
       );
     }
 
@@ -98,6 +104,7 @@ class Plate extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final plate = GameScope.of(context).game.plateOf(player);
+    final compact = _isCompact(context);
 
     Widget slot(engine.Category category) {
       final card = plate[category];
@@ -138,8 +145,8 @@ class Plate extends StatelessWidget {
       container: true,
       label: "${player.name}'s plate",
       child: Container(
-        width: _width,
-        height: _height,
+        width: _width(compact: compact),
+        height: _height(compact: compact),
         color: colorScheme.surfaceContainer,
         alignment: Alignment.center,
         child: compact
