@@ -44,15 +44,15 @@ class Plate extends StatelessWidget {
 
   /// Whether the slots are laid out like a place setting, in two rows, to
   /// fit a narrow screen, rather than in one row.
-  final bool compact;
+  final bool isCompact;
 
   /// Shows [player]'s plate, with each slot [cardWidth] logical pixels wide,
-  /// laid out like a place setting if [compact].
+  /// laid out like a place setting if [isCompact].
   const Plate({
     super.key,
     required this.player,
     this.cardWidth = 120,
-    this.compact = false,
+    this.isCompact = false,
   });
 
   /// The height of each slot, in logical pixels.
@@ -61,19 +61,19 @@ class Plate extends StatelessWidget {
   /// The width of the plate, which the rows of slots run the full width
   /// of, in logical pixels.
   double get _width {
-    final columns = compact ? 3 : categories.length;
+    final columns = isCompact ? 3 : categories.length;
 
     return columns * cardWidth + (columns - 1) * _dividerWidth;
   }
 
   /// The height of the plate, in logical pixels.
   double get _height =>
-      compact ? 2 * _cardHeight + _dividerWidth : _width / plateAspectRatio;
+      isCompact ? 2 * _cardHeight + _dividerWidth : _width / plateAspectRatio;
 
   /// Returns where the top left corner of the slot for [category] is, from
   /// the top left corner of the plate, e.g. for a card to be moved into it.
   Offset slotOffsetOf(engine.Category category) {
-    if (!compact) {
+    if (!isCompact) {
       return Offset(
         categories.indexOf(category) * (cardWidth + _dividerWidth),
         (_height - _cardHeight) / 2,
@@ -142,7 +142,7 @@ class Plate extends StatelessWidget {
         height: _height,
         color: colorScheme.surfaceContainer,
         alignment: Alignment.center,
-        child: compact
+        child: isCompact
             ? Column(
                 spacing: _dividerWidth,
                 children: [

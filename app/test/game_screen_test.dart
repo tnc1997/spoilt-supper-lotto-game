@@ -404,14 +404,14 @@ void main() {
           );
 
           expect(tester.takeException(), isNull);
-          expect(tester.widget<Plate>(find.byType(Plate)).compact, isTrue);
+          expect(tester.widget<Plate>(find.byType(Plate)).isCompact, isTrue);
           // At least 90 pixels wide, at which a placeholder card's name, 14
           // pixels on a card 100 pixels wide, is 12.6 pixels.
           expect(slot.width, greaterThanOrEqualTo(90));
         },
       );
 
-      for (final (width, compact) in [(599.0, true), (600.0, false)]) {
+      for (final (width, isCompact) in [(599.0, true), (600.0, false)]) {
         testWidgets(
           'lays out the plate in one row from 600 pixels wide '
           '(width: $width)',
@@ -428,8 +428,8 @@ void main() {
             );
 
             expect(
-              tester.widget<Plate>(find.byType(Plate)).compact,
-              compact,
+              tester.widget<Plate>(find.byType(Plate)).isCompact,
+              isCompact,
             );
           },
         );

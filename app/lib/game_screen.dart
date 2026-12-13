@@ -171,7 +171,7 @@ class _GameScreenState extends State<GameScreen> {
                           player: player,
                           plateKey: _plateKey,
                           discardPileKey: _discardPileKey,
-                          compact: constraints.maxWidth < _compactWidth,
+                          isCompact: constraints.maxWidth < _compactWidth,
                         ),
                       ),
                     ),

@@ -54,17 +54,17 @@ void main() {
       );
 
       /// Shows [player]'s plate in the game of [notifier], laid out like a
-      /// place setting if [compact].
+      /// place setting if [isCompact].
       Future<void> pumpPlate(
         WidgetTester tester,
         engine.Player player, {
-        bool compact = false,
+        bool isCompact = false,
       }) {
         return tester.pumpWidget(
           MaterialApp(
             home: GameScope(
               notifier: notifier,
-              child: Center(child: Plate(player: player, compact: compact)),
+              child: Center(child: Plate(player: player, isCompact: isCompact)),
             ),
           ),
         );
@@ -191,7 +191,7 @@ void main() {
         'lays out the slots like a place setting when compact, filling the '
         'board edge to edge',
         (tester) async {
-          await pumpPlate(tester, bob, compact: true);
+          await pumpPlate(tester, bob, isCompact: true);
 
           Rect slot(String category) {
             return tester.getRect(find.bySemanticsLabel('$category, empty'));
@@ -224,11 +224,11 @@ void main() {
         },
       );
 
-      for (final compact in [false, true]) {
+      for (final isCompact in [false, true]) {
         testWidgets(
-          'gives where each slot is on the plate (compact: $compact)',
+          'gives where each slot is on the plate (isCompact: $isCompact)',
           (tester) async {
-            await pumpPlate(tester, bob, compact: compact);
+            await pumpPlate(tester, bob, isCompact: isCompact);
 
             final plate = tester.widget<Plate>(find.byType(Plate));
             final board = tester.getRect(find.byType(Plate));
