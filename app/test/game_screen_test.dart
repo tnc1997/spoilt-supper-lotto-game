@@ -27,18 +27,6 @@ void main() {
         return tester.widget<GameScope>(find.byType(GameScope)).notifier!;
       }
 
-      /// Returns whether the plate on screen is laid out like a place
-      /// setting, with the dessert above the vegetable, rather than in one
-      /// row.
-      bool isPlaceSetting(WidgetTester tester) {
-        final dessert = tester.getRect(find.bySemanticsLabel('Dessert, empty'));
-        final vegetable = tester.getRect(
-          find.bySemanticsLabel('Vegetable, empty'),
-        );
-
-        return dessert.bottom <= vegetable.top;
-      }
-
       /// Plays the game of [notifier] out, placing each card that can be
       /// placed, until a player has won.
       void playOut(GameNotifier notifier) {
@@ -416,7 +404,7 @@ void main() {
           );
 
           expect(tester.takeException(), isNull);
-          expect(isPlaceSetting(tester), isTrue);
+          expect(tester.widget<Plate>(find.byType(Plate)).compact, isTrue);
           // At least 90 pixels wide, at which a placeholder card's name, 14
           // pixels on a card 100 pixels wide, is 12.6 pixels.
           expect(slot.width, greaterThanOrEqualTo(90));
@@ -439,7 +427,10 @@ void main() {
               ),
             );
 
-            expect(isPlaceSetting(tester), compact);
+            expect(
+              tester.widget<Plate>(find.byType(Plate)).compact,
+              compact,
+            );
           },
         );
       }

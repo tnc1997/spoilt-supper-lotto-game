@@ -53,25 +53,18 @@ void main() {
         },
       );
 
-      /// Shows [player]'s plate in the game of [notifier], on a screen
-      /// narrower than [Plate.compactWidth] if [compact].
+      /// Shows [player]'s plate in the game of [notifier], laid out like a
+      /// place setting if [compact].
       Future<void> pumpPlate(
         WidgetTester tester,
         engine.Player player, {
         bool compact = false,
       }) {
-        if (compact) {
-          tester.view
-            ..physicalSize = const Size(Plate.compactWidth - 1, 800)
-            ..devicePixelRatio = 1;
-          addTearDown(tester.view.reset);
-        }
-
         return tester.pumpWidget(
           MaterialApp(
             home: GameScope(
               notifier: notifier,
-              child: Center(child: Plate(player: player)),
+              child: Center(child: Plate(player: player, compact: compact)),
             ),
           ),
         );
@@ -195,8 +188,8 @@ void main() {
       );
 
       testWidgets(
-        'lays out the slots like a place setting on a narrow screen, filling '
-        'the board edge to edge',
+        'lays out the slots like a place setting when compact, filling the '
+        'board edge to edge',
         (tester) async {
           await pumpPlate(tester, bob, compact: true);
 
@@ -242,11 +235,7 @@ void main() {
 
             for (final category in engine.Category.values) {
               expect(
-                board.topLeft +
-                    plate.slotOffsetOf(
-                      tester.element(find.byType(Plate)),
-                      category,
-                    ),
+                board.topLeft + plate.slotOffsetOf(category),
                 tester
                     .getRect(find.bySemanticsLabel('${category.label}, empty'))
                     .topLeft,
