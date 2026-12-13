@@ -205,6 +205,11 @@ And also:
 - [ ] Resizing the window during a game, down to as narrow as the browser
       allows and back, reflows the layout without losing the game's state,
       including mid-animation.
+- [ ] At 360×740, a phone held upright, the plate is laid out like a place
+      setting: the vegetable, the main and the carbohydrate in a row, with
+      the dessert and the drink above them at the corners. The names on the
+      cards are at least 12 pixels, and a card placed slides into its slot.
+      From 600 pixels wide, the plate is back in one row.
 - [ ] At 1920×1080 with the browser zoom at 200%, everything is still
       usable without horizontal scrolling, and the names on the cards are
       still readable: at least 12 pixels. The game screen may scroll.

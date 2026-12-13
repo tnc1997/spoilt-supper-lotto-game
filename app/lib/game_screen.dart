@@ -55,6 +55,11 @@ class _GameScreenState extends State<GameScreen> {
   /// the cards are at least as big with fewer players.
   static const _minimumBodyHeight = 845.0;
 
+  /// The width of the body, Material's compact window width, below which
+  /// the plate is laid out like a place setting, in two rows, rather than
+  /// in one row, so that its cards aren't shrunk until they're unreadable.
+  static const _compactWidth = 600.0;
+
   /// The padding around the body.
   static const _padding = EdgeInsets.all(24);
 
@@ -166,6 +171,7 @@ class _GameScreenState extends State<GameScreen> {
                           player: player,
                           plateKey: _plateKey,
                           discardPileKey: _discardPileKey,
+                          isCompact: constraints.maxWidth < _compactWidth,
                         ),
                       ),
                     ),

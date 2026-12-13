@@ -17,6 +17,11 @@ import 'plate_aspect_ratio.dart';
 /// the drink, so that the main is in the middle with its two sides either
 /// side of it. The row runs the full width of a plain board, centred from
 /// top to bottom, in the physical board's shape, [plateAspectRatio].
+///
+/// To fit a narrow screen, the slots can instead be laid out like a place
+/// setting, filling a board edge to edge: the vegetable, the main and the
+/// carbohydrate in a row, with the dessert above the vegetable and the
+/// drink above the carbohydrate.
 class Plate extends StatelessWidget {
   /// The width of the dividers between neighbouring slots, in logical
   /// pixels.
@@ -37,20 +42,55 @@ class Plate extends StatelessWidget {
   /// The width of each slot, in logical pixels.
   final double cardWidth;
 
-  /// Shows [player]'s plate, with each slot [cardWidth] logical pixels wide.
-  const Plate({super.key, required this.player, this.cardWidth = 120});
+  /// Whether the slots are laid out like a place setting, in two rows, to
+  /// fit a narrow screen, rather than in one row.
+  final bool isCompact;
 
-  /// The width of the plate, which the row of slots runs the full width
+  /// Shows [player]'s plate, with each slot [cardWidth] logical pixels wide,
+  /// laid out like a place setting if [isCompact].
+  const Plate({
+    super.key,
+    required this.player,
+    this.cardWidth = 120,
+    this.isCompact = false,
+  });
+
+  /// The height of each slot, in logical pixels.
+  double get _cardHeight => cardWidth / cardAspectRatio;
+
+  /// The width of the plate, which the rows of slots run the full width
   /// of, in logical pixels.
-  double get _width =>
-      categories.length * cardWidth + (categories.length - 1) * _dividerWidth;
+  double get _width {
+    final columns = isCompact ? 3 : categories.length;
+
+    return columns * cardWidth + (columns - 1) * _dividerWidth;
+  }
+
+  /// The height of the plate, in logical pixels.
+  double get _height =>
+      isCompact ? 2 * _cardHeight + _dividerWidth : _width / plateAspectRatio;
 
   /// Returns where the top left corner of the slot for [category] is, from
   /// the top left corner of the plate, e.g. for a card to be moved into it.
   Offset slotOffsetOf(engine.Category category) {
+    if (!isCompact) {
+      return Offset(
+        categories.indexOf(category) * (cardWidth + _dividerWidth),
+        (_height - _cardHeight) / 2,
+      );
+    }
+
+    final column = switch (category) {
+      engine.Category.dessert || engine.Category.vegetable => 0,
+      engine.Category.main => 1,
+      engine.Category.carbohydrate || engine.Category.drink => 2,
+    };
+    final isTop = category == engine.Category.dessert ||
+        category == engine.Category.drink;
+
     return Offset(
-      categories.indexOf(category) * (cardWidth + _dividerWidth),
-      (_width / plateAspectRatio - cardWidth / cardAspectRatio) / 2,
+      column * (cardWidth + _dividerWidth),
+      isTop ? 0 : _cardHeight + _dividerWidth,
     );
   }
 
@@ -77,27 +117,53 @@ class Plate extends StatelessWidget {
 
     final divider = SizedBox(
       width: _dividerWidth,
-      height: cardWidth / cardAspectRatio,
+      height: _cardHeight,
       child: ColoredBox(color: colorScheme.outlineVariant),
     );
+
+    // Returns the slots for [rowCategories] in a row, split by dividers.
+    Widget row(List<engine.Category> rowCategories) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (index, category) in rowCategories.indexed) ...[
+            if (index > 0) divider,
+            slot(category),
+          ],
+        ],
+      );
+    }
 
     return Semantics(
       container: true,
       label: "${player.name}'s plate",
       child: Container(
         width: _width,
-        height: _width / plateAspectRatio,
+        height: _height,
         color: colorScheme.surfaceContainer,
         alignment: Alignment.center,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (index, category) in categories.indexed) ...[
-              if (index > 0) divider,
-              slot(category),
-            ],
-          ],
-        ),
+        child: isCompact
+            ? Column(
+                spacing: _dividerWidth,
+                children: [
+                  // Puts the dessert and the drink at the corners, above
+                  // the vegetable and the carbohydrate, leaving the board
+                  // plain above the main.
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      slot(engine.Category.dessert),
+                      slot(engine.Category.drink),
+                    ],
+                  ),
+                  row([
+                    engine.Category.vegetable,
+                    engine.Category.main,
+                    engine.Category.carbohydrate,
+                  ]),
+                ],
+              )
+            : row(categories),
       ),
     );
   }

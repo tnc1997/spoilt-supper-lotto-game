@@ -53,13 +53,18 @@ void main() {
         },
       );
 
-      /// Shows [player]'s plate in the game of [notifier].
-      Future<void> pumpPlate(WidgetTester tester, engine.Player player) {
+      /// Shows [player]'s plate in the game of [notifier], laid out like a
+      /// place setting if [isCompact].
+      Future<void> pumpPlate(
+        WidgetTester tester,
+        engine.Player player, {
+        bool isCompact = false,
+      }) {
         return tester.pumpWidget(
           MaterialApp(
             home: GameScope(
               notifier: notifier,
-              child: Center(child: Plate(player: player)),
+              child: Center(child: Plate(player: player, isCompact: isCompact)),
             ),
           ),
         );
@@ -183,23 +188,62 @@ void main() {
       );
 
       testWidgets(
-        'gives where each slot is on the plate',
+        'lays out the slots like a place setting when compact, filling the '
+        'board edge to edge',
         (tester) async {
-          await pumpPlate(tester, bob);
+          await pumpPlate(tester, bob, isCompact: true);
 
-          final plate = tester.widget<Plate>(find.byType(Plate));
-          final board = tester.getRect(find.byType(Plate));
-
-          for (final category in engine.Category.values) {
-            expect(
-              board.topLeft + plate.slotOffsetOf(category),
-              tester
-                  .getRect(find.bySemanticsLabel('${category.label}, empty'))
-                  .topLeft,
-            );
+          Rect slot(String category) {
+            return tester.getRect(find.bySemanticsLabel('$category, empty'));
           }
+
+          final board = tester.getRect(find.byType(Plate));
+          final dessert = slot('Dessert');
+          final vegetable = slot('Vegetable');
+          final main = slot('Main');
+          final carbohydrate = slot('Carbohydrate');
+          final drink = slot('Drink');
+
+          // The main in the middle of a row, with its two sides either side
+          // of it, split only by a hairline divider.
+          expect(vegetable.left, board.left);
+          expect(main.left - vegetable.right, 1);
+          expect(carbohydrate.left - main.right, 1);
+          expect(carbohydrate.right, board.right);
+          expect(main.top, vegetable.top);
+          expect(carbohydrate.top, vegetable.top);
+          expect(vegetable.bottom, board.bottom);
+
+          // The dessert and the drink above the vegetable and the
+          // carbohydrate, at the board's top corners.
+          expect(dessert.topLeft, board.topLeft);
+          expect(drink.topRight, board.topRight);
+          expect(dessert.left, vegetable.left);
+          expect(drink.left, carbohydrate.left);
+          expect(vegetable.top - dessert.bottom, 1);
         },
       );
+
+      for (final isCompact in [false, true]) {
+        testWidgets(
+          'gives where each slot is on the plate (isCompact: $isCompact)',
+          (tester) async {
+            await pumpPlate(tester, bob, isCompact: isCompact);
+
+            final plate = tester.widget<Plate>(find.byType(Plate));
+            final board = tester.getRect(find.byType(Plate));
+
+            for (final category in engine.Category.values) {
+              expect(
+                board.topLeft + plate.slotOffsetOf(category),
+                tester
+                    .getRect(find.bySemanticsLabel('${category.label}, empty'))
+                    .topLeft,
+              );
+            }
+          },
+        );
+      }
 
       testWidgets(
         'sizes every slot to a card of the width given',
