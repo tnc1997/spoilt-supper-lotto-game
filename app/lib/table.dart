@@ -21,13 +21,19 @@ class Table extends StatelessWidget {
   /// find where to go when it's discarded.
   final GlobalKey discardPileKey;
 
+  /// Whether the plate is laid out like a place setting, in two rows, to
+  /// fit a narrow screen.
+  final bool compact;
+
   /// Shows [player]'s plate, with [plateKey], above the piles and the drawn
-  /// card, with the discard pile's top card shown with [discardPileKey].
+  /// card, with the discard pile's top card shown with [discardPileKey],
+  /// and the plate laid out like a place setting if [compact].
   const Table({
     super.key,
     required this.player,
     required this.plateKey,
     required this.discardPileKey,
+    this.compact = false,
   });
 
   @override
@@ -35,7 +41,7 @@ class Table extends StatelessWidget {
     return Column(
       spacing: 24,
       children: [
-        Plate(key: plateKey, player: player),
+        Plate(key: plateKey, player: player, compact: compact),
         // Lines up the cards' tops, rather than centring them, so that the
         // piles' count labels hang below and don't push the drawn card down.
         Row(

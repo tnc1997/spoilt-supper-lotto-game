@@ -382,6 +382,60 @@ void main() {
       );
 
       testWidgets(
+        'lays out the plate like a place setting on a phone, keeping the '
+        'cards readable',
+        (tester) async {
+          tester.view
+            ..physicalSize = const Size(360, 740)
+            ..devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+
+          await tester.pumpWidget(
+            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+          );
+
+          final slot = tester.getRect(
+            find
+                .descendant(
+                  of: find.byType(Plate),
+                  matching: find.byType(EmptySlot),
+                )
+                .first,
+          );
+
+          expect(tester.takeException(), isNull);
+          expect(tester.widget<Plate>(find.byType(Plate)).compact, isTrue);
+          // At least 90 pixels wide, at which a placeholder card's name, 14
+          // pixels on a card 100 pixels wide, is 12.6 pixels.
+          expect(slot.width, greaterThanOrEqualTo(90));
+        },
+      );
+
+      for (final (width, compact) in [(599.0, true), (600.0, false)]) {
+        testWidgets(
+          'lays out the plate in one row from 600 pixels wide '
+          '(width: $width)',
+          (tester) async {
+            tester.view
+              ..physicalSize = Size(width, 1024)
+              ..devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+
+            await tester.pumpWidget(
+              const MaterialApp(
+                home: GameScreen(playerNames: ['Sam', 'Alex']),
+              ),
+            );
+
+            expect(
+              tester.widget<Plate>(find.byType(Plate)).compact,
+              compact,
+            );
+          },
+        );
+      }
+
+      testWidgets(
         'grows the plate and piles together to fill a large screen',
         (tester) async {
           tester.view
