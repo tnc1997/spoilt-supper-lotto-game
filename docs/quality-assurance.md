@@ -1,7 +1,7 @@
 # Quality Assurance
 
-A manual checklist for testing the web app in a desktop browser before a
-release. The automated tests cover the rules and the widgets thoroughly, so
+A manual checklist for testing the web app in a desktop browser, including
+its device toolbar for phones, before a release. The automated tests cover the rules and the widgets thoroughly, so
 this checklist focuses on what only a real browser shows: real input, real
 file pickers, fonts, layout at real window sizes, and assistive technology.
 It still walks every rule path once, end to end, as a player would.
@@ -213,6 +213,27 @@ And also:
 - [ ] At 1920×1080 with the browser zoom at 200%, everything is still
       usable without horizontal scrolling, and the names on the cards are
       still readable: at least 12 pixels. The game screen may scroll.
+
+## Phones and Touch
+
+Open the developer tools' device toolbar, which also turns mouse clicks
+into taps, and choose a custom size of 360×740, a phone held upright,
+unless an item says otherwise. Reload the page after turning the toolbar
+on, so that the app sees a touch screen.
+
+- [ ] A whole game, including a **Place**/**Discard** choice and **Play
+      again**, can be played by tapping alone, dragging to scroll.
+- [ ] Every button, the player count and the draw and discard piles are
+      easy to tap first time, without hitting a neighbouring control.
+- [ ] Tapping a pile draws one card; tapping it again while that card is
+      in play does nothing.
+- [ ] Each turn starts at the top of the game screen, showing whose turn it
+      is. The piles may be below the bottom of the screen
+      ([#224](https://github.com/tnc1997/spoilt-supper-lotto-game/issues/224)),
+      but dragging up brings them into view.
+- [ ] When **Place** and **Discard** appear, they're scrolled into view.
+- [ ] At 740×360, a phone held sideways, the game can still be played by
+      scrolling, and the cards are at least 90 pixels wide.
 
 ## Browsers
 
