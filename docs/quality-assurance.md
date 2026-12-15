@@ -43,6 +43,10 @@ player can see or do should update the checklist to match.
       its favicon.
 - [ ] The home screen shows the "Spoilt Supper" title and a **Play** button.
 - [ ] Pressing **Play** opens the **Pass & Play** setup screen.
+- [ ] Installing the app from the browser's address bar opens it in its own
+      window, named "Spoilt Supper", with the app icon and no address bar.
+      The window's title bar is red, and stays red on the setup and game
+      screens.
 
 ### Players
 
