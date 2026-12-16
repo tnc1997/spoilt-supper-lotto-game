@@ -411,6 +411,99 @@ void main() {
         },
       );
 
+      testWidgets(
+        'shows whose turn it is and the piles on a phone without scrolling, '
+        'at the start of each turn',
+        (tester) async {
+          tester.view
+            ..physicalSize = const Size(360, 740)
+            ..devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+
+          await tester.pumpWidget(
+            const MaterialApp(
+              home: GameScreen(playerNames: ['Sam', 'Alex', 'Jo', 'Kim']),
+            ),
+          );
+
+          void expectInView() {
+            expect(
+              tester.getRect(find.byType(Heading)).top,
+              greaterThanOrEqualTo(tester.getRect(find.byType(AppBar)).bottom),
+            );
+            for (final pile in [DrawPile, DiscardPile]) {
+              expect(
+                tester.getRect(find.byType(pile)).bottom,
+                lessThanOrEqualTo(740),
+              );
+            }
+          }
+
+          expectInView();
+
+          // The first card drawn goes on Sam's empty plate, ending the turn.
+          final notifier = notifierOf(tester)..drawFromDrawPile();
+          await tester.pump();
+          notifier.placeDrawnCard();
+          await tester.pump();
+
+          expect(notifier.game.currentPlayerIndex, 1);
+          expectInView();
+        },
+      );
+
+      for (final disableAnimations in [false, true]) {
+        testWidgets(
+          'scrolls the plate into view on a short phone as a card is placed '
+          'for the player (animations disabled: $disableAnimations)',
+          (tester) async {
+            tester.view
+              ..physicalSize = const Size(360, 640)
+              ..devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+
+            await tester.pumpWidget(
+              MaterialApp(
+                builder: (context, child) => MediaQuery(
+                  data: MediaQuery.of(context)
+                      .copyWith(disableAnimations: disableAnimations),
+                  child: child!,
+                ),
+                home: GameScreen(
+                  playerNames: const ['Sam', 'Alex', 'Jo', 'Kim'],
+                  random: Random(1),
+                ),
+              ),
+            );
+
+            final plate = find.byType(Plate);
+            expect(tester.getRect(plate).bottom, greaterThan(640));
+
+            // The first card drawn can only go on Sam's empty plate.
+            final notifier = notifierOf(tester)..drawFromDrawPile();
+            await tester.pump();
+            await tester.pump(
+              DrawnCard.flipDuration +
+                  DrawnCard.holdDuration +
+                  const Duration(milliseconds: 1),
+            );
+            expect(notifier.drawnCardPlay, DrawnCardPlay.place);
+
+            // Stops just before the card lands, which ends the turn.
+            await tester.pump();
+            await tester.pump(
+              DrawnCard.moveDuration - const Duration(milliseconds: 1),
+            );
+
+            expect(notifier.game.currentPlayerIndex, 0);
+            expect(tester.getRect(plate).bottom, lessThan(641));
+
+            await tester.pumpAndSettle();
+            expect(notifier.game.currentPlayerIndex, 1);
+          },
+        );
+      }
+
       // The widest compact screen, rather than a phone's width, since the test
       // font's wide letters widen the piles' counts, shrinking the table.
       for (final size in const [Size(599, 740), Size(1280, 700)]) {
