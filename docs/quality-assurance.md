@@ -242,6 +242,8 @@ on, so that the app sees a touch screen.
 - [ ] Each turn starts at the top of the game screen, showing whose turn it
       is, with the draw and discard piles, above the plate, fully in view.
 - [ ] When **Place** and **Discard** appear, they're scrolled into view.
+- [ ] At 360×640, a short phone held upright, the plate is scrolled into view
+      as a card that can only be placed slides into its slot.
 - [ ] At 740×360, a phone held sideways, the game can still be played by
       scrolling, and the cards are at least 90 pixels wide.
 

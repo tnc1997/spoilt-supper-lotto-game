@@ -23,7 +23,8 @@ import 'spoilt_reveal.dart';
 /// [GameNotifier.startPlayingDrawnCard], it goes as a [MovingCard], over
 /// [moveDuration], to its slot on the plate with [plateKey] or to the
 /// discard pile with [discardPileKey], and is then placed or discarded, so
-/// that the player sees where it went before their turn ends.
+/// that the player sees where it went before their turn ends. If it's placed
+/// for the player, the plate is scrolled into view as it goes.
 ///
 /// A Spoilt card drawn from the draw pile is revealed with a
 /// [SpoiltReveal] once it's face up. One from the discard pile isn't,
@@ -102,7 +103,7 @@ class DrawnCard extends StatelessWidget {
                     (flipDuration + holdDuration).inMicroseconds,
                 curve: Curves.easeInOut,
               ),
-              onEnd: () => _playIfNoChoice(notifier),
+              onEnd: () => _playIfNoChoice(context, notifier),
               builder: (context, value, child) {
                 final progress = shouldFlip ? value : 1.0;
                 final play = notifier.drawnCardPlay;
@@ -175,10 +176,24 @@ class DrawnCard extends StatelessWidget {
   ///
   /// Does nothing once the card has been played, since no card is drawn
   /// again until [DrawnCard] has rebuilt, which ends this card's animation.
-  static void _playIfNoChoice(GameNotifier notifier) {
+  void _playIfNoChoice(BuildContext context, GameNotifier notifier) {
     final game = notifier.game;
 
     if (game.canPlaceDrawnCard && !game.canDiscardDrawnCard) {
+      final plateContext = plateKey?.currentContext;
+
+      // Scrolls as little as is needed for the player to see the card land,
+      // e.g. on a short phone, where the plate is below the piles.
+      if (plateContext != null) {
+        Scrollable.ensureVisible(
+          plateContext,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : moveDuration,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        );
+      }
+
       notifier.startPlayingDrawnCard(DrawnCardPlay.place);
     } else if (game.canDiscardDrawnCard && !game.canPlaceDrawnCard) {
       notifier.startPlayingDrawnCard(DrawnCardPlay.discard);
