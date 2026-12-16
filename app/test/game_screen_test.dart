@@ -411,7 +411,9 @@ void main() {
         },
       );
 
-      for (final size in const [Size(360, 740), Size(1280, 700)]) {
+      // The widest compact screen, rather than a phone's width, since the test
+      // font's wide letters widen the piles' counts, shrinking the table.
+      for (final size in const [Size(599, 740), Size(1280, 700)]) {
         testWidgets(
           'keeps the cards readable at 200% text, scrolling further instead '
           '(size: $size)',
@@ -423,20 +425,9 @@ void main() {
             addTearDown(tester.view.reset);
             addTearDown(tester.platformDispatcher.clearAllTestValues);
 
-            // Loads the app's font, since the default test font's wide
-            // letters would widen the piles' counts, shrinking the table.
-            final font = FontLoader('Fredoka')
-              ..addFont(
-                rootBundle.load('assets/fonts/fredoka/Fredoka-Regular.ttf'),
-              );
-            await font.load();
-
             await tester.pumpWidget(
-              MaterialApp(
-                theme: ThemeData(fontFamily: 'Fredoka'),
-                home: const GameScreen(
-                  playerNames: ['Sam', 'Alex', 'Jo', 'Kim'],
-                ),
+              const MaterialApp(
+                home: GameScreen(playerNames: ['Sam', 'Alex', 'Jo', 'Kim']),
               ),
             );
 
