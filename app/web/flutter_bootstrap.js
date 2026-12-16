@@ -32,11 +32,29 @@ icon.height = 192;
 splash.appendChild(icon);
 document.body.appendChild(splash);
 
-_flutter.loader
-  .load({
-    serviceWorkerSettings: {
-      serviceWorkerVersion: {{flutter_service_worker_version}},
-    },
+// Registers service_worker.js, which lets the app open offline. On the first
+// visit, waits for it to take control of the page, so that it caches the rest
+// of the app as it loads, but not for long, so that the app still starts if it
+// can't.
+async function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    const registration =
+      await navigator.serviceWorker.register('service_worker.js');
+    if (registration.active) return;
+    await new Promise((resolve) => {
+      navigator.serviceWorker.addEventListener('controllerchange', resolve, {
+        once: true,
+      });
+      setTimeout(resolve, 4000);
+    });
+  } catch (error) {
+    console.warn('Failed to register the service worker:', error);
+  }
+}
+
+registerServiceWorker()
+  .then(() => _flutter.loader.load({
     onEntrypointLoaded: async function (engineInitializer) {
       try {
         const appRunner = await engineInitializer.initializeEngine();
@@ -47,7 +65,7 @@ _flutter.loader
         splash.remove();
       }
     },
-  })
+  }))
   .catch(function (error) {
     splash.remove();
     throw error;
