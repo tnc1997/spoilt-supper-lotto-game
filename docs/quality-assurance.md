@@ -221,6 +221,9 @@ And also:
 - [ ] At 1920×1080 with the browser zoom at 200%, everything is still
       usable without horizontal scrolling, and the names on the cards are
       still readable: at least 12 pixels. The game screen may scroll.
+- [ ] With the text size at 200%, e.g. Chrome's text scaling on Android, the
+      cards on the game screen are no smaller than about 90 pixels wide and
+      the piles are easy to tap. The game screen scrolls further instead.
 
 ## Phones and Touch
 
