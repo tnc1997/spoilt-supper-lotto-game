@@ -46,14 +46,24 @@ class GameScreen extends StatefulWidget {
 /// The state of a [GameScreen], owning the game being played.
 class _GameScreenState extends State<GameScreen> {
   /// The smallest height of the body, below which it scrolls rather than
-  /// shrinking the table further: the height at which, in a wide window,
-  /// with 4 players, the table's cards are 90 logical pixels wide, and a
-  /// placeholder card's name, 14 logical pixels on a card 100 wide, 12.6.
+  /// shrinking the table further: the height at which, at 100% text size,
+  /// in a wide window, with 4 players, the table's cards are 90 logical
+  /// pixels wide, and a placeholder card's name, 14 logical pixels on a card
+  /// 100 wide, 12.6.
   ///
   /// It includes the summary of the other players' plates with 4 players,
   /// 76 logical pixels, and the 24 between it and the action log, so that
   /// the cards are at least as big with fewer players.
   static const _minimumBodyHeight = 845.0;
+
+  /// The smallest height of the table, without the count below the piles,
+  /// [_pileCountHeight], which grows with the text size: together, the
+  /// height at which its cards are 90 logical pixels wide, as at
+  /// [_minimumBodyHeight].
+  static const _minimumTableHeight = 465.0;
+
+  /// The height of the count below the piles at 100% text size.
+  static const _pileCountHeight = 20.0;
 
   /// The width of the body, Material's compact window width, below which
   /// the plate is laid out like a place setting, in two rows, rather than
@@ -118,8 +128,9 @@ class _GameScreenState extends State<GameScreen> {
             final lastPlayedCard = notifier.playedCards.lastOrNull;
 
             // Scrolls the body when it's shorter than its minimum height,
-            // e.g. when the browser is zoomed in, rather than shrinking the
-            // table until it's unreadable or overflowing.
+            // e.g. when the browser is zoomed in, or than its content, e.g.
+            // when the text is large, rather than shrinking the table until
+            // it's unreadable or overflowing.
             return SingleChildScrollView(
               // Starts a new scroll view, at the top, for each turn, so that
               // the heading saying whose turn it is is in view, rather than
@@ -130,62 +141,73 @@ class _GameScreenState extends State<GameScreen> {
               // that the column's children are centred in the window, rather
               // than the column shrinking to its widest child at the window's
               // left.
-              child: SizedBox(
-                width: double.infinity,
-                height: max(constraints.maxHeight, _minimumBodyHeight) -
-                    _padding.vertical,
-                child: Column(
-                  spacing: 24,
-                  children: [
-                    // Announces each card played, then whose turn it is, or
-                    // who has won, to a screen reader, in one live region,
-                    // since a screen reader may only hear the last of two live
-                    // regions that change at once. The card played is part of
-                    // the heading, for the same reason.
-                    Semantics(
-                      liveRegion: true,
-                      label: lastPlayedCard == null
-                          ? null
-                          : '${lastPlayedCard.description}.',
-                      child: Heading(
-                        game.isGameOver
-                            ? '${player.name} wins!'
-                            : "${player.name}'s turn",
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                    ),
-                    const ActionLog(),
-                    // Keeps the summary full size, outside the table, so
-                    // that it stays readable as the table shrinks. The plate
-                    // shown changes in the same move as the turn, once the
-                    // drawn card has landed, so a player's row only changes
-                    // after their card is seen on their plate.
-                    const PlateSummaries(),
-                    // Scales the plate and piles together to fill the space
-                    // left, growing them on large screens and shrinking them,
-                    // rather than overflowing, on small ones, so that the
-                    // piles' cards stay the size of the plate's.
-                    Expanded(
-                      child: FittedBox(
-                        child: Table(
-                          player: player,
-                          plateKey: _plateKey,
-                          discardPileKey: _discardPileKey,
-                          isCompact: constraints.maxWidth < _compactWidth,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: double.infinity,
+                  minHeight: max(constraints.maxHeight, _minimumBodyHeight) -
+                      _padding.vertical,
+                ),
+                child: IntrinsicHeight(
+                  child: Column(
+                    spacing: 24,
+                    children: [
+                      // Announces each card played, then whose turn it is, or
+                      // who has won, to a screen reader, in one live region,
+                      // since a screen reader may only hear the last of two live
+                      // regions that change at once. The card played is part of
+                      // the heading, for the same reason.
+                      Semantics(
+                        liveRegion: true,
+                        label: lastPlayedCard == null
+                            ? null
+                            : '${lastPlayedCard.description}.',
+                        child: Heading(
+                          game.isGameOver
+                              ? '${player.name} wins!'
+                              : "${player.name}'s turn",
+                          style: Theme.of(context).textTheme.headlineSmall,
                         ),
                       ),
-                    ),
-                    // Keeps the drawn card's actions, or once a player has
-                    // won the play again button, full size, below the table,
-                    // so that they're easy to tap.
-                    if (game.isGameOver)
-                      FilledButton(
-                        onPressed: widget.onPlayAgain,
-                        child: const Text('Play again'),
-                      )
-                    else
-                      const DrawnCardActions(),
-                  ],
+                      const ActionLog(),
+                      // Keeps the summary full size, outside the table, so
+                      // that it stays readable as the table shrinks. The plate
+                      // shown changes in the same move as the turn, once the
+                      // drawn card has landed, so a player's row only changes
+                      // after their card is seen on their plate.
+                      const PlateSummaries(),
+                      // Scales the plate and piles together to fill the space
+                      // left, growing them on large screens and shrinking them,
+                      // rather than overflowing, on small ones, so that the
+                      // piles' cards stay the size of the plate's.
+                      Expanded(
+                        // Only the least height that the table asks for, since
+                        // it's expanded to fill the space left.
+                        child: SizedBox(
+                          height: _minimumTableHeight +
+                              MediaQuery.textScalerOf(context)
+                                  .scale(_pileCountHeight),
+                          child: FittedBox(
+                            child: Table(
+                              player: player,
+                              plateKey: _plateKey,
+                              discardPileKey: _discardPileKey,
+                              isCompact: constraints.maxWidth < _compactWidth,
+                            ),
+                          ),
+                        ),
+                      ),
+                      // Keeps the drawn card's actions, or once a player has
+                      // won the play again button, full size, below the table,
+                      // so that they're easy to tap.
+                      if (game.isGameOver)
+                        FilledButton(
+                          onPressed: widget.onPlayAgain,
+                          child: const Text('Play again'),
+                        )
+                      else
+                        const DrawnCardActions(),
+                    ],
+                  ),
                 ),
               ),
             );

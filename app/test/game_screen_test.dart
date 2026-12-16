@@ -411,6 +411,39 @@ void main() {
         },
       );
 
+      // The widest compact screen, rather than a phone's width, since the test
+      // font's wide letters widen the piles' counts, shrinking the table.
+      for (final size in const [Size(599, 740), Size(1280, 700)]) {
+        testWidgets(
+          'keeps the cards readable at 200% text, scrolling further instead '
+          '(size: $size)',
+          (tester) async {
+            tester.view
+              ..physicalSize = size
+              ..devicePixelRatio = 1;
+            tester.platformDispatcher.textScaleFactorTestValue = 2;
+            addTearDown(tester.view.reset);
+            addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+            await tester.pumpWidget(
+              const MaterialApp(
+                home: GameScreen(playerNames: ['Sam', 'Alex', 'Jo', 'Kim']),
+              ),
+            );
+
+            final pile = tester.getRect(
+              find.descendant(
+                of: find.byType(DrawPile),
+                matching: find.byType(CardFrame),
+              ),
+            );
+
+            expect(tester.takeException(), isNull);
+            expect(pile.width, greaterThanOrEqualTo(90));
+          },
+        );
+      }
+
       for (final (width, isCompact) in [(599.0, true), (600.0, false)]) {
         testWidgets(
           'lays out the plate in one row from 600 pixels wide '
