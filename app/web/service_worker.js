@@ -38,8 +38,6 @@ async function respond(event) {
     return response;
   } catch {
     // The page is the same whatever its query string, e.g. from a shared link.
-    const ignoreSearch = event.request.mode === 'navigate';
-    const cached = await caches.match(event.request, { ignoreSearch });
-    return cached ?? Response.error();
+    return caches.match(event.request, { ignoreSearch: true });
   }
 }

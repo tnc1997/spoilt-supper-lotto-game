@@ -36,15 +36,12 @@ document.body.appendChild(splash);
 // visit, waits for it to take control of the page, so that it caches the rest
 // of the app as it loads.
 async function registerServiceWorker() {
-  if (!('serviceWorker' in navigator)) return;
   try {
     const registration =
       await navigator.serviceWorker.register('service_worker.js');
     if (registration.active) return;
     await new Promise((resolve) => {
-      navigator.serviceWorker.addEventListener('controllerchange', resolve, {
-        once: true,
-      });
+      navigator.serviceWorker.oncontrollerchange = resolve;
     });
   } catch (error) {
     console.warn('Failed to register the service worker:', error);
