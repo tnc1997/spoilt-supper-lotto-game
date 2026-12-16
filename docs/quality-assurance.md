@@ -47,6 +47,10 @@ player can see or do should update the checklist to match.
       window, named "Spoilt Supper", with the app icon and no address bar.
       The window's title bar is red, and stays red on the setup and game
       screens.
+- [ ] After opening the app once in a new browser profile, then stopping the
+      server and turning off the network, reloading the page still opens the
+      app, with its fonts and icons, and a game can be played. The installed
+      app also opens.
 
 ### Players
 
