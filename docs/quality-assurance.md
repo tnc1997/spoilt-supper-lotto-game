@@ -215,7 +215,8 @@ And also:
       including mid-animation.
 - [ ] At 360×740, a phone held upright, the plate is laid out like a place
       setting: the vegetable, the main and the carbohydrate in a row, with
-      the dessert and the drink above them at the corners. The names on the
+      the dessert and the drink above them at the corners. The draw and
+      discard piles are above the plate. The names on the
       cards are at least 12 pixels, and a card placed slides into its slot.
       From 600 pixels wide, the plate is back in one row.
 - [ ] At 1920×1080 with the browser zoom at 200%, everything is still
@@ -239,9 +240,7 @@ on, so that the app sees a touch screen.
 - [ ] Tapping a pile draws one card; tapping it again while that card is
       in play does nothing.
 - [ ] Each turn starts at the top of the game screen, showing whose turn it
-      is. The piles may be below the bottom of the screen
-      ([#224](https://github.com/tnc1997/spoilt-supper-lotto-game/issues/224)),
-      but dragging up brings them into view.
+      is, with the draw and discard piles, above the plate, fully in view.
 - [ ] When **Place** and **Discard** appear, they're scrolled into view.
 - [ ] At 740×360, a phone held sideways, the game can still be played by
       scrolling, and the cards are at least 90 pixels wide.

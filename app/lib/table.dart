@@ -9,7 +9,7 @@ import 'plate.dart';
 
 /// Shows the table of the game in the closest [GameScope]: [player]'s
 /// plate, with the draw pile, the discard pile and the drawn card in a row
-/// below it.
+/// below it, or above it on a narrow screen.
 class Table extends StatelessWidget {
   /// The player whose plate is shown.
   final engine.Player player;
@@ -22,12 +22,13 @@ class Table extends StatelessWidget {
   final GlobalKey discardPileKey;
 
   /// Whether the plate is laid out like a place setting, in two rows, to
-  /// fit a narrow screen.
+  /// fit a narrow screen, with the piles and the drawn card above it, so
+  /// that they're in view without scrolling.
   final bool isCompact;
 
   /// Shows [player]'s plate, with [plateKey], above the piles and the drawn
-  /// card, with the discard pile's top card shown with [discardPileKey],
-  /// and the plate laid out like a place setting if [isCompact].
+  /// card, with the discard pile's top card shown with [discardPileKey], or
+  /// below them, laid out like a place setting, if [isCompact].
   const Table({
     super.key,
     required this.player,
@@ -40,6 +41,10 @@ class Table extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       spacing: 24,
+      // Flips the column, rather than reordering its children, so that the
+      // drawn card is still painted over the plate as it moves to its slot.
+      verticalDirection:
+          isCompact ? VerticalDirection.up : VerticalDirection.down,
       children: [
         Plate(key: plateKey, player: player, isCompact: isCompact),
         // Lines up the cards' tops, rather than centring them, so that the

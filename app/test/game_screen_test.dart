@@ -411,6 +411,47 @@ void main() {
         },
       );
 
+      testWidgets(
+        'shows whose turn it is and the piles on a phone without scrolling, '
+        'at the start of each turn',
+        (tester) async {
+          tester.view
+            ..physicalSize = const Size(360, 740)
+            ..devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+
+          await tester.pumpWidget(
+            const MaterialApp(
+              home: GameScreen(playerNames: ['Sam', 'Alex', 'Jo', 'Kim']),
+            ),
+          );
+
+          void expectInView() {
+            expect(
+              tester.getRect(find.byType(Heading)).top,
+              greaterThanOrEqualTo(tester.getRect(find.byType(AppBar)).bottom),
+            );
+            for (final pile in [DrawPile, DiscardPile]) {
+              expect(
+                tester.getRect(find.byType(pile)).bottom,
+                lessThanOrEqualTo(740),
+              );
+            }
+          }
+
+          expectInView();
+
+          // The first card drawn goes on Sam's empty plate, ending the turn.
+          final notifier = notifierOf(tester)..drawFromDrawPile();
+          await tester.pump();
+          notifier.placeDrawnCard();
+          await tester.pump();
+
+          expect(notifier.game.currentPlayerIndex, 1);
+          expectInView();
+        },
+      );
+
       // The widest compact screen, rather than a phone's width, since the test
       // font's wide letters widen the piles' counts, shrinking the table.
       for (final size in const [Size(599, 740), Size(1280, 700)]) {
