@@ -27,16 +27,19 @@ self.addEventListener('fetch', (event) => {
 });
 
 async function respond(event) {
-  const cache = await caches.open(cacheName);
   try {
     const response = await fetch(event.request);
     if (response.status === 200) {
-      event.waitUntil(cache.put(event.request, response.clone()));
+      const copy = response.clone();
+      event.waitUntil(
+        caches.open(cacheName).then((cache) => cache.put(event.request, copy)),
+      );
     }
     return response;
-  } catch (error) {
-    const cached = await cache.match(event.request);
-    if (cached) return cached;
-    throw error;
+  } catch {
+    // The page is the same whatever its query string, e.g. from a shared link.
+    const ignoreSearch = event.request.mode === 'navigate';
+    const cached = await caches.match(event.request, { ignoreSearch });
+    return cached ?? Response.error();
   }
 }

@@ -34,8 +34,7 @@ document.body.appendChild(splash);
 
 // Registers service_worker.js, which lets the app open offline. On the first
 // visit, waits for it to take control of the page, so that it caches the rest
-// of the app as it loads, but not for long, so that the app still starts if it
-// can't.
+// of the app as it loads.
 async function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   try {
@@ -46,14 +45,18 @@ async function registerServiceWorker() {
       navigator.serviceWorker.addEventListener('controllerchange', resolve, {
         once: true,
       });
-      setTimeout(resolve, 4000);
     });
   } catch (error) {
     console.warn('Failed to register the service worker:', error);
   }
 }
 
-registerServiceWorker()
+// Doesn't wait for long, so that the app still starts if the service worker
+// can't.
+Promise.race([
+  registerServiceWorker(),
+  new Promise((resolve) => setTimeout(resolve, 4000)),
+])
   .then(() => _flutter.loader.load({
     onEntrypointLoaded: async function (engineInitializer) {
       try {
