@@ -8,6 +8,8 @@ import 'package:game_engine/game_engine.dart' as engine;
 
 import 'card_aspect_ratio.dart';
 import 'card_image_name.dart';
+import 'card_images_web_options.dart'
+    if (dart.library.js_interop) 'card_images_web_options_web.dart';
 
 /// The player's own images of the cards, loaded from files they chose.
 ///
@@ -260,6 +262,7 @@ class CardImagesData {
       dialogTitle: 'Choose your card images',
       type: FileType.custom,
       allowedExtensions: imageExtensions,
+      webOptions: cardImagesWebOptions,
     );
 
     // The picker gives no files if the player cancels.
