@@ -30,6 +30,7 @@ environment:
 dependencies:
   cross_file: ^0.3.5+5
   file_picker: ^13.3.3
+  file_picker_web: ^4.2.1
   flutter:
     sdk: flutter
   game_engine:
