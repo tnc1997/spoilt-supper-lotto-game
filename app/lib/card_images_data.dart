@@ -3,13 +3,15 @@ import 'dart:ui' as ui;
 
 import 'package:cross_file/cross_file.dart';
 import 'package:file_picker/file_picker.dart';
+// The package's public library only compiles for the web, so importing it
+// would stop the tests from compiling.
+// ignore: implementation_imports
+import 'package:file_picker_web/src/file_picker_web_options.dart';
 import 'package:flutter/foundation.dart';
 import 'package:game_engine/game_engine.dart' as engine;
 
 import 'card_aspect_ratio.dart';
 import 'card_image_name.dart';
-import 'card_images_web_options.dart'
-    if (dart.library.js_interop) 'card_images_web_options_web.dart';
 
 /// The player's own images of the cards, loaded from files they chose.
 ///
@@ -262,7 +264,11 @@ class CardImagesData {
       dialogTitle: 'Choose your card images',
       type: FileType.custom,
       allowedExtensions: imageExtensions,
-      webOptions: cardImagesWebOptions,
+      // By default, the picker assumes the player cancelled if the browser
+      // hasn't handed over their files half a second after its file dialog
+      // closes, and ignores files that arrive later. This relies on the
+      // browser's own cancel event instead.
+      webOptions: const FilePickerWebOptions(cancelUploadOnWindowBlur: false),
     );
 
     // The picker gives no files if the player cancels.
