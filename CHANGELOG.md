@@ -1,3 +1,31 @@
+## [0.2.0] - 2026-12-19
+
+### 🚀 Features
+
+- *(app)* Summarise the other players' plates on the game screen (#218)
+- *(app)* Lay the plate out like a place setting on phones (#222)
+- *(app)* Keep the installed app's theme colour and allow landscape (#226)
+- *(app)* Let the web app open offline (#227)
+- *(app)* Keep the table's cards readable at large text sizes (#228)
+- *(app)* Show the piles above the plate on phones (#229)
+
+### 🐛 Bug Fixes
+
+- *(app)* Use card images that the browser is slow to hand over (#232)
+- *(app)* Hold drawn cards for the whole moment with reduced motion (#233)
+
+### 📚 Documentation
+
+- Add phone and touch checks to the quality assurance checklist (#225)
+
+### 🚜 Refactor
+
+- *(app)* Centralise the category colour shades in CategoryColor (#220)
+
+### ⚙️ Miscellaneous Tasks
+
+- *(deploy)* Deploy only released versions of the web app (#217)
+- Build the web app with WebAssembly (#221)
 ## [0.1.0] - 2026-12-08
 
 ### 🚀 Features
