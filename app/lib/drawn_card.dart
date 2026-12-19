@@ -231,6 +231,9 @@ class _FullLengthAnimationBuilderState
     with SingleTickerProviderStateMixin {
   late final _controller = AnimationController(
     duration: widget.duration,
+    // Keeps the whole of the duration when the platform asks for reduced
+    // motion, which would otherwise shorten it to 5%, since it also times
+    // how long the card is held.
     animationBehavior: AnimationBehavior.preserve,
     vsync: this,
   );
@@ -242,6 +245,8 @@ class _FullLengthAnimationBuilderState
   @override
   void initState() {
     super.initState();
+    // Only completes if the animation finishes, not if the widget is
+    // removed first, e.g. once the card has been played.
     _controller.forward().whenComplete(() => widget.onEnd());
   }
 
