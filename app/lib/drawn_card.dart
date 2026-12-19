@@ -91,9 +91,8 @@ class DrawnCard extends StatelessWidget {
       child: card == null
           ? null
           // Starts again for each card drawn.
-          : TweenAnimationBuilder<double>(
+          : _FullLengthAnimationBuilder(
               key: ObjectKey(card),
-              tween: Tween(begin: 0, end: 1),
               // Turns the card over, then holds it face up, or only holds
               // it if it's already face up or animations are disabled.
               duration: shouldFlip ? flipDuration + holdDuration : holdDuration,
@@ -198,5 +197,72 @@ class DrawnCard extends StatelessWidget {
     } else if (game.canDiscardDrawnCard && !game.canPlaceDrawnCard) {
       notifier.startPlayingDrawnCard(DrawnCardPlay.discard);
     }
+  }
+}
+
+/// Builds with [builder] as an animation runs once from 0 to 1, over
+/// [duration] with [curve], then calls [onEnd], like a
+/// [TweenAnimationBuilder] that's never changed.
+///
+/// Unlike a [TweenAnimationBuilder], it runs for the whole of [duration]
+/// even when the platform asks for reduced motion, as it also times how
+/// long the drawn card is held face up.
+class _FullLengthAnimationBuilder extends StatefulWidget {
+  final Duration duration;
+  final Curve curve;
+  final VoidCallback onEnd;
+  final ValueWidgetBuilder<double> builder;
+
+  const _FullLengthAnimationBuilder({
+    super.key,
+    required this.duration,
+    required this.curve,
+    required this.onEnd,
+    required this.builder,
+  });
+
+  @override
+  State<_FullLengthAnimationBuilder> createState() =>
+      _FullLengthAnimationBuilderState();
+}
+
+class _FullLengthAnimationBuilderState
+    extends State<_FullLengthAnimationBuilder>
+    with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    duration: widget.duration,
+    // Keeps the whole of the duration when the platform asks for reduced
+    // motion, which would otherwise shorten it to 5%, since it also times
+    // how long the card is held.
+    animationBehavior: AnimationBehavior.preserve,
+    vsync: this,
+  );
+  late final _animation = CurvedAnimation(
+    parent: _controller,
+    curve: widget.curve,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    // Only completes if the animation finishes, not if the widget is
+    // removed first, e.g. once the card has been played.
+    _controller.forward().whenComplete(() => widget.onEnd());
+  }
+
+  @override
+  void dispose() {
+    _animation.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _animation,
+      builder: (context, child) =>
+          widget.builder(context, _animation.value, null),
+    );
   }
 }

@@ -241,6 +241,34 @@ void main() {
       );
 
       testWidgets(
+        'holds a card the player has no choice about face up for the whole '
+        'moment if the platform asks for reduced motion',
+        (tester) async {
+          tester.platformDispatcher.accessibilityFeaturesTestValue =
+              const FakeAccessibilityFeatures(disableAnimations: true);
+          addTearDown(
+            tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+          );
+          final notifier = notifierWith(drawn: fishBone);
+          await pumpDrawnCard(tester, notifier, disableAnimations: true);
+
+          notifier.drawFromDrawPile();
+          await tester.pump();
+          await tester.pump(
+            DrawnCard.holdDuration - const Duration(milliseconds: 1),
+          );
+
+          expect(notifier.drawnCardPlay, isNull);
+          expect(find.byType(CardBack), findsNothing);
+          expect(find.text('Spoilt!'), findsOneWidget);
+
+          await tester.pump(const Duration(milliseconds: 2));
+
+          expect(notifier.drawnCardPlay, DrawnCardPlay.place);
+        },
+      );
+
+      testWidgets(
         'places a card whose slot is empty once it has been face up for a '
         'moment',
         (tester) async {
