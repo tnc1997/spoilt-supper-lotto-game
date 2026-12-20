@@ -12,7 +12,7 @@ import 'pile.dart';
 /// Each method is given the [Game] as it is when the choice is made, with
 /// the computer opponent as its `currentPlayer`. Read it rather than hold
 /// on to it, as [Game] explains.
-abstract interface class AIStrategy {
+abstract interface class AiStrategy {
   /// The pile to draw from at the start of the turn.
   ///
   /// Only asked when both piles can be drawn from, i.e. both
