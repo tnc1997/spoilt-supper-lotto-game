@@ -3,7 +3,6 @@
 library;
 
 export 'src/ai_strategy.dart';
-export 'src/baseline_ai_strategy.dart';
 export 'src/card.dart';
 export 'src/card_type.dart';
 export 'src/category.dart';
