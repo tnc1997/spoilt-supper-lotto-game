@@ -34,7 +34,7 @@ class AiStrategy {
   ///
   /// Only asked when it can be either, i.e. both [Game.canPlaceDrawnCard]
   /// and [Game.canDiscardDrawnCard] are `true`, which is when it's a
-  /// [CardType.standard] card whose slot on the plate is filled, so placing
+  /// [CardType.standard] card whose slot on the plate has a card, so placing
   /// it replaces the card in that slot.
   bool shouldPlaceDrawnCard(Game game) => _isNeeded(game.drawnCard!, game);
 
