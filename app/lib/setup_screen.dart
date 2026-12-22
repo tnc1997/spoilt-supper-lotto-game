@@ -7,17 +7,17 @@ import 'heading.dart';
 import 'player_count_selector.dart';
 import 'player_name_field.dart';
 
-/// The screen for setting up a Pass & Play game on this device: how many
-/// players are playing, and, optionally, their names and their own card
-/// images.
+/// The screen for setting up a game on this device: how many players are
+/// playing, which of them are computers, and, optionally, their names and
+/// their own card images.
 class SetupScreen extends StatefulWidget {
-  /// Called with the names of the players playing, in turn order, when the
+  /// Called with new players for those playing, in turn order, when the
   /// start button is pressed, or `null` to disable it.
-  final ValueChanged<List<String>>? onStart;
+  final ValueChanged<List<engine.Player>>? onStart;
 
   /// Shows the setup screen, which must be below a [CardImages] for the
   /// players to choose their card images, calling [onStart] with the
-  /// players' names when the start button is pressed.
+  /// players when the start button is pressed.
   const SetupScreen({super.key, this.onStart});
 
   @override
@@ -35,6 +35,10 @@ class _SetupScreenState extends State<SetupScreen> {
     engine.GameController.maxPlayers,
     (_) => TextEditingController(),
   );
+
+  /// Whether each seat is played by a computer, kept for every seat, like
+  /// the names. The first seat has no switch, so is always a person.
+  final _isAi = List.filled(engine.GameController.maxPlayers, false);
 
   int _playerCount = engine.GameController.minPlayers;
 
@@ -81,7 +85,7 @@ class _SetupScreenState extends State<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pass & Play')),
+      appBar: AppBar(title: const Text('Local game')),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -101,6 +105,7 @@ class _SetupScreenState extends State<SetupScreen> {
               ListenableBuilder(
                 listenable: Listenable.merge(_nameControllers),
                 builder: (context, child) {
+                  final names = playerNames;
                   final errors = _nameErrors;
                   final onStart = widget.onStart;
 
@@ -116,15 +121,29 @@ class _SetupScreenState extends State<SetupScreen> {
                         child: Column(
                           spacing: 8,
                           children: [
-                            for (var index = 0; index < _playerCount; index++)
+                            for (var index = 0;
+                                index < _playerCount;
+                                index++) ...[
                               PlayerNameField(
                                 number: index + 1,
                                 controller: _nameControllers[index],
-                                textInputAction: index == _playerCount - 1
-                                    ? TextInputAction.done
-                                    : TextInputAction.next,
                                 errorText: errors[index],
                               ),
+                              if (index > 0)
+                                SwitchListTile(
+                                  title: Text(
+                                    'Computer',
+                                    semanticsLabel:
+                                        'Computer for Player ${index + 1}',
+                                  ),
+                                  value: _isAi[index],
+                                  onChanged: (isAi) {
+                                    setState(
+                                      () => _isAi[index] = isAi,
+                                    );
+                                  },
+                                ),
+                            ],
                           ],
                         ),
                       ),
@@ -134,7 +153,17 @@ class _SetupScreenState extends State<SetupScreen> {
                       FilledButton(
                         onPressed: onStart == null || hasDuplicateNames
                             ? null
-                            : () => onStart(playerNames),
+                            : () => onStart([
+                                  // New players each time, since a game tells
+                                  // its players apart by identity.
+                                  for (var index = 0;
+                                      index < names.length;
+                                      index++)
+                                    engine.Player(
+                                      name: names[index],
+                                      isAi: _isAi[index],
+                                    ),
+                                ]),
                         child: const Text('Start'),
                       ),
                     ],

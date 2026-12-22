@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game_engine/game_engine.dart' as engine;
 import 'package:material_ui/material_ui.dart';
 import 'package:spoilt_supper_lotto_game/card_images_button.dart';
 import 'package:spoilt_supper_lotto_game/player_count_selector.dart';
@@ -32,22 +33,46 @@ void main() {
         return tester.widget<FilledButton>(startButton).enabled;
       }
 
+      /// The players the setup screen shown by [pumpSetupScreen] has been
+      /// started with, each time the start button was pressed.
+      final startedPlayers = <List<engine.Player>>[];
+
+      setUp(startedPlayers.clear);
+
       /// Shows the setup screen, returning the names it's started with each
-      /// time the start button is pressed.
+      /// time the start button is pressed, and adding the players themselves
+      /// to [startedPlayers].
       Future<List<List<String>>> pumpSetupScreen(WidgetTester tester) async {
         final starts = <List<String>>[];
 
         await tester.pumpWidget(
           MaterialApp(
-            home: SetupScreen(onStart: starts.add),
+            home: SetupScreen(
+              onStart: (players) {
+                startedPlayers.add(players);
+                starts.add([for (final player in players) player.name]);
+              },
+            ),
           ),
         );
 
         return starts;
       }
 
+      /// Turns the computer switch of the player numbered [number] on or off.
+      Future<void> tapAiSwitch(WidgetTester tester, int number) async {
+        final aiSwitch = find.byType(SwitchListTile).at(number - 2);
+
+        await tester.ensureVisible(aiSwitch);
+        await tester.pumpAndSettle();
+        await tester.tap(aiSwitch);
+        await tester.pump();
+      }
+
       /// Presses the start button, scrolling it into view first.
       Future<void> tapStart(WidgetTester tester) async {
+        // Lets a field just typed into finish scrolling into view first.
+        await tester.pumpAndSettle();
         await tester.ensureVisible(startButton);
         await tester.pumpAndSettle();
         await tester.tap(startButton);
@@ -71,11 +96,11 @@ void main() {
       }
 
       testWidgets(
-        'shows that the game is Pass & Play',
+        'shows that the game is a local game',
         (tester) async {
           await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
 
-          expect(find.text('Pass & Play'), findsOneWidget);
+          expect(find.text('Local game'), findsOneWidget);
         },
       );
 
@@ -158,26 +183,6 @@ void main() {
           expect(
             find.descendant(of: nameFieldOf(3), matching: find.text('Sam')),
             findsOneWidget,
-          );
-        },
-      );
-
-      testWidgets(
-        'moves to the next field from every name field but the last',
-        (tester) async {
-          await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
-          await tester.tap(find.text('3'));
-          await tester.pump();
-
-          expect(
-            tester
-                .widgetList<PlayerNameField>(find.byType(PlayerNameField))
-                .map((field) => field.textInputAction),
-            [
-              TextInputAction.next,
-              TextInputAction.next,
-              TextInputAction.done,
-            ],
           );
         },
       );
@@ -341,6 +346,65 @@ void main() {
           await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
 
           expect(isStartEnabledOf(tester), isFalse);
+        },
+      );
+
+      testWidgets(
+        'shows a computer switch, off, for every seat but the first',
+        (tester) async {
+          final semantics = tester.ensureSemantics();
+
+          await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
+          await tester.tap(find.text('4'));
+          await tester.pump();
+
+          expect(
+            tester
+                .widgetList<SwitchListTile>(find.byType(SwitchListTile))
+                .map((tile) => tile.value),
+            [false, false, false],
+          );
+          expect(find.bySemanticsLabel('Computer for Player 1'), findsNothing);
+          expect(
+            find.bySemanticsLabel('Computer for Player 2'),
+            findsOneWidget,
+          );
+
+          semantics.dispose();
+        },
+      );
+
+      testWidgets(
+        'starts a computer with its typed name, or else the default name',
+        (tester) async {
+          final starts = await pumpSetupScreen(tester);
+          await tester.tap(find.text('3'));
+          await tester.pump();
+          await tester.enterText(nameFieldOf(2), 'Robo');
+          await tapAiSwitch(tester, 2);
+          await tapAiSwitch(tester, 3);
+          await tapStart(tester);
+
+          expect(starts, [
+            ['Player 1', 'Robo', 'Player 3'],
+          ]);
+        },
+      );
+
+      testWidgets(
+        'starts with new players each time, marking the computers',
+        (tester) async {
+          await pumpSetupScreen(tester);
+          await tapAiSwitch(tester, 2);
+          await tapStart(tester);
+          await tapStart(tester);
+
+          expect(startedPlayers.first.map((player) => player.isAi), [
+            false,
+            true,
+          ]);
+          expect(startedPlayers.last[0], isNot(same(startedPlayers.first[0])));
+          expect(startedPlayers.last[1], isNot(same(startedPlayers.first[1])));
         },
       );
 

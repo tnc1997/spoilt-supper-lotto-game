@@ -172,7 +172,7 @@ clone, so your images can't be committed by accident (see
 
 ### Choosing your images in the app
 
-On the **Pass & Play** setup screen, press **Choose card images**, under
+On the **Local game** setup screen, press **Choose card images**, under
 "Do you have your own card images?", and choose **all** the files in your
 folder. On the web, browsers can't open a whole folder, so open the folder
 and select every file in it (e.g. Ctrl+A / Cmd+A).
