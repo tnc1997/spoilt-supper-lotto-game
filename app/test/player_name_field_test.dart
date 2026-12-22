@@ -8,12 +8,10 @@ void main() {
     'PlayerNameField',
     () {
       /// Shows a [PlayerNameField] for the player numbered [number],
-      /// doing [textInputAction] and showing [errorText], and returns its
-      /// controller.
+      /// showing [errorText], and returns its controller.
       Future<TextEditingController> pumpField(
         WidgetTester tester, {
         int number = 1,
-        TextInputAction textInputAction = TextInputAction.next,
         String? errorText,
       }) async {
         final controller = TextEditingController();
@@ -25,7 +23,6 @@ void main() {
               body: PlayerNameField(
                 number: number,
                 controller: controller,
-                textInputAction: textInputAction,
                 errorText: errorText,
               ),
             ),
@@ -33,11 +30,6 @@ void main() {
         );
 
         return controller;
-      }
-
-      /// Returns the text field of the name field on screen.
-      TextField textFieldOf(WidgetTester tester) {
-        return tester.widget<TextField>(find.byType(TextField));
       }
 
       group(
@@ -150,24 +142,6 @@ void main() {
           );
 
           expect(controller.text, hasLength(PlayerNameField.maxLength));
-        },
-      );
-
-      testWidgets(
-        'moves to the next field from the keyboard by default',
-        (tester) async {
-          await pumpField(tester);
-
-          expect(textFieldOf(tester).textInputAction, TextInputAction.next);
-        },
-      );
-
-      testWidgets(
-        'does the keyboard action given',
-        (tester) async {
-          await pumpField(tester, textInputAction: TextInputAction.done);
-
-          expect(textFieldOf(tester).textInputAction, TextInputAction.done);
         },
       );
 

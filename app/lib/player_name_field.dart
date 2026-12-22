@@ -16,32 +16,17 @@ class PlayerNameField extends StatelessWidget {
   /// [nameOf].
   final TextEditingController controller;
 
-  /// The focus of the field, so that another field can move focus to it.
-  final FocusNode? focusNode;
-
-  /// Called in place of the default handling of [textInputAction] when the
-  /// keyboard's action button is pressed, if not `null`.
-  final VoidCallback? onEditingComplete;
-
-  /// The action of the keyboard's action button, such as moving to the
-  /// next player's field.
-  final TextInputAction textInputAction;
-
   /// The error to show under the field, such as that another player has
   /// the same name, or `null` if there isn't one.
   final String? errorText;
 
   /// Shows a field for the name of the player numbered [number], counting
-  /// from 1, with the name typed into it held by [controller], the
-  /// keyboard's action button doing [textInputAction], and [errorText]
-  /// shown under it.
+  /// from 1, with the name typed into it held by [controller], and
+  /// [errorText] shown under it.
   const PlayerNameField({
     super.key,
     required this.number,
     required this.controller,
-    this.focusNode,
-    this.onEditingComplete,
-    this.textInputAction = TextInputAction.next,
     this.errorText,
   }) : assert(number >= 1);
 
@@ -75,8 +60,6 @@ class PlayerNameField extends StatelessWidget {
           : SemanticsValidationResult.invalid,
       child: TextField(
         controller: controller,
-        focusNode: focusNode,
-        onEditingComplete: onEditingComplete,
         decoration: InputDecoration(
           border: const OutlineInputBorder(),
           labelText: defaultNameOf(number),
@@ -86,7 +69,6 @@ class PlayerNameField extends StatelessWidget {
         ),
         maxLength: maxLength,
         textCapitalization: TextCapitalization.words,
-        textInputAction: textInputAction,
       ),
     );
   }

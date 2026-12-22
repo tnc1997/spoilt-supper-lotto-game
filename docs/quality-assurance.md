@@ -67,8 +67,8 @@ player can see or do should update the checklist to match.
 - [ ] A computer's name can be typed like anyone else's, and is "Player *n*"
       if left empty. Turning a switch on or off leaves the name as it is.
 - [ ] A game with computer players plays their turns for them.
-- [ ] Pressing Enter in a name field moves to the next field. In the last
-      field, Enter takes the focus off the field without starting the game.
+- [ ] Pressing Enter in a name field takes the focus off the field without
+      starting the game.
 - [ ] Giving two players the same name, ignoring case, shows "Another
       player is called *name*. Add an initial to tell them apart." under
       both fields, each naming the other player, and disables **Start**. Changing either name clears the error and

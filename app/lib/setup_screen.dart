@@ -36,13 +36,6 @@ class _SetupScreenState extends State<SetupScreen> {
     (_) => TextEditingController(),
   );
 
-  /// Every seat's name field focus, so that the keyboard's action button can
-  /// move from one name field to the next, past the switches.
-  final _nameFocusNodes = List.generate(
-    engine.GameController.maxPlayers,
-    (_) => FocusNode(),
-  );
-
   /// Whether each seat is played by a computer, kept for every seat, like
   /// the names. The first seat has no switch, so is always a person.
   final _isAi = List.filled(engine.GameController.maxPlayers, false);
@@ -84,10 +77,6 @@ class _SetupScreenState extends State<SetupScreen> {
   void dispose() {
     for (final controller in _nameControllers) {
       controller.dispose();
-    }
-
-    for (final focusNode in _nameFocusNodes) {
-      focusNode.dispose();
     }
 
     super.dispose();
@@ -138,13 +127,6 @@ class _SetupScreenState extends State<SetupScreen> {
                               PlayerNameField(
                                 number: index + 1,
                                 controller: _nameControllers[index],
-                                focusNode: _nameFocusNodes[index],
-                                textInputAction: index == _playerCount - 1
-                                    ? TextInputAction.done
-                                    : TextInputAction.next,
-                                onEditingComplete: index == _playerCount - 1
-                                    ? null
-                                    : _nameFocusNodes[index + 1].requestFocus,
                                 errorText: errors[index],
                               ),
                               if (index > 0)
