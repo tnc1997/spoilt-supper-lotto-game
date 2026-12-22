@@ -45,7 +45,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
   /// Whether each seat is played by a computer, kept for every seat, like
   /// the names. The first seat has no switch, so is always a person.
-  final _isComputer = List.filled(engine.GameController.maxPlayers, false);
+  final _isAi = List.filled(engine.GameController.maxPlayers, false);
 
   int _playerCount = engine.GameController.minPlayers;
 
@@ -60,7 +60,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
     return [
       for (var index = 0; index < _playerCount; index++)
-        if (_isComputer[index])
+        if (_isAi[index])
           'Computer ${++computerCount}'
         else
           PlayerNameField.nameOf(index + 1, _nameControllers[index].text),
@@ -80,7 +80,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
     return [
       for (var index = 0; index < names.length; index++)
-        if (_isComputer[index] ||
+        if (_isAi[index] ||
             names[index] == PlayerNameField.defaultNameOf(index + 1))
           null
         else
@@ -147,7 +147,7 @@ class _SetupScreenState extends State<SetupScreen> {
                                 number: index + 1,
                                 controller: _nameControllers[index],
                                 computerName:
-                                    _isComputer[index] ? names[index] : null,
+                                    _isAi[index] ? names[index] : null,
                                 focusNode: _nameFocusNodes[index],
                                 textInputAction: _nextPersonAfter(index) == null
                                     ? TextInputAction.done
@@ -168,10 +168,10 @@ class _SetupScreenState extends State<SetupScreen> {
                                     semanticsLabel:
                                         'Computer for Player ${index + 1}',
                                   ),
-                                  value: _isComputer[index],
-                                  onChanged: (isComputer) {
+                                  value: _isAi[index],
+                                  onChanged: (isAi) {
                                     setState(
-                                      () => _isComputer[index] = isComputer,
+                                      () => _isAi[index] = isAi,
                                     );
                                   },
                                 ),
@@ -193,7 +193,7 @@ class _SetupScreenState extends State<SetupScreen> {
                                       index++)
                                     engine.Player(
                                       name: names[index],
-                                      isAi: _isComputer[index],
+                                      isAi: _isAi[index],
                                     ),
                                 ]),
                         child: const Text('Start'),
@@ -226,7 +226,7 @@ class _SetupScreenState extends State<SetupScreen> {
   /// or `null` if there isn't one.
   int? _nextPersonAfter(int index) {
     for (var next = index + 1; next < _playerCount; next++) {
-      if (!_isComputer[next]) {
+      if (!_isAi[next]) {
         return next;
       }
     }
