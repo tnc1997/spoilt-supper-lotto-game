@@ -56,12 +56,12 @@ class _SetupScreenState extends State<SetupScreen> {
   /// Two players may have the same name until it's changed, in which case
   /// their name fields show an error.
   List<String> get playerNames {
-    var computerCount = 0;
+    var aiCount = 0;
 
     return [
       for (var index = 0; index < _playerCount; index++)
         if (_isAi[index])
-          'Computer ${++computerCount}'
+          'Computer ${++aiCount}'
         else
           PlayerNameField.nameOf(index + 1, _nameControllers[index].text),
     ];
@@ -146,8 +146,7 @@ class _SetupScreenState extends State<SetupScreen> {
                               PlayerNameField(
                                 number: index + 1,
                                 controller: _nameControllers[index],
-                                computerName:
-                                    _isAi[index] ? names[index] : null,
+                                aiName: _isAi[index] ? names[index] : null,
                                 focusNode: _nameFocusNodes[index],
                                 textInputAction: _nextPersonAfter(index) == null
                                     ? TextInputAction.done

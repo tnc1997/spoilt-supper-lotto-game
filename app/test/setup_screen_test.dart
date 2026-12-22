@@ -60,12 +60,12 @@ void main() {
       }
 
       /// Turns the computer switch of the player numbered [number] on or off.
-      Future<void> tapComputerSwitch(WidgetTester tester, int number) async {
-        final computerSwitch = find.byType(SwitchListTile).at(number - 2);
+      Future<void> tapAiSwitch(WidgetTester tester, int number) async {
+        final aiSwitch = find.byType(SwitchListTile).at(number - 2);
 
-        await tester.ensureVisible(computerSwitch);
+        await tester.ensureVisible(aiSwitch);
         await tester.pumpAndSettle();
-        await tester.tap(computerSwitch);
+        await tester.tap(aiSwitch);
         await tester.pump();
       }
 
@@ -223,7 +223,7 @@ void main() {
           await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
           await tester.tap(find.text('4'));
           await tester.pump();
-          await tapComputerSwitch(tester, 3);
+          await tapAiSwitch(tester, 3);
           await tester.showKeyboard(nameFieldOf(2));
           await tester.testTextInput.receiveAction(TextInputAction.next);
           await tester.pumpAndSettle();
@@ -436,11 +436,11 @@ void main() {
           final starts = await pumpSetupScreen(tester);
           await tester.tap(find.text('4'));
           await tester.pump();
-          await tapComputerSwitch(tester, 4);
+          await tapAiSwitch(tester, 4);
 
           expect(textInNameFieldOf(4, 'Computer 1'), findsOneWidget);
 
-          await tapComputerSwitch(tester, 2);
+          await tapAiSwitch(tester, 2);
 
           expect(textInNameFieldOf(2, 'Computer 1'), findsOneWidget);
           expect(textInNameFieldOf(4, 'Computer 2'), findsOneWidget);
@@ -458,11 +458,11 @@ void main() {
         (tester) async {
           await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
           await tester.enterText(nameFieldOf(2), 'Sam');
-          await tapComputerSwitch(tester, 2);
+          await tapAiSwitch(tester, 2);
 
           expect(textInNameFieldOf(2, 'Sam'), findsNothing);
 
-          await tapComputerSwitch(tester, 2);
+          await tapAiSwitch(tester, 2);
 
           expect(textInNameFieldOf(2, 'Sam'), findsOneWidget);
         },
@@ -472,7 +472,7 @@ void main() {
         "asks only the person who types a computer's name to change it",
         (tester) async {
           await pumpSetupScreen(tester);
-          await tapComputerSwitch(tester, 2);
+          await tapAiSwitch(tester, 2);
           await tester.enterText(nameFieldOf(1), 'computer 1');
           await tester.pump();
 
@@ -489,7 +489,7 @@ void main() {
         'starts with new players each time, marking the computers',
         (tester) async {
           await pumpSetupScreen(tester);
-          await tapComputerSwitch(tester, 2);
+          await tapAiSwitch(tester, 2);
           await tapStart(tester);
           await tapStart(tester);
 

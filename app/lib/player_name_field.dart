@@ -18,7 +18,7 @@ class PlayerNameField extends StatelessWidget {
 
   /// The name of the computer playing in this seat, shown in place of the
   /// typed name in a disabled field, or `null` if a person is playing.
-  final String? computerName;
+  final String? aiName;
 
   /// The focus of the field, so that another field can move focus to it.
   final FocusNode? focusNode;
@@ -38,13 +38,13 @@ class PlayerNameField extends StatelessWidget {
   /// Shows a field for the name of the player numbered [number], counting
   /// from 1, with the name typed into it held by [controller], the
   /// keyboard's action button doing [textInputAction], and [errorText]
-  /// shown under it. If [computerName] is given, it's shown instead, and
+  /// shown under it. If [aiName] is given, it's shown instead, and
   /// can't be changed.
   const PlayerNameField({
     super.key,
     required this.number,
     required this.controller,
-    this.computerName,
+    this.aiName,
     this.focusNode,
     this.onEditingComplete,
     this.textInputAction = TextInputAction.next,
@@ -72,15 +72,15 @@ class PlayerNameField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final computerName = this.computerName;
+    final aiName = this.aiName;
 
-    if (computerName != null) {
+    if (aiName != null) {
       // Leaves the controller alone, so the typed name is kept for when a
       // person takes the seat back.
       return TextFormField(
         // Shows the new name when the computer is renumbered.
-        key: ValueKey(computerName),
-        initialValue: computerName,
+        key: ValueKey(aiName),
+        initialValue: aiName,
         enabled: false,
         decoration: InputDecoration(
           border: const OutlineInputBorder(),
