@@ -183,14 +183,14 @@ void main() {
             const MaterialApp(
               home: GameScreen(
                 playerNames: ['Computer', 'Sam'],
-                computerPlayerNames: {'Computer'},
+                aiPlayerNames: {'Computer'},
               ),
             ),
           );
           final game = notifierOf(tester).game;
 
           await tester.pump(
-            GameScreen.computerDelay - const Duration(milliseconds: 1),
+            GameScreen.aiDelay - const Duration(milliseconds: 1),
           );
 
           expect(game.drawnCard, isNull);
@@ -210,7 +210,7 @@ void main() {
             const MaterialApp(
               home: GameScreen(
                 playerNames: ['Computer', 'Sam'],
-                computerPlayerNames: {'Computer'},
+                aiPlayerNames: {'Computer'},
               ),
             ),
           );
@@ -219,7 +219,7 @@ void main() {
 
           expect(notifierOf(tester).game.drawnCard, isNull);
 
-          await tester.pumpAndSettle(GameScreen.computerDelay);
+          await tester.pumpAndSettle(GameScreen.aiDelay);
         },
       );
 
@@ -231,7 +231,7 @@ void main() {
             MaterialApp(
               home: GameScreen(
                 playerNames: const ['Computer 1', 'Computer 2'],
-                computerPlayerNames: const {'Computer 1', 'Computer 2'},
+                aiPlayerNames: const {'Computer 1', 'Computer 2'},
                 random: Random(1),
               ),
             ),

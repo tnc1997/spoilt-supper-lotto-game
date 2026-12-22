@@ -21,13 +21,13 @@ import 'table.dart';
 class GameScreen extends StatefulWidget {
   /// How long a computer player waits before each draw, and each choice of
   /// how to play the drawn card, so that people can follow its turn.
-  static const computerDelay = Duration(seconds: 1);
+  static const aiDelay = Duration(seconds: 1);
 
   /// The names of the players, in turn order.
   final List<String> playerNames;
 
   /// Which of the [playerNames] are computer players.
-  final Set<String> computerPlayerNames;
+  final Set<String> aiPlayerNames;
 
   /// The source of randomness for shuffling the deck, or `null` for a
   /// different game each time.
@@ -38,13 +38,13 @@ class GameScreen extends StatefulWidget {
   final VoidCallback? onPlayAgain;
 
   /// Shows a new game between players named [playerNames], in turn order,
-  /// of which [computerPlayerNames] are played by the computer, with the
+  /// of which [aiPlayerNames] are played by the computer, with the
   /// deck shuffled by [random], calling [onPlayAgain] when the play again
   /// button is pressed once a player has won.
   const GameScreen({
     super.key,
     required this.playerNames,
-    this.computerPlayerNames = const {},
+    this.aiPlayerNames = const {},
     this.random,
     this.onPlayAgain,
   });
@@ -93,7 +93,7 @@ class _GameScreenState extends State<GameScreen> {
   final _discardPileKey = GlobalKey();
 
   /// Runs out when a computer player is due to make its next move.
-  Timer? _computerTimer;
+  Timer? _aiTimer;
 
   @override
   void initState() {
@@ -105,21 +105,21 @@ class _GameScreenState extends State<GameScreen> {
           for (final name in widget.playerNames)
             engine.Player(
               name: name,
-              isAi: widget.computerPlayerNames.contains(name),
+              isAi: widget.aiPlayerNames.contains(name),
             ),
         ],
         random: widget.random,
       ),
     )
       ..addListener(_unfocus)
-      ..addListener(_scheduleComputerMove);
+      ..addListener(_scheduleAiMove);
 
-    _scheduleComputerMove();
+    _scheduleAiMove();
   }
 
   @override
   void dispose() {
-    _computerTimer?.cancel();
+    _aiTimer?.cancel();
     _notifier.dispose();
     super.dispose();
   }
@@ -138,15 +138,15 @@ class _GameScreenState extends State<GameScreen> {
     FocusScope.of(context).focusedChild?.unfocus();
   }
 
-  /// Makes a computer player's next move after [GameScreen.computerDelay],
+  /// Makes a computer player's next move after [GameScreen.aiDelay],
   /// if it's a computer player's turn.
-  void _scheduleComputerMove() {
+  void _scheduleAiMove() {
     final game = _notifier.game;
 
-    _computerTimer?.cancel();
+    _aiTimer?.cancel();
 
     if (!game.isGameOver && game.currentPlayer.isAi) {
-      _computerTimer = Timer(GameScreen.computerDelay, _makeComputerMove);
+      _aiTimer = Timer(GameScreen.aiDelay, _makeAiMove);
     }
   }
 
@@ -155,7 +155,7 @@ class _GameScreenState extends State<GameScreen> {
   ///
   /// A card that can only be played one way is left to the `DrawnCard`,
   /// which plays it for any player.
-  void _makeComputerMove() {
+  void _makeAiMove() {
     const strategy = engine.AiStrategy();
     final game = _notifier.game;
 
