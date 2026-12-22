@@ -69,16 +69,6 @@ void main() {
         await tester.pump();
       }
 
-      /// Finds [text] in the name field of the player numbered [number].
-      Finder textInNameFieldOf(int number, String text) {
-        return find.descendant(
-          of: find.byWidgetPredicate(
-            (widget) => widget is PlayerNameField && widget.number == number,
-          ),
-          matching: find.text(text),
-        );
-      }
-
       /// Presses the start button, scrolling it into view first.
       Future<void> tapStart(WidgetTester tester) async {
         // Lets a field just typed into finish scrolling into view first.
@@ -218,12 +208,11 @@ void main() {
       );
 
       testWidgets(
-        "moves from a name field to the next person's, past the switches",
+        'moves from a name field to the next, past the switches',
         (tester) async {
           await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
           await tester.tap(find.text('4'));
           await tester.pump();
-          await tapAiSwitch(tester, 3);
           await tester.showKeyboard(nameFieldOf(2));
           await tester.testTextInput.receiveAction(TextInputAction.next);
           await tester.pumpAndSettle();
@@ -232,7 +221,7 @@ void main() {
             tester
                 .widget<EditableText>(
                   find.descendant(
-                    of: nameFieldOf(4),
+                    of: nameFieldOf(3),
                     matching: find.byType(EditableText),
                   ),
                 )
@@ -431,57 +420,19 @@ void main() {
       );
 
       testWidgets(
-        'numbers the computers in seat order among themselves',
+        'starts a computer with its typed name, or else the default name',
         (tester) async {
           final starts = await pumpSetupScreen(tester);
-          await tester.tap(find.text('4'));
+          await tester.tap(find.text('3'));
           await tester.pump();
-          await tapAiSwitch(tester, 4);
-
-          expect(textInNameFieldOf(4, 'Computer 1'), findsOneWidget);
-
+          await tester.enterText(nameFieldOf(2), 'Robo');
           await tapAiSwitch(tester, 2);
-
-          expect(textInNameFieldOf(2, 'Computer 1'), findsOneWidget);
-          expect(textInNameFieldOf(4, 'Computer 2'), findsOneWidget);
-
+          await tapAiSwitch(tester, 3);
           await tapStart(tester);
 
           expect(starts, [
-            ['Player 1', 'Computer 1', 'Player 3', 'Computer 2'],
+            ['Player 1', 'Robo', 'Player 3'],
           ]);
-        },
-      );
-
-      testWidgets(
-        'brings back the typed name when the computer switch is turned off',
-        (tester) async {
-          await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
-          await tester.enterText(nameFieldOf(2), 'Sam');
-          await tapAiSwitch(tester, 2);
-
-          expect(textInNameFieldOf(2, 'Sam'), findsNothing);
-
-          await tapAiSwitch(tester, 2);
-
-          expect(textInNameFieldOf(2, 'Sam'), findsOneWidget);
-        },
-      );
-
-      testWidgets(
-        "asks only the person who types a computer's name to change it",
-        (tester) async {
-          await pumpSetupScreen(tester);
-          await tapAiSwitch(tester, 2);
-          await tester.enterText(nameFieldOf(1), 'computer 1');
-          await tester.pump();
-
-          expect(nameErrorsOf(tester), [
-            'Another player is called Computer 1. '
-                'Add an initial to tell them apart.',
-            null,
-          ]);
-          expect(isStartEnabledOf(tester), isFalse);
         },
       );
 

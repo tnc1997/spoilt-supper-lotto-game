@@ -8,8 +8,8 @@ import 'player_count_selector.dart';
 import 'player_name_field.dart';
 
 /// The screen for setting up a game on this device: how many players are
-/// playing, which of them are computers, and, optionally, the people's names
-/// and their own card images.
+/// playing, which of them are computers, and, optionally, their names and
+/// their own card images.
 class SetupScreen extends StatefulWidget {
   /// Called with new players for those playing, in turn order, when the
   /// start button is pressed, or `null` to disable it.
@@ -37,7 +37,7 @@ class _SetupScreenState extends State<SetupScreen> {
   );
 
   /// Every seat's name field focus, so that the keyboard's action button can
-  /// move from one person's name field to the next, past the switches.
+  /// move from one name field to the next, past the switches.
   final _nameFocusNodes = List.generate(
     engine.GameController.maxPlayers,
     (_) => FocusNode(),
@@ -50,20 +50,14 @@ class _SetupScreenState extends State<SetupScreen> {
   int _playerCount = engine.GameController.minPlayers;
 
   /// The names of the players playing, in turn order, with the default
-  /// name of any person who didn't type one. Computers are numbered in seat
-  /// order among themselves.
+  /// name of any player who didn't type one.
   ///
   /// Two players may have the same name until it's changed, in which case
   /// their name fields show an error.
   List<String> get playerNames {
-    var aiCount = 0;
-
     return [
       for (var index = 0; index < _playerCount; index++)
-        if (_isAi[index])
-          'Computer ${++aiCount}'
-        else
-          PlayerNameField.nameOf(index + 1, _nameControllers[index].text),
+        PlayerNameField.nameOf(index + 1, _nameControllers[index].text),
     ];
   }
 
@@ -71,17 +65,15 @@ class _SetupScreenState extends State<SetupScreen> {
   /// or `null` for a field without one.
   ///
   /// A field shows an error if the name typed into it is the same as
-  /// another player's. Default and computer names are all different, so every
-  /// clash involves at least one typed name, and so shows an error somewhere.
-  /// A computer, or a person left with their default name, isn't asked to
-  /// change it.
+  /// another player's. Default names are all different, so every clash
+  /// involves at least one typed name, and so shows an error somewhere.
+  /// A player left with their default name isn't asked to change it.
   List<String?> get _nameErrors {
     final names = playerNames;
 
     return [
       for (var index = 0; index < names.length; index++)
-        if (_isAi[index] ||
-            names[index] == PlayerNameField.defaultNameOf(index + 1))
+        if (names[index] == PlayerNameField.defaultNameOf(index + 1))
           null
         else
           _duplicateErrorOf(names, index),
@@ -146,18 +138,13 @@ class _SetupScreenState extends State<SetupScreen> {
                               PlayerNameField(
                                 number: index + 1,
                                 controller: _nameControllers[index],
-                                aiName: _isAi[index] ? names[index] : null,
                                 focusNode: _nameFocusNodes[index],
-                                textInputAction: _nextPersonAfter(index) == null
+                                textInputAction: index == _playerCount - 1
                                     ? TextInputAction.done
                                     : TextInputAction.next,
-                                onEditingComplete: switch (_nextPersonAfter(
-                                  index,
-                                )) {
-                                  null => null,
-                                  final next =>
-                                    _nameFocusNodes[next].requestFocus,
-                                },
+                                onEditingComplete: index == _playerCount - 1
+                                    ? null
+                                    : _nameFocusNodes[index + 1].requestFocus,
                                 errorText: errors[index],
                               ),
                               if (index > 0)
@@ -219,18 +206,6 @@ class _SetupScreenState extends State<SetupScreen> {
         ),
       ),
     );
-  }
-
-  /// Returns the index of the first seat after [index] with a person playing,
-  /// or `null` if there isn't one.
-  int? _nextPersonAfter(int index) {
-    for (var next = index + 1; next < _playerCount; next++) {
-      if (!_isAi[next]) {
-        return next;
-      }
-    }
-
-    return null;
   }
 
   /// Returns the error to show for the player at [index] in [names] if

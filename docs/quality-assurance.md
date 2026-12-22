@@ -64,11 +64,10 @@ player can see or do should update the checklist to match.
 - [ ] Seats 2–4, but not seat 1, have a **Computer** switch, off by
       default, which can be reached and toggled with the keyboard, showing
       focus.
-- [ ] Turning a switch on shows "Computer *n*" in that seat's disabled name
-      field, numbering computers in seat order. Turning it off brings back
-      any name typed there.
+- [ ] A computer's name can be typed like anyone else's, and is "Player *n*"
+      if left empty. Turning a switch on or off leaves the name as it is.
 - [ ] A game with computer players plays their turns for them.
-- [ ] Pressing Enter in a name field moves to the next person's field. In the last
+- [ ] Pressing Enter in a name field moves to the next field. In the last
       field, Enter takes the focus off the field without starting the game.
 - [ ] Giving two players the same name, ignoring case, shows "Another
       player is called *name*. Add an initial to tell them apart." under
