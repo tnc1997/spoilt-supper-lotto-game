@@ -12,8 +12,8 @@ import 'heading.dart';
 import 'plate_summaries.dart';
 import 'table.dart';
 
-/// The screen for playing a new Pass & Play game between players with the
-/// names given, which sets up the game and exposes it through a [GameScope]
+/// The screen for playing a new Pass & Play game between the players given,
+/// which sets up the game and exposes it through a [GameScope]
 /// to the widgets below it.
 ///
 /// Once a player has won, it shows who has won with their completed plate,
@@ -23,11 +23,8 @@ class GameScreen extends StatefulWidget {
   /// how to play the drawn card, so that people can follow its turn.
   static const aiDelay = Duration(seconds: 1);
 
-  /// The names of the players, in turn order.
-  final List<String> playerNames;
-
-  /// Which of the [playerNames] are computer players.
-  final Set<String> aiPlayerNames;
+  /// The players, in turn order.
+  final List<engine.Player> players;
 
   /// The source of randomness for shuffling the deck, or `null` for a
   /// different game each time.
@@ -37,14 +34,12 @@ class GameScreen extends StatefulWidget {
   /// pressed, or `null` to disable it.
   final VoidCallback? onPlayAgain;
 
-  /// Shows a new game between players named [playerNames], in turn order,
-  /// of which [aiPlayerNames] are played by the computer, with the
-  /// deck shuffled by [random], calling [onPlayAgain] when the play again
-  /// button is pressed once a player has won.
+  /// Shows a new game between [players], in turn order, with the deck
+  /// shuffled by [random], calling [onPlayAgain] when the play again button
+  /// is pressed once a player has won.
   const GameScreen({
     super.key,
-    required this.playerNames,
-    this.aiPlayerNames = const {},
+    required this.players,
     this.random,
     this.onPlayAgain,
   });
@@ -100,16 +95,7 @@ class _GameScreenState extends State<GameScreen> {
     super.initState();
 
     _notifier = GameNotifier(
-      engine.GameController.start(
-        [
-          for (final name in widget.playerNames)
-            engine.Player(
-              name: name,
-              isAi: widget.aiPlayerNames.contains(name),
-            ),
-        ],
-        random: widget.random,
-      ),
+      engine.GameController.start(widget.players, random: widget.random),
     )
       ..addListener(_unfocus)
       ..addListener(_scheduleAiMove);
