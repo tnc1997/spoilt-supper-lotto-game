@@ -176,6 +176,79 @@ void main() {
       /// Shows a game between Sam and Alex, calling [onPlayAgain] when the
       /// play again button is pressed, and plays it out until a player has
       /// won.
+      testWidgets(
+        'waits before drawing for a computer player',
+        (tester) async {
+          await tester.pumpWidget(
+            const MaterialApp(
+              home: GameScreen(
+                playerNames: ['Computer', 'Sam'],
+                computerPlayerNames: {'Computer'},
+              ),
+            ),
+          );
+          final game = notifierOf(tester).game;
+
+          await tester.pump(
+            GameScreen.computerDelay - const Duration(milliseconds: 1),
+          );
+
+          expect(game.drawnCard, isNull);
+
+          await tester.pump(const Duration(milliseconds: 1));
+
+          expect(game.drawnCard, isNotNull);
+
+          await tester.pumpAndSettle();
+        },
+      );
+
+      testWidgets(
+        "doesn't let people draw on a computer player's turn",
+        (tester) async {
+          await tester.pumpWidget(
+            const MaterialApp(
+              home: GameScreen(
+                playerNames: ['Computer', 'Sam'],
+                computerPlayerNames: {'Computer'},
+              ),
+            ),
+          );
+
+          await tester.tap(find.byType(DrawPile));
+
+          expect(notifierOf(tester).game.drawnCard, isNull);
+
+          await tester.pumpAndSettle(GameScreen.computerDelay);
+        },
+      );
+
+      testWidgets(
+        "plays computer players' turns until one of them wins, without "
+        'offering people their choices',
+        (tester) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: GameScreen(
+                playerNames: const ['Computer 1', 'Computer 2'],
+                computerPlayerNames: const {'Computer 1', 'Computer 2'},
+                random: Random(1),
+              ),
+            ),
+          );
+          final game = notifierOf(tester).game;
+
+          for (var step = 0; step < 10000 && !game.isGameOver; step++) {
+            await tester.pump(const Duration(milliseconds: 100));
+
+            expect(find.text('Place').hitTestable(), findsNothing);
+          }
+
+          expect(game.isGameOver, isTrue);
+          await tester.pumpAndSettle();
+        },
+      );
+
       Future<GameNotifier> pumpFinishedGame(
         WidgetTester tester, {
         VoidCallback? onPlayAgain,

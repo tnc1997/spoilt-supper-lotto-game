@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:game_engine/game_engine.dart' as engine;
@@ -18,8 +19,15 @@ import 'table.dart';
 /// Once a player has won, it shows who has won with their completed plate,
 /// as the table was left, and offers to play again.
 class GameScreen extends StatefulWidget {
+  /// How long a computer player waits before each draw, and each choice of
+  /// how to play the drawn card, so that people can follow its turn.
+  static const computerDelay = Duration(seconds: 1);
+
   /// The names of the players, in turn order.
   final List<String> playerNames;
+
+  /// Which of the [playerNames] are computer players.
+  final Set<String> computerPlayerNames;
 
   /// The source of randomness for shuffling the deck, or `null` for a
   /// different game each time.
@@ -30,11 +38,13 @@ class GameScreen extends StatefulWidget {
   final VoidCallback? onPlayAgain;
 
   /// Shows a new game between players named [playerNames], in turn order,
-  /// with the deck shuffled by [random], calling [onPlayAgain] when the
-  /// play again button is pressed once a player has won.
+  /// of which [computerPlayerNames] are played by the computer, with the
+  /// deck shuffled by [random], calling [onPlayAgain] when the play again
+  /// button is pressed once a player has won.
   const GameScreen({
     super.key,
     required this.playerNames,
+    this.computerPlayerNames = const {},
     this.random,
     this.onPlayAgain,
   });
@@ -82,20 +92,34 @@ class _GameScreenState extends State<GameScreen> {
   /// find where to go when it's discarded.
   final _discardPileKey = GlobalKey();
 
+  /// Runs out when a computer player is due to make its next move.
+  Timer? _computerTimer;
+
   @override
   void initState() {
     super.initState();
 
     _notifier = GameNotifier(
       engine.GameController.start(
-        [for (final name in widget.playerNames) engine.Player(name: name)],
+        [
+          for (final name in widget.playerNames)
+            engine.Player(
+              name: name,
+              isAi: widget.computerPlayerNames.contains(name),
+            ),
+        ],
         random: widget.random,
       ),
-    )..addListener(_unfocus);
+    )
+      ..addListener(_unfocus)
+      ..addListener(_scheduleComputerMove);
+
+    _scheduleComputerMove();
   }
 
   @override
   void dispose() {
+    _computerTimer?.cancel();
     _notifier.dispose();
     super.dispose();
   }
@@ -112,6 +136,50 @@ class _GameScreenState extends State<GameScreen> {
     // primary focus, which after an earlier move is the screen's scope,
     // and unfocusing that would move focus out of the screen.
     FocusScope.of(context).focusedChild?.unfocus();
+  }
+
+  /// Makes a computer player's next move after [GameScreen.computerDelay],
+  /// if it's a computer player's turn.
+  void _scheduleComputerMove() {
+    final game = _notifier.game;
+
+    _computerTimer?.cancel();
+
+    if (!game.isGameOver && game.currentPlayer.isAi) {
+      _computerTimer = Timer(GameScreen.computerDelay, _makeComputerMove);
+    }
+  }
+
+  /// Draws a card for the computer player, or chooses how to play the one it
+  /// has drawn.
+  ///
+  /// A card that can only be played one way is left to the `DrawnCard`,
+  /// which plays it for any player.
+  void _makeComputerMove() {
+    const strategy = engine.AiStrategy();
+    final game = _notifier.game;
+
+    if (game.drawnCard == null) {
+      // The strategy is only asked when there's a choice of pile.
+      final pile = !game.canDrawFromDiscardPile
+          ? engine.Pile.draw
+          : !game.canDrawFromDrawPile
+              ? engine.Pile.discard
+              : strategy.choosePile(game);
+
+      switch (pile) {
+        case engine.Pile.draw:
+          _notifier.drawFromDrawPile();
+        case engine.Pile.discard:
+          _notifier.drawFromDiscardPile();
+      }
+    } else if (game.canPlaceDrawnCard && game.canDiscardDrawnCard) {
+      _notifier.startPlayingDrawnCard(
+        strategy.shouldPlaceDrawnCard(game)
+            ? DrawnCardPlay.place
+            : DrawnCardPlay.discard,
+      );
+    }
   }
 
   @override

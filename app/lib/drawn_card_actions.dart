@@ -8,10 +8,10 @@ import 'game_scope.dart';
 /// slot on their plate, or to discard it.
 ///
 /// The player only has a choice for a standard card whose slot is already
-/// filled, until they choose to place or discard it, which starts it on its
-/// way to their plate or the discard pile. The rest of the time, the
-/// actions keep their space, hidden and disabled, so that nothing around
-/// them moves when they show.
+/// filled, unless they're a computer player, until they choose to place or
+/// discard it, which starts it on its way to their plate or the discard pile.
+/// The rest of the time, the actions keep their space, hidden and disabled, so
+/// that nothing around them moves when they show.
 ///
 /// While they show, they're scrolled into view, if they're in a scrollable
 /// that has scrolled them out of it, e.g. in a short window, so that the
@@ -26,6 +26,7 @@ class DrawnCardActions extends StatelessWidget {
     final game = notifier.game;
     final hasChoice = game.canPlaceDrawnCard &&
         game.canDiscardDrawnCard &&
+        !game.currentPlayer.isAi &&
         notifier.drawnCardPlay == null;
 
     if (hasChoice) {
