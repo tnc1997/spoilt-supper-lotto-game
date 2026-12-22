@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:game_engine/game_engine.dart' as engine;
 import 'package:material_ui/material_ui.dart';
 
 import 'card_images.dart';
@@ -85,7 +86,10 @@ class MyApp extends StatelessWidget {
                             MaterialPageRoute<void>(
                               builder: (context) {
                                 return GameScreen(
-                                  playerNames: playerNames,
+                                  players: [
+                                    for (final name in playerNames)
+                                      engine.Player(name: name),
+                                  ],
                                   // Returns to the setup screen, which
                                   // keeps the players' names, to start a
                                   // new game.

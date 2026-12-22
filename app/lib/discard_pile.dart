@@ -9,7 +9,8 @@ import 'pile.dart';
 /// face up and the number of cards in it below.
 ///
 /// Tapping the pile takes its top card, while the current player can draw
-/// from it. Once the pile is empty, it shows as a plain card-shaped area.
+/// from it, unless they're a computer player. Once the pile is empty, it shows
+/// as a plain card-shaped area.
 class DiscardPile extends StatelessWidget {
   /// The width of the pile, in logical pixels.
   final double cardWidth;
@@ -40,7 +41,9 @@ class DiscardPile extends StatelessWidget {
               label: top.semanticLabel,
               child: Card(card: top),
             ),
-      onTap: game.canDrawFromDiscardPile ? notifier.drawFromDiscardPile : null,
+      onTap: game.canDrawFromDiscardPile && !game.currentPlayer.isAi
+          ? notifier.drawFromDiscardPile
+          : null,
       cardWidth: cardWidth,
       cardKey: cardKey,
     );

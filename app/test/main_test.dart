@@ -81,7 +81,10 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(
-            tester.widget<GameScreen>(find.byType(GameScreen)).playerNames,
+            tester
+                .widget<GameScreen>(find.byType(GameScreen))
+                .players
+                .map((player) => player.name),
             ['Sam', 'Player 2'],
           );
         },
@@ -117,7 +120,10 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(
-            tester.widget<GameScreen>(find.byType(GameScreen)).playerNames,
+            tester
+                .widget<GameScreen>(find.byType(GameScreen))
+                .players
+                .map((player) => player.name),
             ['Sam', 'Player 2'],
           );
 

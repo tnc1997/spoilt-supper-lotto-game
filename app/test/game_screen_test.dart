@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game_engine/game_engine.dart' as engine;
 import 'package:material_ui/material_ui.dart' hide Table;
 import 'package:spoilt_supper_lotto_game/action_log.dart';
 import 'package:spoilt_supper_lotto_game/card_frame.dart';
@@ -22,6 +23,11 @@ void main() {
   group(
     'GameScreen',
     () {
+      /// Returns a human player for each of [names], in order.
+      List<engine.Player> playersNamed(List<String> names) {
+        return [for (final name in names) engine.Player(name: name)];
+      }
+
       /// Returns the notifier of the game on screen.
       GameNotifier notifierOf(WidgetTester tester) {
         return tester.widget<GameScope>(find.byType(GameScope)).notifier!;
@@ -51,8 +57,9 @@ void main() {
         'starts a game between the players named, in turn order',
         (tester) async {
           await tester.pumpWidget(
-            const MaterialApp(
-              home: GameScreen(playerNames: ['Sam', 'Alex', 'Player 3']),
+            MaterialApp(
+              home: GameScreen(
+                  players: playersNamed(['Sam', 'Alex', 'Player 3'])),
             ),
           );
 
@@ -67,7 +74,8 @@ void main() {
         'starts the game with the first player',
         (tester) async {
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
 
           expect(notifierOf(tester).game.currentPlayerIndex, 0);
@@ -82,7 +90,7 @@ void main() {
               MaterialApp(
                 home: GameScreen(
                   key: UniqueKey(),
-                  playerNames: const ['Sam', 'Alex'],
+                  players: playersNamed(['Sam', 'Alex']),
                   random: Random(seed),
                 ),
               ),
@@ -104,7 +112,8 @@ void main() {
         'announces whose turn it is as a header in a live region',
         (tester) async {
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
 
           expect(
@@ -122,7 +131,8 @@ void main() {
         'announces the card played, then whose turn it is, in one live region',
         (tester) async {
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
           final notifier = notifierOf(tester);
           final card = notifier.game.drawPile.last;
@@ -149,7 +159,7 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               home: GameScreen(
-                playerNames: const ['Sam', 'Alex'],
+                players: playersNamed(['Sam', 'Alex']),
                 random: Random(1),
               ),
             ),
@@ -173,6 +183,123 @@ void main() {
         },
       );
 
+      testWidgets(
+        'waits before drawing for a computer player',
+        (tester) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: GameScreen(
+                players: [
+                  engine.Player(name: 'Computer', isAi: true),
+                  engine.Player(name: 'Sam'),
+                ],
+              ),
+            ),
+          );
+          final game = notifierOf(tester).game;
+
+          await tester.pump(
+            GameScreen.aiDelay - const Duration(milliseconds: 1),
+          );
+
+          expect(game.drawnCard, isNull);
+
+          await tester.pump(const Duration(milliseconds: 1));
+
+          expect(game.drawnCard, isNotNull);
+
+          await tester.pumpAndSettle();
+        },
+      );
+
+      testWidgets(
+        "doesn't let people draw on a computer player's turn",
+        (tester) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: GameScreen(
+                players: [
+                  engine.Player(name: 'Computer', isAi: true),
+                  engine.Player(name: 'Sam'),
+                ],
+              ),
+            ),
+          );
+
+          await tester.ensureVisible(find.byType(DrawPile));
+          await tester.tap(find.byType(DrawPile));
+
+          expect(notifierOf(tester).game.drawnCard, isNull);
+
+          await tester.pumpAndSettle(GameScreen.aiDelay);
+        },
+      );
+
+      testWidgets(
+        "doesn't let people take the discard on a computer player's turn",
+        (tester) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: GameScreen(
+                players: [
+                  engine.Player(name: 'Sam'),
+                  engine.Player(name: 'Computer', isAi: true),
+                ],
+                random: Random(1),
+              ),
+            ),
+          );
+          final notifier = notifierOf(tester);
+          final game = notifier.game;
+
+          while (!(game.currentPlayer.isAi && game.canDrawFromDiscardPile)) {
+            notifier.drawFromDrawPile();
+
+            if (game.canDiscardDrawnCard) {
+              notifier.discardDrawnCard();
+            } else {
+              notifier.placeDrawnCard();
+            }
+          }
+          await tester.pump();
+
+          await tester.ensureVisible(find.byType(DiscardPile));
+          await tester.tap(find.byType(DiscardPile));
+
+          expect(game.drawnCard, isNull);
+
+          await tester.pumpAndSettle(GameScreen.aiDelay);
+        },
+      );
+
+      testWidgets(
+        "plays computer players' turns until one of them wins, without "
+        'offering people their choices',
+        (tester) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: GameScreen(
+                players: [
+                  engine.Player(name: 'Computer 1', isAi: true),
+                  engine.Player(name: 'Computer 2', isAi: true),
+                ],
+                random: Random(1),
+              ),
+            ),
+          );
+          final game = notifierOf(tester).game;
+
+          for (var step = 0; step < 10000 && !game.isGameOver; step++) {
+            await tester.pump(const Duration(milliseconds: 100));
+
+            expect(find.text('Place').hitTestable(), findsNothing);
+          }
+
+          expect(game.isGameOver, isTrue);
+          await tester.pumpAndSettle();
+        },
+      );
+
       /// Shows a game between Sam and Alex, calling [onPlayAgain] when the
       /// play again button is pressed, and plays it out until a player has
       /// won.
@@ -183,7 +310,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: GameScreen(
-              playerNames: const ['Sam', 'Alex'],
+              players: playersNamed(['Sam', 'Alex']),
               random: Random(1),
               onPlayAgain: onPlayAgain,
             ),
@@ -216,7 +343,8 @@ void main() {
         'a player has won',
         (tester) async {
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
 
           expect(find.widgetWithText(FilledButton, 'Play again'), findsNothing);
@@ -264,7 +392,8 @@ void main() {
         'shows the action log',
         (tester) async {
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
 
           expect(find.byType(ActionLog), findsOneWidget);
@@ -281,7 +410,7 @@ void main() {
                   headlineSmall: TextStyle(fontFamily: 'Fredoka'),
                 ),
               ),
-              home: const GameScreen(playerNames: ['Sam', 'Alex']),
+              home: GameScreen(players: playersNamed(['Sam', 'Alex'])),
             ),
           );
 
@@ -295,7 +424,8 @@ void main() {
         "shows the current player's plate",
         (tester) async {
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
           final game = notifierOf(tester).game;
 
@@ -321,7 +451,8 @@ void main() {
         'shows the draw pile',
         (tester) async {
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
 
           final count = notifierOf(tester).game.drawPile.length;
@@ -335,7 +466,8 @@ void main() {
         'shows the drawn card and its actions',
         (tester) async {
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
 
           expect(find.byType(DrawnCard), findsOneWidget);
@@ -347,7 +479,8 @@ void main() {
         'shows the discard pile, empty at the start of the game',
         (tester) async {
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
 
           expect(find.byType(DiscardPile), findsOneWidget);
@@ -370,7 +503,8 @@ void main() {
           addTearDown(tester.view.reset);
 
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
 
           expect(tester.takeException(), isNull);
@@ -391,7 +525,8 @@ void main() {
           addTearDown(tester.view.reset);
 
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
 
           final slot = tester.getRect(
@@ -421,8 +556,9 @@ void main() {
           addTearDown(tester.view.reset);
 
           await tester.pumpWidget(
-            const MaterialApp(
-              home: GameScreen(playerNames: ['Sam', 'Alex', 'Jo', 'Kim']),
+            MaterialApp(
+              home: GameScreen(
+                  players: playersNamed(['Sam', 'Alex', 'Jo', 'Kim'])),
             ),
           );
 
@@ -470,7 +606,7 @@ void main() {
                   child: child!,
                 ),
                 home: GameScreen(
-                  playerNames: const ['Sam', 'Alex', 'Jo', 'Kim'],
+                  players: playersNamed(['Sam', 'Alex', 'Jo', 'Kim']),
                   random: Random(1),
                 ),
               ),
@@ -519,8 +655,9 @@ void main() {
             addTearDown(tester.platformDispatcher.clearAllTestValues);
 
             await tester.pumpWidget(
-              const MaterialApp(
-                home: GameScreen(playerNames: ['Sam', 'Alex', 'Jo', 'Kim']),
+              MaterialApp(
+                home: GameScreen(
+                    players: playersNamed(['Sam', 'Alex', 'Jo', 'Kim'])),
               ),
             );
 
@@ -548,8 +685,8 @@ void main() {
             addTearDown(tester.view.reset);
 
             await tester.pumpWidget(
-              const MaterialApp(
-                home: GameScreen(playerNames: ['Sam', 'Alex']),
+              MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex'])),
               ),
             );
 
@@ -570,7 +707,8 @@ void main() {
           addTearDown(tester.view.reset);
 
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
 
           final plate = tester.getRect(find.byType(Plate));
@@ -646,9 +784,9 @@ void main() {
           await tester.pumpWidget(
             // With the most rows in the summary of the other players'
             // plates, leaving the least space for the table.
-            const MaterialApp(
+            MaterialApp(
               home: GameScreen(
-                playerNames: ['Sam', 'Alex', 'Player 3', 'Player 4'],
+                players: playersNamed(['Sam', 'Alex', 'Player 3', 'Player 4']),
               ),
             ),
           );
@@ -687,7 +825,8 @@ void main() {
           addTearDown(tester.view.reset);
 
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
 
           expect(tester.takeException(), isNull);
@@ -712,7 +851,8 @@ void main() {
           addTearDown(tester.view.reset);
 
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
 
           final notifier = notifierOf(tester);
@@ -746,7 +886,8 @@ void main() {
           addTearDown(tester.view.reset);
 
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
 
           // Measures the actions, which keep their space while hidden.
@@ -768,7 +909,8 @@ void main() {
           addTearDown(tester.view.reset);
 
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
 
           // Measures them on screen, after the plate has been shrunk.
@@ -812,7 +954,7 @@ void main() {
 
           final names = ['W' * 20, 'M' * 20, 'Q' * 20, 'B' * 20];
           await tester.pumpWidget(
-            MaterialApp(home: GameScreen(playerNames: names)),
+            MaterialApp(home: GameScreen(players: playersNamed(names))),
           );
 
           expect(tester.takeException(), isNull);
@@ -830,7 +972,8 @@ void main() {
         'gives the drawn card the keys of the plate and discard pile shown',
         (tester) async {
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
 
           final drawnCard = tester.widget<DrawnCard>(find.byType(DrawnCard));
@@ -856,7 +999,7 @@ void main() {
             tester.state<NavigatorState>(find.byType(Navigator)).push(
                   MaterialPageRoute<void>(
                     builder: (context) => GameScreen(
-                      playerNames: const ['Sam', 'Alex'],
+                      players: playersNamed(['Sam', 'Alex']),
                       random: Random(1),
                       onPlayAgain: () {},
                     ),
@@ -936,6 +1079,43 @@ void main() {
           }
 
           testWidgets(
+            "stays on the back button through a computer player's turn",
+            (tester) async {
+              await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+              tester.state<NavigatorState>(find.byType(Navigator)).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => GameScreen(
+                        players: [
+                          engine.Player(name: 'Computer', isAi: true),
+                          engine.Player(name: 'Sam'),
+                        ],
+                        random: Random(1),
+                      ),
+                    ),
+                  );
+              // Not pumpAndSettle, which could run into the computer's turn.
+              await tester.pump();
+              await tester.pump(const Duration(milliseconds: 500));
+              final game = notifierOf(tester).game;
+              await tab(tester, 1);
+
+              expect(focused(find.byType(BackButton)), findsOneWidget);
+
+              for (var step = 0; step < 100; step++) {
+                await tester.pump(const Duration(milliseconds: 100));
+
+                if (!game.currentPlayer.isAi) {
+                  break;
+                }
+              }
+              await tester.pump();
+
+              expect(game.currentPlayer.name, 'Sam');
+              expect(focused(find.byType(BackButton)), findsOneWidget);
+            },
+          );
+
+          testWidgets(
             'stays off the back button after a draw, with the pile to draw '
             'from two Tabs away once the turn ends',
             (tester) async {
@@ -1003,7 +1183,8 @@ void main() {
         'disposes of the game when removed',
         (tester) async {
           await tester.pumpWidget(
-            const MaterialApp(home: GameScreen(playerNames: ['Sam', 'Alex'])),
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
           );
           final notifier = notifierOf(tester);
           await tester.pumpWidget(const SizedBox());

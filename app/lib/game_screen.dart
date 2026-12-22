@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:game_engine/game_engine.dart' as engine;
@@ -11,15 +12,19 @@ import 'heading.dart';
 import 'plate_summaries.dart';
 import 'table.dart';
 
-/// The screen for playing a new Pass & Play game between players with the
-/// names given, which sets up the game and exposes it through a [GameScope]
+/// The screen for playing a new Pass & Play game between the players given,
+/// which sets up the game and exposes it through a [GameScope]
 /// to the widgets below it.
 ///
 /// Once a player has won, it shows who has won with their completed plate,
 /// as the table was left, and offers to play again.
 class GameScreen extends StatefulWidget {
-  /// The names of the players, in turn order.
-  final List<String> playerNames;
+  /// How long a computer player waits before each draw, and each choice of
+  /// how to play the drawn card, so that people can follow its turn.
+  static const aiDelay = Duration(seconds: 1);
+
+  /// The players, in turn order.
+  final List<engine.Player> players;
 
   /// The source of randomness for shuffling the deck, or `null` for a
   /// different game each time.
@@ -29,12 +34,12 @@ class GameScreen extends StatefulWidget {
   /// pressed, or `null` to disable it.
   final VoidCallback? onPlayAgain;
 
-  /// Shows a new game between players named [playerNames], in turn order,
-  /// with the deck shuffled by [random], calling [onPlayAgain] when the
-  /// play again button is pressed once a player has won.
+  /// Shows a new game between [players], in turn order, with the deck
+  /// shuffled by [random], calling [onPlayAgain] when the play again button
+  /// is pressed once a player has won.
   const GameScreen({
     super.key,
-    required this.playerNames,
+    required this.players,
     this.random,
     this.onPlayAgain,
   });
@@ -82,36 +87,99 @@ class _GameScreenState extends State<GameScreen> {
   /// find where to go when it's discarded.
   final _discardPileKey = GlobalKey();
 
+  /// Runs out when a computer player is due to make its next move.
+  Timer? _aiTimer;
+
+  /// Whether it was a computer player's turn after the last move, and so
+  /// whether a computer player is making the next one.
+  late bool _isAiTurn;
+
   @override
   void initState() {
     super.initState();
 
     _notifier = GameNotifier(
-      engine.GameController.start(
-        [for (final name in widget.playerNames) engine.Player(name: name)],
-        random: widget.random,
-      ),
-    )..addListener(_unfocus);
+      engine.GameController.start(widget.players, random: widget.random),
+    )
+      ..addListener(_unfocus)
+      ..addListener(_scheduleAiMove);
+
+    _isAiTurn = _notifier.game.currentPlayer.isAi;
+    _scheduleAiMove();
   }
 
   @override
   void dispose() {
+    _aiTimer?.cancel();
     _notifier.dispose();
     super.dispose();
   }
 
-  /// Takes keyboard focus off the screen's controls when a move is made,
-  /// leaving nothing on the screen with it, so that the next Tab starts
+  /// Takes keyboard focus off the screen's controls when a person makes a
+  /// move, leaving nothing on the screen with it, so that the next Tab starts
   /// from the top of the screen.
   ///
   /// Otherwise, the control the player has just used would be disabled
   /// with focus on it, and focus would fall back to the app bar's back
   /// button, which a second press of Enter would then press.
   void _unfocus() {
+    // A computer player uses no controls, so leaves focus where it is,
+    // including on the move that hands the turn to a person.
+    final wasAiMove = _isAiTurn;
+    _isAiTurn = _notifier.game.currentPlayer.isAi;
+
+    if (wasAiMove) {
+      return;
+    }
+
     // Unfocuses the screen's focused control, if any, rather than the
     // primary focus, which after an earlier move is the screen's scope,
     // and unfocusing that would move focus out of the screen.
     FocusScope.of(context).focusedChild?.unfocus();
+  }
+
+  /// Makes a computer player's next move after [GameScreen.aiDelay],
+  /// if it's a computer player's turn.
+  void _scheduleAiMove() {
+    final game = _notifier.game;
+
+    _aiTimer?.cancel();
+
+    if (!game.isGameOver && game.currentPlayer.isAi) {
+      _aiTimer = Timer(GameScreen.aiDelay, _makeAiMove);
+    }
+  }
+
+  /// Draws a card for the computer player, or chooses how to play the one it
+  /// has drawn.
+  ///
+  /// A card that can only be played one way is left to the `DrawnCard`,
+  /// which plays it for any player.
+  void _makeAiMove() {
+    const strategy = engine.AiStrategy();
+    final game = _notifier.game;
+
+    if (game.drawnCard == null) {
+      // The strategy is only asked when there's a choice of pile.
+      final pile = !game.canDrawFromDiscardPile
+          ? engine.Pile.draw
+          : !game.canDrawFromDrawPile
+              ? engine.Pile.discard
+              : strategy.choosePile(game);
+
+      switch (pile) {
+        case engine.Pile.draw:
+          _notifier.drawFromDrawPile();
+        case engine.Pile.discard:
+          _notifier.drawFromDiscardPile();
+      }
+    } else if (game.canPlaceDrawnCard && game.canDiscardDrawnCard) {
+      _notifier.startPlayingDrawnCard(
+        strategy.shouldPlaceDrawnCard(game)
+            ? DrawnCardPlay.place
+            : DrawnCardPlay.discard,
+      );
+    }
   }
 
   @override
