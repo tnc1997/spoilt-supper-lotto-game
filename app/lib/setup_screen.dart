@@ -36,6 +36,13 @@ class _SetupScreenState extends State<SetupScreen> {
     (_) => TextEditingController(),
   );
 
+  /// Every seat's name field focus, so that the keyboard's action button can
+  /// move from one person's name field to the next, past the switches.
+  final _nameFocusNodes = List.generate(
+    engine.GameController.maxPlayers,
+    (_) => FocusNode(),
+  );
+
   /// Whether each seat is played by a computer, kept for every seat, like
   /// the names. The first seat has no switch, so is always a person.
   final _isComputer = List.filled(engine.GameController.maxPlayers, false);
@@ -85,6 +92,10 @@ class _SetupScreenState extends State<SetupScreen> {
   void dispose() {
     for (final controller in _nameControllers) {
       controller.dispose();
+    }
+
+    for (final focusNode in _nameFocusNodes) {
+      focusNode.dispose();
     }
 
     super.dispose();
@@ -137,9 +148,17 @@ class _SetupScreenState extends State<SetupScreen> {
                                 controller: _nameControllers[index],
                                 computerName:
                                     _isComputer[index] ? names[index] : null,
-                                textInputAction: index == _playerCount - 1
+                                focusNode: _nameFocusNodes[index],
+                                textInputAction: _nextPersonAfter(index) == null
                                     ? TextInputAction.done
                                     : TextInputAction.next,
+                                onEditingComplete: switch (_nextPersonAfter(
+                                  index,
+                                )) {
+                                  null => null,
+                                  final next =>
+                                    _nameFocusNodes[next].requestFocus,
+                                },
                                 errorText: errors[index],
                               ),
                               if (index > 0)
@@ -201,6 +220,18 @@ class _SetupScreenState extends State<SetupScreen> {
         ),
       ),
     );
+  }
+
+  /// Returns the index of the first seat after [index] with a person playing,
+  /// or `null` if there isn't one.
+  int? _nextPersonAfter(int index) {
+    for (var next = index + 1; next < _playerCount; next++) {
+      if (!_isComputer[next]) {
+        return next;
+      }
+    }
+
+    return null;
   }
 
   /// Returns the error to show for the player at [index] in [names] if

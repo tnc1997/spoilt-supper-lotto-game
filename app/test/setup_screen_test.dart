@@ -218,6 +218,32 @@ void main() {
       );
 
       testWidgets(
+        "moves from a name field to the next person's, past the switches",
+        (tester) async {
+          await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
+          await tester.tap(find.text('4'));
+          await tester.pump();
+          await tapComputerSwitch(tester, 3);
+          await tester.showKeyboard(nameFieldOf(2));
+          await tester.testTextInput.receiveAction(TextInputAction.next);
+          await tester.pumpAndSettle();
+
+          expect(
+            tester
+                .widget<EditableText>(
+                  find.descendant(
+                    of: nameFieldOf(4),
+                    matching: find.byType(EditableText),
+                  ),
+                )
+                .focusNode
+                .hasFocus,
+            isTrue,
+          );
+        },
+      );
+
+      testWidgets(
         'starts with each player playing, with the default name if none is typed',
         (tester) async {
           final starts = await pumpSetupScreen(tester);

@@ -20,6 +20,13 @@ class PlayerNameField extends StatelessWidget {
   /// typed name in a disabled field, or `null` if a person is playing.
   final String? computerName;
 
+  /// The focus of the field, so that another field can move focus to it.
+  final FocusNode? focusNode;
+
+  /// Called in place of the default handling of [textInputAction] when the
+  /// keyboard's action button is pressed, if not `null`.
+  final VoidCallback? onEditingComplete;
+
   /// The action of the keyboard's action button, such as moving to the
   /// next player's field.
   final TextInputAction textInputAction;
@@ -38,6 +45,8 @@ class PlayerNameField extends StatelessWidget {
     required this.number,
     required this.controller,
     this.computerName,
+    this.focusNode,
+    this.onEditingComplete,
     this.textInputAction = TextInputAction.next,
     this.errorText,
   }) : assert(number >= 1);
@@ -76,6 +85,9 @@ class PlayerNameField extends StatelessWidget {
         decoration: InputDecoration(
           border: const OutlineInputBorder(),
           labelText: defaultNameOf(number),
+          // Keeps the height of a person's field, so that nothing below
+          // moves when the seat's switch is turned on.
+          helperText: ' ',
         ),
       );
     }
@@ -89,6 +101,8 @@ class PlayerNameField extends StatelessWidget {
           : SemanticsValidationResult.invalid,
       child: TextField(
         controller: controller,
+        focusNode: focusNode,
+        onEditingComplete: onEditingComplete,
         decoration: InputDecoration(
           border: const OutlineInputBorder(),
           labelText: defaultNameOf(number),
