@@ -90,6 +90,10 @@ class _GameScreenState extends State<GameScreen> {
   /// Runs out when a computer player is due to make its next move.
   Timer? _aiTimer;
 
+  /// Whether it was a computer player's turn after the last move, and so
+  /// whether a computer player is making the next one.
+  late bool _isAiTurn;
+
   @override
   void initState() {
     super.initState();
@@ -100,6 +104,7 @@ class _GameScreenState extends State<GameScreen> {
       ..addListener(_unfocus)
       ..addListener(_scheduleAiMove);
 
+    _isAiTurn = _notifier.game.currentPlayer.isAi;
     _scheduleAiMove();
   }
 
@@ -110,14 +115,23 @@ class _GameScreenState extends State<GameScreen> {
     super.dispose();
   }
 
-  /// Takes keyboard focus off the screen's controls when a move is made,
-  /// leaving nothing on the screen with it, so that the next Tab starts
+  /// Takes keyboard focus off the screen's controls when a person makes a
+  /// move, leaving nothing on the screen with it, so that the next Tab starts
   /// from the top of the screen.
   ///
   /// Otherwise, the control the player has just used would be disabled
   /// with focus on it, and focus would fall back to the app bar's back
   /// button, which a second press of Enter would then press.
   void _unfocus() {
+    // A computer player uses no controls, so leaves focus where it is,
+    // including on the move that hands the turn to a person.
+    final wasAiMove = _isAiTurn;
+    _isAiTurn = _notifier.game.currentPlayer.isAi;
+
+    if (wasAiMove) {
+      return;
+    }
+
     // Unfocuses the screen's focused control, if any, rather than the
     // primary focus, which after an earlier move is the screen's scope,
     // and unfocusing that would move focus out of the screen.

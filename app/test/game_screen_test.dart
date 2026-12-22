@@ -183,9 +183,6 @@ void main() {
         },
       );
 
-      /// Shows a game between Sam and Alex, calling [onPlayAgain] when the
-      /// play again button is pressed, and plays it out until a player has
-      /// won.
       testWidgets(
         'waits before drawing for a computer player',
         (tester) async {
@@ -229,9 +226,47 @@ void main() {
             ),
           );
 
+          await tester.ensureVisible(find.byType(DrawPile));
           await tester.tap(find.byType(DrawPile));
 
           expect(notifierOf(tester).game.drawnCard, isNull);
+
+          await tester.pumpAndSettle(GameScreen.aiDelay);
+        },
+      );
+
+      testWidgets(
+        "doesn't let people take the discard on a computer player's turn",
+        (tester) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: GameScreen(
+                players: [
+                  engine.Player(name: 'Sam'),
+                  engine.Player(name: 'Computer', isAi: true),
+                ],
+                random: Random(1),
+              ),
+            ),
+          );
+          final notifier = notifierOf(tester);
+          final game = notifier.game;
+
+          while (!(game.currentPlayer.isAi && game.canDrawFromDiscardPile)) {
+            notifier.drawFromDrawPile();
+
+            if (game.canDiscardDrawnCard) {
+              notifier.discardDrawnCard();
+            } else {
+              notifier.placeDrawnCard();
+            }
+          }
+          await tester.pump();
+
+          await tester.ensureVisible(find.byType(DiscardPile));
+          await tester.tap(find.byType(DiscardPile));
+
+          expect(game.drawnCard, isNull);
 
           await tester.pumpAndSettle(GameScreen.aiDelay);
         },
@@ -265,6 +300,9 @@ void main() {
         },
       );
 
+      /// Shows a game between Sam and Alex, calling [onPlayAgain] when the
+      /// play again button is pressed, and plays it out until a player has
+      /// won.
       Future<GameNotifier> pumpFinishedGame(
         WidgetTester tester, {
         VoidCallback? onPlayAgain,
@@ -1039,6 +1077,43 @@ void main() {
               }
             }
           }
+
+          testWidgets(
+            "stays on the back button through a computer player's turn",
+            (tester) async {
+              await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+              tester.state<NavigatorState>(find.byType(Navigator)).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => GameScreen(
+                        players: [
+                          engine.Player(name: 'Computer', isAi: true),
+                          engine.Player(name: 'Sam'),
+                        ],
+                        random: Random(1),
+                      ),
+                    ),
+                  );
+              // Not pumpAndSettle, which could run into the computer's turn.
+              await tester.pump();
+              await tester.pump(const Duration(milliseconds: 500));
+              final game = notifierOf(tester).game;
+              await tab(tester, 1);
+
+              expect(focused(find.byType(BackButton)), findsOneWidget);
+
+              for (var step = 0; step < 100; step++) {
+                await tester.pump(const Duration(milliseconds: 100));
+
+                if (!game.currentPlayer.isAi) {
+                  break;
+                }
+              }
+              await tester.pump();
+
+              expect(game.currentPlayer.name, 'Sam');
+              expect(focused(find.byType(BackButton)), findsOneWidget);
+            },
+          );
 
           testWidgets(
             'stays off the back button after a draw, with the pile to draw '
