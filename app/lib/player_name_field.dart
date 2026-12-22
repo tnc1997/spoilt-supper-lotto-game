@@ -16,6 +16,10 @@ class PlayerNameField extends StatelessWidget {
   /// [nameOf].
   final TextEditingController controller;
 
+  /// The name of the computer playing in this seat, shown in place of the
+  /// typed name in a disabled field, or `null` if a person is playing.
+  final String? computerName;
+
   /// The action of the keyboard's action button, such as moving to the
   /// next player's field.
   final TextInputAction textInputAction;
@@ -27,11 +31,13 @@ class PlayerNameField extends StatelessWidget {
   /// Shows a field for the name of the player numbered [number], counting
   /// from 1, with the name typed into it held by [controller], the
   /// keyboard's action button doing [textInputAction], and [errorText]
-  /// shown under it.
+  /// shown under it. If [computerName] is given, it's shown instead, and
+  /// can't be changed.
   const PlayerNameField({
     super.key,
     required this.number,
     required this.controller,
+    this.computerName,
     this.textInputAction = TextInputAction.next,
     this.errorText,
   }) : assert(number >= 1);
@@ -57,6 +63,23 @@ class PlayerNameField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final computerName = this.computerName;
+
+    if (computerName != null) {
+      // Leaves the controller alone, so the typed name is kept for when a
+      // person takes the seat back.
+      return TextFormField(
+        // Shows the new name when the computer is renumbered.
+        key: ValueKey(computerName),
+        initialValue: computerName,
+        enabled: false,
+        decoration: InputDecoration(
+          border: const OutlineInputBorder(),
+          labelText: defaultNameOf(number),
+        ),
+      );
+    }
+
     // Marks the field as invalid while it shows an error, as a FormField
     // does, so screen readers say so when the field is reached, such as
     // with aria-invalid on the web.

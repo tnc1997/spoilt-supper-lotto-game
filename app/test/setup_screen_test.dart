@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game_engine/game_engine.dart' as engine;
 import 'package:material_ui/material_ui.dart';
 import 'package:spoilt_supper_lotto_game/card_images_button.dart';
 import 'package:spoilt_supper_lotto_game/player_count_selector.dart';
@@ -32,22 +33,56 @@ void main() {
         return tester.widget<FilledButton>(startButton).enabled;
       }
 
+      /// The players the setup screen shown by [pumpSetupScreen] has been
+      /// started with, each time the start button was pressed.
+      final startedPlayers = <List<engine.Player>>[];
+
+      setUp(startedPlayers.clear);
+
       /// Shows the setup screen, returning the names it's started with each
-      /// time the start button is pressed.
+      /// time the start button is pressed, and adding the players themselves
+      /// to [startedPlayers].
       Future<List<List<String>>> pumpSetupScreen(WidgetTester tester) async {
         final starts = <List<String>>[];
 
         await tester.pumpWidget(
           MaterialApp(
-            home: SetupScreen(onStart: starts.add),
+            home: SetupScreen(
+              onStart: (players) {
+                startedPlayers.add(players);
+                starts.add([for (final player in players) player.name]);
+              },
+            ),
           ),
         );
 
         return starts;
       }
 
+      /// Turns the computer switch of the player numbered [number] on or off.
+      Future<void> tapComputerSwitch(WidgetTester tester, int number) async {
+        final computerSwitch = find.byType(SwitchListTile).at(number - 2);
+
+        await tester.ensureVisible(computerSwitch);
+        await tester.pumpAndSettle();
+        await tester.tap(computerSwitch);
+        await tester.pump();
+      }
+
+      /// Finds [text] in the name field of the player numbered [number].
+      Finder textInNameFieldOf(int number, String text) {
+        return find.descendant(
+          of: find.byWidgetPredicate(
+            (widget) => widget is PlayerNameField && widget.number == number,
+          ),
+          matching: find.text(text),
+        );
+      }
+
       /// Presses the start button, scrolling it into view first.
       Future<void> tapStart(WidgetTester tester) async {
+        // Lets a field just typed into finish scrolling into view first.
+        await tester.pumpAndSettle();
         await tester.ensureVisible(startButton);
         await tester.pumpAndSettle();
         await tester.tap(startButton);
@@ -71,11 +106,11 @@ void main() {
       }
 
       testWidgets(
-        'shows that the game is Pass & Play',
+        'shows that the game is a local game',
         (tester) async {
           await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
 
-          expect(find.text('Pass & Play'), findsOneWidget);
+          expect(find.text('Local game'), findsOneWidget);
         },
       );
 
@@ -341,6 +376,103 @@ void main() {
           await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
 
           expect(isStartEnabledOf(tester), isFalse);
+        },
+      );
+
+      testWidgets(
+        'shows a computer switch, off, for every seat but the first',
+        (tester) async {
+          final semantics = tester.ensureSemantics();
+
+          await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
+          await tester.tap(find.text('4'));
+          await tester.pump();
+
+          expect(
+            tester
+                .widgetList<SwitchListTile>(find.byType(SwitchListTile))
+                .map((tile) => tile.value),
+            [false, false, false],
+          );
+          expect(find.bySemanticsLabel('Computer for Player 1'), findsNothing);
+          expect(
+            find.bySemanticsLabel('Computer for Player 2'),
+            findsOneWidget,
+          );
+
+          semantics.dispose();
+        },
+      );
+
+      testWidgets(
+        'numbers the computers in seat order among themselves',
+        (tester) async {
+          final starts = await pumpSetupScreen(tester);
+          await tester.tap(find.text('4'));
+          await tester.pump();
+          await tapComputerSwitch(tester, 4);
+
+          expect(textInNameFieldOf(4, 'Computer 1'), findsOneWidget);
+
+          await tapComputerSwitch(tester, 2);
+
+          expect(textInNameFieldOf(2, 'Computer 1'), findsOneWidget);
+          expect(textInNameFieldOf(4, 'Computer 2'), findsOneWidget);
+
+          await tapStart(tester);
+
+          expect(starts, [
+            ['Player 1', 'Computer 1', 'Player 3', 'Computer 2'],
+          ]);
+        },
+      );
+
+      testWidgets(
+        'brings back the typed name when the computer switch is turned off',
+        (tester) async {
+          await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
+          await tester.enterText(nameFieldOf(2), 'Sam');
+          await tapComputerSwitch(tester, 2);
+
+          expect(textInNameFieldOf(2, 'Sam'), findsNothing);
+
+          await tapComputerSwitch(tester, 2);
+
+          expect(textInNameFieldOf(2, 'Sam'), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        "asks only the person who types a computer's name to change it",
+        (tester) async {
+          await pumpSetupScreen(tester);
+          await tapComputerSwitch(tester, 2);
+          await tester.enterText(nameFieldOf(1), 'computer 1');
+          await tester.pump();
+
+          expect(nameErrorsOf(tester), [
+            'Another player is called Computer 1. '
+                'Add an initial to tell them apart.',
+            null,
+          ]);
+          expect(isStartEnabledOf(tester), isFalse);
+        },
+      );
+
+      testWidgets(
+        'starts with new players each time, marking the computers',
+        (tester) async {
+          await pumpSetupScreen(tester);
+          await tapComputerSwitch(tester, 2);
+          await tapStart(tester);
+          await tapStart(tester);
+
+          expect(startedPlayers.first.map((player) => player.isAi), [
+            false,
+            true,
+          ]);
+          expect(startedPlayers.last[0], isNot(same(startedPlayers.first[0])));
+          expect(startedPlayers.last[1], isNot(same(startedPlayers.first[1])));
         },
       );
 

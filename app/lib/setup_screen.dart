@@ -7,17 +7,17 @@ import 'heading.dart';
 import 'player_count_selector.dart';
 import 'player_name_field.dart';
 
-/// The screen for setting up a Pass & Play game on this device: how many
-/// players are playing, and, optionally, their names and their own card
-/// images.
+/// The screen for setting up a game on this device: how many players are
+/// playing, which of them are computers, and, optionally, the people's names
+/// and their own card images.
 class SetupScreen extends StatefulWidget {
-  /// Called with the names of the players playing, in turn order, when the
+  /// Called with new players for those playing, in turn order, when the
   /// start button is pressed, or `null` to disable it.
-  final ValueChanged<List<String>>? onStart;
+  final ValueChanged<List<engine.Player>>? onStart;
 
   /// Shows the setup screen, which must be below a [CardImages] for the
   /// players to choose their card images, calling [onStart] with the
-  /// players' names when the start button is pressed.
+  /// players when the start button is pressed.
   const SetupScreen({super.key, this.onStart});
 
   @override
@@ -36,17 +36,27 @@ class _SetupScreenState extends State<SetupScreen> {
     (_) => TextEditingController(),
   );
 
+  /// Whether each seat is played by a computer, kept for every seat, like
+  /// the names. The first seat has no switch, so is always a person.
+  final _isComputer = List.filled(engine.GameController.maxPlayers, false);
+
   int _playerCount = engine.GameController.minPlayers;
 
   /// The names of the players playing, in turn order, with the default
-  /// name of any player who didn't type one.
+  /// name of any person who didn't type one. Computers are numbered in seat
+  /// order among themselves.
   ///
   /// Two players may have the same name until it's changed, in which case
   /// their name fields show an error.
   List<String> get playerNames {
+    var computerCount = 0;
+
     return [
       for (var index = 0; index < _playerCount; index++)
-        PlayerNameField.nameOf(index + 1, _nameControllers[index].text),
+        if (_isComputer[index])
+          'Computer ${++computerCount}'
+        else
+          PlayerNameField.nameOf(index + 1, _nameControllers[index].text),
     ];
   }
 
@@ -54,15 +64,17 @@ class _SetupScreenState extends State<SetupScreen> {
   /// or `null` for a field without one.
   ///
   /// A field shows an error if the name typed into it is the same as
-  /// another player's. Default names are all different, so every clash
-  /// involves at least one typed name, and so shows an error somewhere.
-  /// A player left with their default name isn't asked to change it.
+  /// another player's. Default and computer names are all different, so every
+  /// clash involves at least one typed name, and so shows an error somewhere.
+  /// A computer, or a person left with their default name, isn't asked to
+  /// change it.
   List<String?> get _nameErrors {
     final names = playerNames;
 
     return [
       for (var index = 0; index < names.length; index++)
-        if (names[index] == PlayerNameField.defaultNameOf(index + 1))
+        if (_isComputer[index] ||
+            names[index] == PlayerNameField.defaultNameOf(index + 1))
           null
         else
           _duplicateErrorOf(names, index),
@@ -81,7 +93,7 @@ class _SetupScreenState extends State<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pass & Play')),
+      appBar: AppBar(title: const Text('Local game')),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -101,6 +113,7 @@ class _SetupScreenState extends State<SetupScreen> {
               ListenableBuilder(
                 listenable: Listenable.merge(_nameControllers),
                 builder: (context, child) {
+                  final names = playerNames;
                   final errors = _nameErrors;
                   final onStart = widget.onStart;
 
@@ -116,15 +129,34 @@ class _SetupScreenState extends State<SetupScreen> {
                         child: Column(
                           spacing: 8,
                           children: [
-                            for (var index = 0; index < _playerCount; index++)
+                            for (var index = 0;
+                                index < _playerCount;
+                                index++) ...[
                               PlayerNameField(
                                 number: index + 1,
                                 controller: _nameControllers[index],
+                                computerName:
+                                    _isComputer[index] ? names[index] : null,
                                 textInputAction: index == _playerCount - 1
                                     ? TextInputAction.done
                                     : TextInputAction.next,
                                 errorText: errors[index],
                               ),
+                              if (index > 0)
+                                SwitchListTile(
+                                  title: Text(
+                                    'Computer',
+                                    semanticsLabel:
+                                        'Computer for Player ${index + 1}',
+                                  ),
+                                  value: _isComputer[index],
+                                  onChanged: (isComputer) {
+                                    setState(
+                                      () => _isComputer[index] = isComputer,
+                                    );
+                                  },
+                                ),
+                            ],
                           ],
                         ),
                       ),
@@ -134,7 +166,17 @@ class _SetupScreenState extends State<SetupScreen> {
                       FilledButton(
                         onPressed: onStart == null || hasDuplicateNames
                             ? null
-                            : () => onStart(playerNames),
+                            : () => onStart([
+                                  // New players each time, since a game tells
+                                  // its players apart by identity.
+                                  for (var index = 0;
+                                      index < names.length;
+                                      index++)
+                                    engine.Player(
+                                      name: names[index],
+                                      isAi: _isComputer[index],
+                                    ),
+                                ]),
                         child: const Text('Start'),
                       ),
                     ],

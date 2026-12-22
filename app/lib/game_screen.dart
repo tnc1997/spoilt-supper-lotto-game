@@ -12,7 +12,7 @@ import 'heading.dart';
 import 'plate_summaries.dart';
 import 'table.dart';
 
-/// The screen for playing a new Pass & Play game between the players given,
+/// The screen for playing a new game between the players given,
 /// which sets up the game and exposes it through a [GameScope]
 /// to the widgets below it.
 ///
@@ -187,7 +187,7 @@ class _GameScreenState extends State<GameScreen> {
     return GameScope(
       notifier: _notifier,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Pass & Play')),
+        appBar: AppBar(title: const Text('Local game')),
         body: LayoutBuilder(
           builder: (context, constraints) {
             final notifier = GameScope.of(context);

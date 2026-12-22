@@ -42,7 +42,7 @@ player can see or do should update the checklist to match.
 - [ ] The browser tab shows the title "Spoilt Supper" and the app icon as
       its favicon.
 - [ ] The home screen shows the "Spoilt Supper" title and a **Play** button.
-- [ ] Pressing **Play** opens the **Pass & Play** setup screen.
+- [ ] Pressing **Play** opens the **Local game** setup screen.
 - [ ] Installing the app from the browser's address bar opens it in its own
       window, named "Spoilt Supper", with the app icon and no address bar.
       The window's title bar is red, and stays red on the setup and game
@@ -61,13 +61,20 @@ player can see or do should update the checklist to match.
 - [ ] Names typed before changing the player count are kept.
 - [ ] Each name field is marked "Optional". Leaving one empty starts the
       game with the default name, e.g. "Player 2".
-- [ ] Pressing Enter in a name field moves to the next field. In the last
+- [ ] Seats 2–4, but not seat 1, have a **Computer** switch, off by
+      default, which can be reached and toggled with the keyboard, showing
+      focus.
+- [ ] Turning a switch on shows "Computer *n*" in that seat's disabled name
+      field, numbering computers in seat order. Turning it off brings back
+      any name typed there.
+- [ ] A game with computer players plays their turns for them.
+- [ ] Pressing Enter in a name field moves to the next control. In the last
       field, Enter takes the focus off the field without starting the game.
 - [ ] Giving two players the same name, ignoring case, shows "Another
       player is called *name*. Add an initial to tell them apart." under
       both fields, each naming the other player, and disables **Start**. Changing either name clears the error and
       enables **Start** again.
-- [ ] Pressing **Start** opens the game, titled **Pass & Play**, with the
+- [ ] Pressing **Start** opens the game, titled **Local game**, with the
       first player's turn shown as "*name*'s turn".
 - [ ] Start a game with 2, 3 and 4 players. Each time, the turns go through
       the players in the order they were entered, then back to the first.
