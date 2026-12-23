@@ -37,14 +37,19 @@ void main() {
       );
 
       /// Shows the summaries for a game between [names], with [plates]
-      /// keyed by name, on [names]' [currentPlayerIndex] player's turn.
+      /// keyed by name, on [names]' [currentPlayerIndex] player's turn, with
+      /// the players in [aiNames] being computers.
       Future<void> pumpSummaries(
         WidgetTester tester, {
         List<String> names = const ['Sam', 'Alex'],
         Map<String, List<engine.Card>> plates = const {},
         int currentPlayerIndex = 0,
+        Set<String> aiNames = const {},
       }) {
-        final players = [for (final name in names) engine.Player(name: name)];
+        final players = [
+          for (final name in names)
+            engine.Player(name: name, isAi: aiNames.contains(name)),
+        ];
         final notifier = GameNotifier(
           engine.GameController(
             players: players,
@@ -204,6 +209,36 @@ void main() {
       }
 
       testWidgets(
+        'marks only computer players, with an icon and to screen readers',
+        (tester) async {
+          final semantics = tester.ensureSemantics();
+
+          await pumpSummaries(
+            tester,
+            names: ['Sam', 'Alex', 'Jo'],
+            aiNames: {'Jo'},
+          );
+
+          final icon = find.byIcon(Icons.smart_toy);
+          expect(icon, findsOneWidget);
+          expect(
+            tester.getCenter(icon).dy,
+            tester.getCenter(find.text('Jo')).dy,
+          );
+          expect(
+            find.bySemanticsLabel(RegExp('^Jo, computer, 0 of 5')),
+            findsOneWidget,
+          );
+          expect(
+            find.bySemanticsLabel(RegExp('^Alex, 0 of 5')),
+            findsOneWidget,
+          );
+
+          semantics.dispose();
+        },
+      );
+
+      testWidgets(
         'keeps each row to one line, with long names cut short, in a narrow '
         'window',
         (tester) async {
@@ -213,7 +248,12 @@ void main() {
           addTearDown(tester.view.reset);
 
           final names = ['W' * 20, 'M' * 20, 'Q' * 20, 'Sam'];
-          await pumpSummaries(tester, names: names, currentPlayerIndex: 3);
+          await pumpSummaries(
+            tester,
+            names: names,
+            currentPlayerIndex: 3,
+            aiNames: names.toSet(),
+          );
 
           expect(tester.takeException(), isNull);
           for (final name in names.take(3)) {

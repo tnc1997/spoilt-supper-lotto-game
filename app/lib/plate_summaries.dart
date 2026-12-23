@@ -21,9 +21,12 @@ import 'plate.dart';
 /// a Spoilt card, unticked, so that a slot is filled exactly when it
 /// counts towards a full plate.
 ///
+/// A computer player's name is followed by a robot icon.
+///
 /// Each row is read by a screen reader as one sentence, e.g. "Sam, 3 of 5,
-/// needs a vegetable, a drink". It isn't a live region, since whoever
-/// shows whose turn it is announces each card played.
+/// needs a vegetable, a drink", with ", computer" after a computer player's
+/// name. It isn't a live region, since whoever shows whose turn it is
+/// announces each card played.
 class PlateSummaries extends StatelessWidget {
   /// Shows the summary of each other player's plate.
   const PlateSummaries({super.key});
@@ -46,7 +49,9 @@ class PlateSummaries extends StatelessWidget {
       return Semantics(
         container: true,
         label: [
-          '${player.name}, $count of $total',
+          player.name,
+          if (player.isAi) 'computer',
+          '$count of $total',
           if (needed.isNotEmpty) 'needs ${needed.join(', ')}',
         ].join(', '),
         child: ExcludeSemantics(
@@ -64,6 +69,7 @@ class PlateSummaries extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              if (player.isAi) const Icon(Icons.smart_toy, size: 20),
               Text('$count/$total', style: textStyle),
               for (final category in Plate.categories)
                 Icon(
