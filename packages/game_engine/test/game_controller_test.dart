@@ -3402,7 +3402,14 @@ void main() {
                     expectValidState(controller, reason);
                     expect(controller.lastPlayerIndex, index, reason: reason);
 
-                    if (!controller.isGameOver) {
+                    if (controller.isGameOver) {
+                      expect(controller.winnerIndex, index, reason: reason);
+                      expect(
+                        controller.currentPlayerIndex,
+                        index,
+                        reason: reason,
+                      );
+                    } else {
                       expect(
                         controller.currentPlayerIndex,
                         (index + 1) % playerCount,
