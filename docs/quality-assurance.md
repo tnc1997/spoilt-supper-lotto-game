@@ -315,9 +315,13 @@ Run [Setup](#setup) and one full game, including a win, in each browser.
 - [ ] A whole game can be played with the keyboard alone: Tab and
       Shift+Tab move between controls, and Enter or Space presses them.
 - [ ] Every focused control, including the draw and discard piles, shows a
-      visible focus highlight.
-- [ ] Disabled controls, such as an empty pile or the hidden **Place** and
-      **Discard** buttons, can't be focused.
+      visible focus highlight. The selected player count's highlight is faint,
+      which is accepted
+      ([#245](https://github.com/tnc1997/spoilt-supper-lotto-game/issues/245)).
+- [ ] Before the accessibility tree is enabled, disabled controls, such as an
+      empty pile or the hidden **Place** and **Discard** buttons, can't be
+      focused. Once it's enabled, some can, which is accepted
+      ([#244](https://github.com/tnc1997/spoilt-supper-lotto-game/issues/244)).
 
 ### Screen Reader
 
