@@ -287,7 +287,6 @@ on, so that the app sees a touch screen.
 Run [Setup](#setup) and one full game, including a win, in each browser.
 
 - [ ] Chrome
-- [ ] Edge
 - [ ] Firefox
 
 ## Look and Feel
