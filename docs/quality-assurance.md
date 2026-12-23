@@ -326,8 +326,11 @@ Use Orca on Linux, or NVDA on Windows, with Chrome or Firefox, and note on
 the run's issue which you used. On Ubuntu, Super+Alt+S turns Orca on and off;
 if it reads nothing from the page in Chrome, start Chrome with
 `--force-renderer-accessibility`. Flutter only builds the page's
-accessibility tree once it's enabled, so press Tab once after the page has
-loaded, then Enter on "Enable accessibility".
+accessibility tree once it's enabled, so after the page has loaded, press
+Tab, then Shift+Tab, then Enter to press "Enable accessibility". Orca may not
+announce the button
+([flutter/flutter#195585](https://github.com/flutter/flutter/issues/195585)
+is a similar report).
 
 The widget tests check the labels and announcements that the app gives a
 screen reader, so this only checks that they're spoken.
