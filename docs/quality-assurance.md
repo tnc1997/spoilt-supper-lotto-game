@@ -67,6 +67,9 @@ player can see or do should update the checklist to match.
 - [ ] A computer's name can be typed like anyone else's, and is "Player *n*"
       if left empty. Turning a switch on or off leaves the name as it is.
 - [ ] A game with computer players plays their turns for them.
+- [ ] A computer player is marked on the game screen: "(computer)" after its
+      name in the heading, and a robot icon beside its name in the summary
+      of the other players' plates.
 - [ ] Pressing Enter in a name field takes the focus off the field without
       starting the game.
 - [ ] Giving two players the same name, ignoring case, shows "Another

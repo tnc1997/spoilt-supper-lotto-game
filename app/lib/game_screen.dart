@@ -193,6 +193,8 @@ class _GameScreenState extends State<GameScreen> {
             final notifier = GameScope.of(context);
             final game = notifier.game;
             final player = game.currentPlayer;
+            final name =
+                player.isAi ? '${player.name} (computer)' : player.name;
             final lastPlayedCard = notifier.playedCards.lastOrNull;
 
             // Scrolls the body when it's shorter than its minimum height,
@@ -230,9 +232,7 @@ class _GameScreenState extends State<GameScreen> {
                             ? null
                             : '${lastPlayedCard.description}.',
                         child: Heading(
-                          game.isGameOver
-                              ? '${player.name} wins!'
-                              : "${player.name}'s turn",
+                          game.isGameOver ? '$name wins!' : "$name's turn",
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
                       ),
