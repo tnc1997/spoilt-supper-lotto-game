@@ -185,8 +185,6 @@ otherwise.
       the setup screen, and a new game can be started and played as normal.
 - [ ] With the keyboard, focus moved to the back button during a computer's
       turn stays there while the computers play.
-- [ ] With a screen reader, each card a computer plays and then whose turn it
-      is are read out.
 - [ ] With reduced motion on, the computers' cards appear and move without
       animation, and their turns can still be followed.
 
@@ -331,21 +329,11 @@ if it reads nothing from the page in Chrome, start Chrome with
 accessibility tree once it's enabled, so press Tab once after the page has
 loaded, then Enter on "Enable accessibility".
 
-- [ ] The home screen's title and **Play** button are read out.
-- [ ] On the setup screen, each control is read with its label, and the
-      duplicate-name error is read for the field.
-- [ ] The draw and discard piles are read as buttons with their counts, and
-      the discard pile with its top card.
-- [ ] A drawn card is read out once it's face up, e.g. "Drawn card, Fish
-      Fingers, Main", or "Drawn card, Fish Bone, Main, Spoilt" for a Spoilt
-      card. While it's still turning over, it may first be read as just
-      "Drawn card".
-- [ ] After each play, the card played and then whose turn it is are read
-      out, e.g. "*name* placed Fish Fingers. *name*'s turn".
-- [ ] The win is read out with the card that won it, e.g. "*name* placed
-      Fish Fingers. *name* wins!".
-- [ ] Each slot on the plate is read with its category and card, or as
-      empty.
+The widget tests check the labels and announcements that the app gives a
+screen reader, so this only checks that they're spoken.
+
+- [ ] Setting up and playing a short game against a computer, the controls,
+      cards, turns and win are all read out.
 
 ### Reduced Motion
 
