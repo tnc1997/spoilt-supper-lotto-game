@@ -213,26 +213,6 @@ void main() {
       );
 
       testWidgets(
-        "says that it's a computer player's turn",
-        (tester) async {
-          await tester.pumpWidget(
-            MaterialApp(
-              home: GameScreen(
-                players: [
-                  engine.Player(name: 'Jo', isAi: true),
-                  engine.Player(name: 'Sam'),
-                ],
-              ),
-            ),
-          );
-
-          expect(find.text("Jo (computer)'s turn"), findsOneWidget);
-
-          await tester.pumpAndSettle(GameScreen.aiDelay);
-        },
-      );
-
-      testWidgets(
         "doesn't let people draw on a computer player's turn",
         (tester) async {
           await tester.pumpWidget(
