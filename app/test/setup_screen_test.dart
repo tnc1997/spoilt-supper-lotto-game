@@ -392,6 +392,44 @@ void main() {
       );
 
       testWidgets(
+        'keeps the computer switches when the number of players changes',
+        (tester) async {
+          await pumpSetupScreen(tester);
+          await tester.tap(find.text('3'));
+          await tester.pump();
+          await tapAiSwitch(tester, 3);
+          await tester.ensureVisible(find.text('2'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('2'));
+          await tester.pump();
+          await tester.tap(find.text('3'));
+          await tester.pump();
+          await tapStart(tester);
+
+          expect(startedPlayers.single.map((player) => player.isAi), [
+            false,
+            false,
+            true,
+          ]);
+        },
+      );
+
+      testWidgets(
+        'starts a person once their computer switch is turned off again',
+        (tester) async {
+          await pumpSetupScreen(tester);
+          await tapAiSwitch(tester, 2);
+          await tapAiSwitch(tester, 2);
+          await tapStart(tester);
+
+          expect(startedPlayers.single.map((player) => player.isAi), [
+            false,
+            false,
+          ]);
+        },
+      );
+
+      testWidgets(
         'starts with new players each time, marking the computers',
         (tester) async {
           await pumpSetupScreen(tester);
