@@ -272,6 +272,135 @@ void main() {
         },
       );
 
+      /// Shows a game between Sam and a computer, then draws and places cards
+      /// for them until [isWanted] on the computer's turn, and returns the
+      /// game's notifier.
+      Future<GameNotifier> pumpComputerTurn(
+        WidgetTester tester,
+        bool Function(engine.Game game) isWanted,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: GameScreen(
+              players: [
+                engine.Player(name: 'Sam'),
+                engine.Player(name: 'Computer', isAi: true),
+              ],
+              random: Random(1),
+            ),
+          ),
+        );
+        final notifier = notifierOf(tester);
+        final game = notifier.game;
+
+        while (!(game.currentPlayer.isAi && isWanted(game))) {
+          if (game.drawnCard == null) {
+            if (game.canDrawFromDrawPile) {
+              notifier.drawFromDrawPile();
+            } else {
+              notifier.drawFromDiscardPile();
+            }
+          } else if (game.canPlaceDrawnCard) {
+            notifier.placeDrawnCard();
+          } else {
+            notifier.discardDrawnCard();
+          }
+        }
+
+        return notifier;
+      }
+
+      /// Whether [card] is a food card for a slot of the current player of
+      /// [game] that isn't filled.
+      bool isNeeded(engine.Game game, engine.Card card) {
+        return card.type == engine.CardType.standard &&
+            !game.plateOf(game.currentPlayer).isFilled(card.category);
+      }
+
+      for (final isTopNeeded in [true, false]) {
+        final pile = isTopNeeded ? 'discard' : 'draw';
+
+        testWidgets(
+          'draws from the $pile pile for a computer player that '
+          "${isTopNeeded ? 'needs' : "doesn't need"} the top discard",
+          (tester) async {
+            final notifier = await pumpComputerTurn(
+              tester,
+              (game) =>
+                  game.drawnCard == null &&
+                  game.canDrawFromDrawPile &&
+                  game.canDrawFromDiscardPile &&
+                  isNeeded(game, game.discardPile.last) == isTopNeeded,
+            );
+            final game = notifier.game;
+            final expected =
+                isTopNeeded ? game.discardPile.last : game.drawPile.last;
+
+            await tester.pump(GameScreen.aiDelay);
+
+            expect(game.drawnCard, same(expected));
+
+            await tester.pumpAndSettle(GameScreen.aiDelay);
+          },
+        );
+      }
+
+      for (final isDrawnNeeded in [true, false]) {
+        final play =
+            isDrawnNeeded ? DrawnCardPlay.place : DrawnCardPlay.discard;
+
+        testWidgets(
+          'waits, then chooses to ${play.name} a card that a computer player '
+          "${isDrawnNeeded ? 'needs' : "doesn't need"}",
+          (tester) async {
+            final notifier = await pumpComputerTurn(
+              tester,
+              (game) =>
+                  game.drawnCard != null &&
+                  game.canPlaceDrawnCard &&
+                  game.canDiscardDrawnCard &&
+                  isNeeded(game, game.drawnCard!) == isDrawnNeeded,
+            );
+
+            await tester.pump(
+              GameScreen.aiDelay - const Duration(milliseconds: 1),
+            );
+
+            expect(notifier.drawnCardPlay, isNull);
+
+            await tester.pump(const Duration(milliseconds: 1));
+
+            expect(notifier.drawnCardPlay, play);
+
+            await tester.pumpAndSettle(GameScreen.aiDelay);
+          },
+        );
+      }
+
+      testWidgets(
+        "makes no more moves once left on a computer player's turn",
+        (tester) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: GameScreen(
+                players: [
+                  engine.Player(name: 'Computer', isAi: true),
+                  engine.Player(name: 'Sam'),
+                ],
+              ),
+            ),
+          );
+          final game = notifierOf(tester).game;
+
+          // If the timer weren't cancelled, it would fire here and throw, since
+          // the notifier has been disposed.
+          await tester.pumpWidget(const SizedBox());
+          await tester.pump(GameScreen.aiDelay);
+
+          expect(game.drawnCard, isNull);
+        },
+      );
+
       testWidgets(
         "plays computer players' turns until one of them wins, without "
         'offering people their choices',

@@ -92,12 +92,15 @@ void main() {
 
       testWidgets(
         'returns to the setup screen to start a new game when the play again '
-        'button is pressed',
+        'button is pressed, keeping the names and computers',
         (tester) async {
           await tester.pumpWidget(const MyApp());
           await tester.tap(find.widgetWithText(FilledButton, 'Play'));
           await tester.pumpAndSettle();
           await tester.enterText(find.byType(TextField).first, 'Sam');
+          await tester.ensureVisible(find.byType(SwitchListTile));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byType(SwitchListTile));
           await tester
               .ensureVisible(find.widgetWithText(FilledButton, 'Start'));
           await tester.pumpAndSettle();
@@ -130,6 +133,7 @@ void main() {
           final game =
               tester.widget<GameScope>(find.byType(GameScope)).notifier!.game;
 
+          expect(game.players.map((player) => player.isAi), [false, true]);
           expect(game, isNot(same(finishedGame)));
           expect(game.isGameOver, isFalse);
         },
