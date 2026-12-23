@@ -117,6 +117,72 @@ void main() {
       );
 
       testWidgets(
+        "labels each name field with the player's default name",
+        (tester) async {
+          await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
+
+          for (final number in [1, 2]) {
+            expect(
+              tester.getSemantics(
+                find.descendant(
+                  of: nameFieldOf(number),
+                  matching: find.byType(EditableText),
+                ),
+              ),
+              isSemantics(label: 'Player $number', isTextField: true),
+            );
+          }
+        },
+      );
+
+      testWidgets(
+        'reads the duplicate name error with each field showing it',
+        (tester) async {
+          await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
+          await tester.enterText(nameFieldOf(1), 'Sam');
+          await tester.enterText(nameFieldOf(2), 'Sam');
+          await tester.pumpAndSettle();
+
+          for (final number in [1, 2]) {
+            expect(
+              tester.getSemantics(
+                find.descendant(
+                  of: nameFieldOf(number),
+                  matching: find.byType(EditableText),
+                ),
+              ),
+              isSemantics(
+                hint: 'Another player is called Sam. '
+                    'Add an initial to tell them apart.',
+              ),
+            );
+          }
+        },
+      );
+
+      testWidgets(
+        'marks the card images and start buttons as labelled buttons',
+        (tester) async {
+          await pumpSetupScreen(tester);
+
+          for (final (finder, label) in [
+            (find.byType(OutlinedButton), 'Choose card images'),
+            (startButton, 'Start'),
+          ]) {
+            expect(
+              tester.getSemantics(finder),
+              isSemantics(
+                label: label,
+                isButton: true,
+                isEnabled: true,
+                hasTapAction: true,
+              ),
+            );
+          }
+        },
+      );
+
+      testWidgets(
         'chooses 2 players to start with',
         (tester) async {
           await tester.pumpWidget(const MaterialApp(home: SetupScreen()));

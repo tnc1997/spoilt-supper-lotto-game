@@ -57,6 +57,23 @@ void main() {
       );
 
       testWidgets(
+        'marks the play button as a button labelled Play',
+        (tester) async {
+          await pumpHomeScreen(tester, onPlay: () {});
+
+          expect(
+            tester.getSemantics(find.widgetWithText(FilledButton, 'Play')),
+            isSemantics(
+              label: 'Play',
+              isButton: true,
+              isEnabled: true,
+              hasTapAction: true,
+            ),
+          );
+        },
+      );
+
+      testWidgets(
         'calls onPlay when the play button is pressed',
         (tester) async {
           var played = false;
