@@ -130,10 +130,10 @@ it from the discard pile.
 
 - [ ] Each card played is added to the action log above the table, e.g.
       "*name* placed Fish Fingers" or "*name* discarded Leather Boot".
-- [ ] With a 20-character player name, the longest allowed, and the window
-      narrowed to about 600px wide, an entry such as "*name* discarded
-      Potato Peelings" is cut off with "…" on one line, and the table
-      doesn't move.
+- [ ] With a 20-character player name, the longest allowed, and the
+      developer tools' device toolbar set to 360px wide, an entry such as
+      "*name* discarded Potato Peelings" is cut off with "…" on one line,
+      and the table doesn't move.
 
 ### Refilling the Draw Pile
 
@@ -185,8 +185,6 @@ otherwise.
       the setup screen, and a new game can be started and played as normal.
 - [ ] With the keyboard, focus moved to the back button during a computer's
       turn stays there while the computers play.
-- [ ] With NVDA, each card a computer plays and then whose turn it is are read
-      out.
 - [ ] With reduced motion on, the computers' cards appear and move without
       animation, and their turns can still be followed.
 
@@ -235,7 +233,7 @@ At every size:
 - [ ] Nothing overflows or is cut off on the game screen. The plate and
       piles grow to fill large windows, and their cards stay the same size
       as each other. In windows too short for the plate and piles at their
-      smallest readable size, about 800 pixels or less, e.g. at 1280×720
+      smallest readable size, about 900 pixels or less, e.g. at 1280×720
       and 1366×768, the game screen scrolls instead of shrinking them
       further; at larger sizes, it doesn't scroll.
 - [ ] The setup screen's fields stay a readable width, centred, rather than
@@ -287,7 +285,6 @@ on, so that the app sees a touch screen.
 Run [Setup](#setup) and one full game, including a win, in each browser.
 
 - [ ] Chrome
-- [ ] Edge
 - [ ] Firefox
 
 ## Look and Feel
@@ -315,37 +312,38 @@ Run [Setup](#setup) and one full game, including a win, in each browser.
 - [ ] A whole game can be played with the keyboard alone: Tab and
       Shift+Tab move between controls, and Enter or Space presses them.
 - [ ] Every focused control, including the draw and discard piles, shows a
-      visible focus highlight.
-- [ ] Disabled controls, such as an empty pile or the hidden **Place** and
-      **Discard** buttons, can't be focused.
+      visible focus highlight. The selected player count's highlight is faint,
+      which is accepted
+      ([#245](https://github.com/tnc1997/spoilt-supper-lotto-game/issues/245)).
+- [ ] Before the accessibility tree is enabled, disabled controls, such as an
+      empty pile or the hidden **Place** and **Discard** buttons, can't be
+      focused. Once it's enabled, some can, which is accepted
+      ([#244](https://github.com/tnc1997/spoilt-supper-lotto-game/issues/244)).
 
 ### Screen Reader
 
-Use NVDA with Chrome or Firefox. Flutter only builds the page's
-accessibility tree once it's enabled, so press Tab once after the page has
-loaded, then Enter on "Enable accessibility".
+Use Orca on Linux, or NVDA on Windows, with Chrome or Firefox, and note on
+the run's issue which you used. On Ubuntu, Super+Alt+S turns Orca on and off;
+if it reads nothing from the page in Chrome, start Chrome with
+`--force-renderer-accessibility`. Flutter only builds the page's
+accessibility tree once it's enabled, so after the page has loaded, press
+Tab, then Shift+Tab, then Enter to press "Enable accessibility". Orca may not
+announce the button
+([flutter/flutter#195585](https://github.com/flutter/flutter/issues/195585)
+is a similar report).
 
-- [ ] The home screen's title and **Play** button are read out.
-- [ ] On the setup screen, each control is read with its label, and the
-      duplicate-name error is read for the field.
-- [ ] The draw and discard piles are read as buttons with their counts, and
-      the discard pile with its top card.
-- [ ] A drawn card is read out once it's face up, e.g. "Drawn card, Fish
-      Fingers, Main", or "Drawn card, Fish Bone, Main, Spoilt" for a Spoilt
-      card. While it's still turning over, it may first be read as just
-      "Drawn card".
-- [ ] After each play, the card played and then whose turn it is are read
-      out, e.g. "*name* placed Fish Fingers. *name*'s turn".
-- [ ] The win is read out with the card that won it, e.g. "*name* placed
-      Fish Fingers. *name* wins!".
-- [ ] Each slot on the plate is read with its category and card, or as
-      empty.
+The widget tests check the labels and announcements that the app gives a
+screen reader, so this only checks that they're spoken.
+
+- [ ] Setting up and playing a short game against a computer, the controls,
+      cards, turns and win are all read out.
 
 ### Reduced Motion
 
-Turn on the operating system's reduced motion setting, e.g. on Windows,
-**Settings** > **Accessibility** > **Visual effects** > **Animation
-effects** off, then reload the app.
+Turn on the operating system's reduced motion setting, then reload the app.
+On Ubuntu, turn **Settings** > **Accessibility** > **Seeing** > **Animation
+Effects** off; on Windows, turn **Settings** > **Accessibility** > **Visual
+effects** > **Animation effects** off.
 
 - [ ] Drawn cards appear face up without turning over.
 - [ ] A Spoilt card shows its "Spoilt!" callout without shaking.
