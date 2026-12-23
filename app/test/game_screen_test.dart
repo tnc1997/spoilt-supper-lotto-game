@@ -392,7 +392,8 @@ void main() {
           );
           final game = notifierOf(tester).game;
 
-          // A timer left running would also fail the test.
+          // If the timer weren't cancelled, it would fire here and throw, since
+          // the notifier has been disposed.
           await tester.pumpWidget(const SizedBox());
           await tester.pump(GameScreen.aiDelay);
 
