@@ -69,7 +69,8 @@ player can see or do should update the checklist to match.
 - [ ] A game with computer players plays their turns for them.
 - [ ] A computer player is marked on the game screen: "(computer)" after its
       name in the heading, and a robot icon beside its name in the summary
-      of the other players' plates.
+      of the other players' plates, where a screen reader reads "computer"
+      after its name.
 - [ ] Pressing Enter in a name field takes the focus off the field without
       starting the game.
 - [ ] Giving two players the same name, ignoring case, shows "Another
