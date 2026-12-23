@@ -130,10 +130,10 @@ it from the discard pile.
 
 - [ ] Each card played is added to the action log above the table, e.g.
       "*name* placed Fish Fingers" or "*name* discarded Leather Boot".
-- [ ] With a 20-character player name, the longest allowed, and the window
-      narrowed to about 600px wide, an entry such as "*name* discarded
-      Potato Peelings" is cut off with "…" on one line, and the table
-      doesn't move.
+- [ ] With a 20-character player name, the longest allowed, and the
+      developer tools' device toolbar set to 360px wide, an entry such as
+      "*name* discarded Potato Peelings" is cut off with "…" on one line,
+      and the table doesn't move.
 
 ### Refilling the Draw Pile
 
@@ -235,7 +235,7 @@ At every size:
 - [ ] Nothing overflows or is cut off on the game screen. The plate and
       piles grow to fill large windows, and their cards stay the same size
       as each other. In windows too short for the plate and piles at their
-      smallest readable size, about 800 pixels or less, e.g. at 1280×720
+      smallest readable size, about 900 pixels or less, e.g. at 1280×720
       and 1366×768, the game screen scrolls instead of shrinking them
       further; at larger sizes, it doesn't scroll.
 - [ ] The setup screen's fields stay a readable width, centred, rather than
