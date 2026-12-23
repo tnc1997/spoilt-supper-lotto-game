@@ -1,3 +1,23 @@
+## [0.3.0] - 2026-12-23
+
+### 🚀 Features
+
+- *(game_engine)* Define the AiStrategy interface (#234)
+- *(game_engine)* Add the baseline AI strategy (#235)
+- *(app)* Play computer players' turns at a readable pace (#236)
+- *(app)* Let computers take seats 2 to 4 (#237)
+- *(app)* Show which players are computers (#238)
+
+### 📚 Documentation
+
+- *(quality-assurance)* Check how computer players take turns (#241)
+- *(quality-assurance)* Apply lessons from the v0.3.0 run (#243)
+
+### 🧪 Testing
+
+- *(app)* Cover computer players' choices and setup switches (#239)
+- *(game_engine)* Simulate full games between computer players (#240)
+- *(app)* Cover the home and setup screen reader labels (#246)
 ## [0.2.0] - 2026-12-19
 
 ### 🚀 Features
