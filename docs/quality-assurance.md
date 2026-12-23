@@ -185,8 +185,8 @@ otherwise.
       the setup screen, and a new game can be started and played as normal.
 - [ ] With the keyboard, focus moved to the back button during a computer's
       turn stays there while the computers play.
-- [ ] With NVDA, each card a computer plays and then whose turn it is are read
-      out.
+- [ ] With a screen reader, each card a computer plays and then whose turn it
+      is are read out.
 - [ ] With reduced motion on, the computers' cards appear and move without
       animation, and their turns can still be followed.
 
@@ -321,7 +321,10 @@ Run [Setup](#setup) and one full game, including a win, in each browser.
 
 ### Screen Reader
 
-Use NVDA with Chrome or Firefox. Flutter only builds the page's
+Use Orca on Linux, or NVDA on Windows, with Chrome or Firefox, and note on
+the run's issue which you used. On Ubuntu, Super+Alt+S turns Orca on and off;
+if it reads nothing from the page in Chrome, start Chrome with
+`--force-renderer-accessibility`. Flutter only builds the page's
 accessibility tree once it's enabled, so press Tab once after the page has
 loaded, then Enter on "Enable accessibility".
 
@@ -343,9 +346,10 @@ loaded, then Enter on "Enable accessibility".
 
 ### Reduced Motion
 
-Turn on the operating system's reduced motion setting, e.g. on Windows,
-**Settings** > **Accessibility** > **Visual effects** > **Animation
-effects** off, then reload the app.
+Turn on the operating system's reduced motion setting, then reload the app.
+On Ubuntu, turn **Settings** > **Accessibility** > **Seeing** > **Animation
+Effects** off; on Windows, turn **Settings** > **Accessibility** > **Visual
+effects** > **Animation effects** off.
 
 - [ ] Drawn cards appear face up without turning over.
 - [ ] A Spoilt card shows its "Spoilt!" callout without shaking.
