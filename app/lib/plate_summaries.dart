@@ -69,7 +69,7 @@ class PlateSummaries extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (player.isAi) const Icon(Icons.smart_toy_outlined, size: 20),
+              if (player.isAi) const Icon(Icons.smart_toy, size: 20),
               Text('$count/$total', style: textStyle),
               for (final category in Plate.categories)
                 Icon(

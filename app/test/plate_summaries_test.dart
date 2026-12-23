@@ -219,7 +219,7 @@ void main() {
             aiNames: {'Jo'},
           );
 
-          final icon = find.byIcon(Icons.smart_toy_outlined);
+          final icon = find.byIcon(Icons.smart_toy);
           expect(icon, findsOneWidget);
           expect(
             tester.getCenter(icon).dy,
