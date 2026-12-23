@@ -66,7 +66,6 @@ player can see or do should update the checklist to match.
       focus.
 - [ ] A computer's name can be typed like anyone else's, and is "Player *n*"
       if left empty. Turning a switch on or off leaves the name as it is.
-- [ ] A game with computer players plays their turns for them.
 - [ ] A computer player has a robot icon beside its name in the summary of the
       other players' plates, where a screen reader reads "computer" after its
       name.
@@ -163,6 +162,33 @@ it from the discard pile.
       game.
 - [ ] The app bar's back button returns from the game to the setup
       screen, and from the setup screen to the home screen.
+
+## Computer Players
+
+Play with 4 players, seats 2–4 set to **Computer**, unless an item says
+otherwise.
+
+- [ ] The computers play their turns by themselves, one after another, pausing
+      about a second before each draw and each **Place**/**Discard** choice,
+      slow enough to follow. Then it's the first player's turn again.
+- [ ] During a computer's turn, neither pile can be pressed, and **Place** and
+      **Discard** never show.
+- [ ] A computer takes the discard pile's top card if it's a standard card
+      whose slot on its plate is empty or has a Spoilt card. Otherwise it
+      draws from the draw pile, if it can.
+- [ ] A computer that draws a standard card places it if its slot has a Spoilt
+      card, and discards it if its slot has a standard card.
+- [ ] A computer can win: the heading changes to "*name* wins!" and no more
+      turns are played. **Play again** returns to the setup screen with the
+      same players, names and **Computer** switches.
+- [ ] Pressing the app bar's back button during a computer's turn returns to
+      the setup screen, and a new game can be started and played as normal.
+- [ ] With the keyboard, focus moved to the back button during a computer's
+      turn stays there while the computers play.
+- [ ] With NVDA, each card a computer plays and then whose turn it is are read
+      out.
+- [ ] With reduced motion on, the computers' cards appear and move without
+      animation, and their turns can still be followed.
 
 ## Your Own Card Images
 
