@@ -3316,6 +3316,121 @@ void main() {
           );
         },
       );
+
+      group(
+        'full games played by AiStrategy',
+        () {
+          const strategy = AiStrategy();
+          final deckIds = [for (final card in buildDeck()) card.id]..sort();
+
+          void expectValidState(GameController controller, String reason) {
+            final ids = [
+              for (final card in controller.drawPile) card.id,
+              for (final card in controller.discardPile) card.id,
+              for (final player in controller.players)
+                for (final card in controller.plateOf(player).cards) card.id,
+              if (controller.drawnCard case final card?) card.id,
+            ]..sort();
+            final full = [
+              for (final player in controller.players)
+                if (controller.plateOf(player).isFull) player,
+            ];
+
+            expect(ids, deckIds, reason: reason);
+            expect(
+              full,
+              [if (controller.winner case final winner?) winner],
+              reason: reason,
+            );
+          }
+
+          for (var playerCount = GameController.minPlayers;
+              playerCount <= GameController.maxPlayers;
+              playerCount++) {
+            test(
+              'finishes $playerCount player games in a valid state',
+              () {
+                for (var seed = 0; seed < 1000; seed++) {
+                  final controller = GameController.start(
+                    [
+                      for (var i = 0; i < playerCount; i++)
+                        Player(name: 'Computer ${i + 1}', isAi: true),
+                    ],
+                    random: Random(seed),
+                  );
+
+                  for (var turn = 0; !controller.isGameOver; turn++) {
+                    final reason = 'seed $seed, turn $turn';
+                    final index = controller.currentPlayerIndex;
+
+                    // Far more turns than a game takes, so that one which
+                    // never ends fails instead of hanging.
+                    expect(turn, lessThan(1000), reason: reason);
+
+                    final canDraw = controller.canDrawFromDrawPile;
+                    final canTake = controller.canDrawFromDiscardPile;
+
+                    expect(canDraw || canTake, isTrue, reason: reason);
+
+                    final pile = canDraw && canTake
+                        ? strategy.choosePile(controller)
+                        : (canDraw ? Pile.draw : Pile.discard);
+
+                    if (pile == Pile.draw) {
+                      controller.drawFromDrawPile();
+                    } else {
+                      controller.drawFromDiscardPile();
+                    }
+
+                    expectValidState(controller, reason);
+
+                    final canPlace = controller.canPlaceDrawnCard;
+                    final canDiscard = controller.canDiscardDrawnCard;
+
+                    expect(canPlace || canDiscard, isTrue, reason: reason);
+
+                    final place = canPlace && canDiscard
+                        ? strategy.shouldPlaceDrawnCard(controller)
+                        : canPlace;
+
+                    if (place) {
+                      controller.placeDrawnCard();
+                    } else {
+                      controller.discardDrawnCard();
+                    }
+
+                    expectValidState(controller, reason);
+                    expect(controller.lastPlayerIndex, index, reason: reason);
+
+                    if (controller.isGameOver) {
+                      expect(controller.winnerIndex, index, reason: reason);
+                      expect(
+                        controller.currentPlayerIndex,
+                        index,
+                        reason: reason,
+                      );
+                    } else {
+                      expect(
+                        controller.currentPlayerIndex,
+                        (index + 1) % playerCount,
+                        reason: reason,
+                      );
+
+                      if (controller.drawPile.isEmpty) {
+                        expect(
+                          controller.discardPile.length,
+                          lessThanOrEqualTo(1),
+                          reason: reason,
+                        );
+                      }
+                    }
+                  }
+                }
+              },
+            );
+          }
+        },
+      );
     },
   );
 }
