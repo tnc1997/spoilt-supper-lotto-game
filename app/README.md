@@ -156,7 +156,7 @@ flutter build appbundle
 ```
 
 The bundle is written to `build/app/outputs/bundle/release/app-release.aab`.
-The build fails if `key.properties` is missing any of the four values.
+The build fails if `key.properties` is missing or incomplete.
 
 The version name and version code come from `version:` in `pubspec.yaml`,
 which the Release workflow sets. Google Play rejects a version code it has

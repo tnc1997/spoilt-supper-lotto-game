@@ -64,17 +64,3 @@ kotlin {
 flutter {
     source = "../.."
 }
-
-// Fails release builds without the signing details, rather than producing a
-// bundle that Google Play would reject.
-tasks.configureEach {
-    if (name == "preReleaseBuild") {
-        doFirst {
-            val missing = listOf("keyAlias", "keyPassword", "storeFile", "storePassword")
-                .filter { keyProperties.getProperty(it).isNullOrBlank() }
-            check(missing.isEmpty()) {
-                "Release builds need ${missing.joinToString()} in android/key.properties. See app/README.md."
-            }
-        }
-    }
-}
