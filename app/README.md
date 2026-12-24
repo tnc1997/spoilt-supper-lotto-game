@@ -137,10 +137,10 @@ as the keystore uses the default PKCS12 format. Then create
 `app/android/key.properties`, with that password on both password lines:
 
 ```properties
-keyAlias=upload
-keyPassword=<password>
-storeFile=/home/<you>/spoilt-supper-upload.jks
 storePassword=<password>
+keyPassword=<password>
+keyAlias=upload
+storeFile=/home/<you>/spoilt-supper-upload.jks
 ```
 
 Never commit this file or the keystore; `app/android/.gitignore` excludes
