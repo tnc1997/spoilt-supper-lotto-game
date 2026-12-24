@@ -257,6 +257,9 @@ class CardImagesData {
   /// The player can choose any number of files at once, but only files with
   /// one of the [imageExtensions]. On the web, where a folder can't be
   /// chosen, they can select every file in their folder instead.
+  ///
+  /// On Android, the picker copies each chosen file into the app's cache, so
+  /// the copies are deleted once [load] is done with them.
   static Future<CardImagesData?> pick() async {
     // Opens the platform's file picker, and waits for the player to choose
     // files or cancel.
@@ -278,7 +281,12 @@ class CardImagesData {
 
     // The picker gives its own PlatformFile for each file, which can give
     // the cross-platform XFile that load takes.
-    return load([for (final file in files) file.xFile]);
+    try {
+      return await load([for (final file in files) file.xFile]);
+    } finally {
+      // Does nothing on platforms where the picker makes no copies.
+      await FilePicker.clearTemporaryFiles();
+    }
   }
 
   /// Frees the images. They mustn't be shown afterwards.

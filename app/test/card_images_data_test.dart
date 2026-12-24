@@ -449,6 +449,19 @@ void main() {
           );
 
           test(
+            "deletes the picker's temporary files once they're loaded",
+            () async {
+              final picker = FakeFilePicker.install([
+                () async => [FakePlatformFile('fish-fingers.png', redPng)],
+              ]);
+              final images = await CardImagesData.pick();
+              addTearDown(images!.dispose);
+
+              expect(picker.clearCount, 1);
+            },
+          );
+
+          test(
             'returns null when the player cancels',
             () async {
               expect(await pick([]), isNull);

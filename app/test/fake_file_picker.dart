@@ -25,6 +25,9 @@ class FakeFilePicker extends Fake
   /// turn.
   final allowedExtensions = <List<String>?>[];
 
+  /// The number of calls to `FilePicker.clearTemporaryFiles`.
+  int clearCount = 0;
+
   FakeFilePicker._(this.picks);
 
   /// Uses a fake file picker answering with [picks] until the end of the
@@ -37,6 +40,9 @@ class FakeFilePicker extends Fake
 
     return FilePickerPlatform.instance = FakeFilePicker._(picks);
   }
+
+  @override
+  Future<void> clearTemporaryFiles() async => clearCount++;
 
   @override
   Future<List<PlatformFile>> pickFiles({
