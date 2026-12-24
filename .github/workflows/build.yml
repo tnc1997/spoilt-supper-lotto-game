@@ -16,7 +16,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # A debug build, so that it needs no signing secrets.
           - args: apk --debug
             target: android
           - args: web --wasm
