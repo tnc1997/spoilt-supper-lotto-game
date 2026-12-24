@@ -289,7 +289,7 @@ Run [Setup](#setup) and one full game, including a win, in each browser.
 
 ## Android
 
-Run the app on an Android device or emulator, with `flutter run --release` in
+Run the app on an Android device or emulator, with `flutter run` in
 `app/`.
 
 - [ ] Edge to edge: in portrait and landscape, with both gesture and
