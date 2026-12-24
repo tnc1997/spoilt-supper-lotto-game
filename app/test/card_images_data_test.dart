@@ -449,15 +449,27 @@ void main() {
           );
 
           test(
-            "deletes the picker's temporary files once they're loaded",
+            "deletes the picker's temporary files once they're read",
             () async {
+              var isRead = false;
+              bool? wasReadBeforeClearing;
+              // Slow to read, so that clearing without waiting comes first.
+              final file = _FakeFile('fish-fingers.png', () async {
+                await Future<void>.delayed(Duration.zero);
+                isRead = true;
+                return redPng;
+              });
               final picker = FakeFilePicker.install([
-                () async => [FakePlatformFile('fish-fingers.png', redPng)],
+                () async => [
+                      FakePlatformFile(file.name, redPng, xFile: file),
+                    ],
               ]);
+              picker.onClear = () => wasReadBeforeClearing = isRead;
+
               final images = await CardImagesData.pick();
               addTearDown(images!.dispose);
 
-              expect(picker.clearCount, 1);
+              expect(wasReadBeforeClearing, isTrue);
             },
           );
 

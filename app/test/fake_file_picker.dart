@@ -25,8 +25,8 @@ class FakeFilePicker extends Fake
   /// turn.
   final allowedExtensions = <List<String>?>[];
 
-  /// The number of calls to `FilePicker.clearTemporaryFiles`.
-  int clearCount = 0;
+  /// Called by `FilePicker.clearTemporaryFiles`.
+  void Function()? onClear;
 
   FakeFilePicker._(this.picks);
 
@@ -42,7 +42,7 @@ class FakeFilePicker extends Fake
   }
 
   @override
-  Future<void> clearTemporaryFiles() async => clearCount++;
+  Future<void> clearTemporaryFiles() async => onClear?.call();
 
   @override
   Future<List<PlatformFile>> pickFiles({
@@ -72,17 +72,20 @@ class FakeFilePicker extends Fake
 final class FakePlatformFile extends PlatformFile {
   final Uint8List _bytes;
 
+  final XFile? _xFile;
+
   @override
   final String name;
 
-  /// A file called [name], holding [bytes].
-  FakePlatformFile(this.name, this._bytes);
+  /// A file called [name], holding [bytes], whose [PlatformFile.xFile] is
+  /// [xFile], if given.
+  FakePlatformFile(this.name, this._bytes, {XFile? xFile}) : _xFile = xFile;
 
   @override
   Uri get uri => Uri.file(name);
 
   @override
-  XFile get xFile => XFile.fromData(_bytes, name: name, path: name);
+  XFile get xFile => _xFile ?? XFile.fromData(_bytes, name: name, path: name);
 
   @override
   int? lengthSync() => _bytes.length;
