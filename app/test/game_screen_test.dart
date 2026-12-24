@@ -53,6 +53,24 @@ void main() {
         }
       }
 
+      /// Shows a game between Sam and Alex, pushed over another route so
+      /// that the app bar has a back button.
+      Future<GameNotifier> pushGame(WidgetTester tester) async {
+        await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+        tester.state<NavigatorState>(find.byType(Navigator)).push(
+              MaterialPageRoute<void>(
+                builder: (context) => GameScreen(
+                  players: playersNamed(['Sam', 'Alex']),
+                  random: Random(1),
+                  onPlayAgain: () {},
+                ),
+              ),
+            );
+        await tester.pumpAndSettle();
+
+        return notifierOf(tester);
+      }
+
       testWidgets(
         'starts a game between the players named, in turn order',
         (tester) async {
@@ -1121,24 +1139,6 @@ void main() {
       group(
         'keyboard focus',
         () {
-          /// Shows a game between Sam and Alex, pushed over another route so
-          /// that the app bar has a back button.
-          Future<GameNotifier> pushGame(WidgetTester tester) async {
-            await tester.pumpWidget(const MaterialApp(home: SizedBox()));
-            tester.state<NavigatorState>(find.byType(Navigator)).push(
-                  MaterialPageRoute<void>(
-                    builder: (context) => GameScreen(
-                      players: playersNamed(['Sam', 'Alex']),
-                      random: Random(1),
-                      onPlayAgain: () {},
-                    ),
-                  ),
-                );
-            await tester.pumpAndSettle();
-
-            return notifierOf(tester);
-          }
-
           /// Finds the widgets found by [finder] that have keyboard focus,
           /// or a descendant with it.
           Finder focused(Finder finder) {
@@ -1305,6 +1305,105 @@ void main() {
               },
             );
           }
+        },
+      );
+
+      group(
+        'going back',
+        () {
+          /// Goes back as Android's back button and gesture, and the
+          /// browser's back button, do.
+          Future<void> systemBack(WidgetTester tester) async {
+            await tester.binding.handlePopRoute();
+            await tester.pumpAndSettle();
+          }
+
+          for (final (way, goBack) in [
+            (
+              "with the app bar's back button",
+              (WidgetTester tester) async {
+                await tester.pageBack();
+                await tester.pumpAndSettle();
+              },
+            ),
+            ('with the system back button', systemBack),
+          ]) {
+            testWidgets(
+              'asks before leaving an unfinished game $way',
+              (tester) async {
+                await pushGame(tester);
+
+                await goBack(tester);
+
+                expect(find.text('Leave this game?'), findsOneWidget);
+                expect(find.byType(GameScreen), findsOneWidget);
+              },
+            );
+          }
+
+          for (final (way, dismiss) in [
+            (
+              'when Keep playing is pressed',
+              (WidgetTester tester) async {
+                await tester.tap(find.text('Keep playing'));
+                await tester.pumpAndSettle();
+              },
+            ),
+            ('when going back again', systemBack),
+            (
+              'when tapping outside the dialog',
+              (WidgetTester tester) async {
+                await tester.tapAt(const Offset(10, 10));
+                await tester.pumpAndSettle();
+              },
+            ),
+          ]) {
+            testWidgets(
+              'keeps the same game $way',
+              (tester) async {
+                final notifier = await pushGame(tester);
+                notifier
+                  ..drawFromDrawPile()
+                  ..placeDrawnCard();
+                await tester.pump();
+                await systemBack(tester);
+
+                await dismiss(tester);
+
+                expect(find.text('Leave this game?'), findsNothing);
+                expect(notifierOf(tester), same(notifier));
+                expect(find.text("Alex's turn"), findsOneWidget);
+                expect(notifier.playedCards, hasLength(1));
+              },
+            );
+          }
+
+          testWidgets(
+            'leaves the game when Leave is pressed',
+            (tester) async {
+              await pushGame(tester);
+              await systemBack(tester);
+
+              await tester.tap(find.text('Leave'));
+              await tester.pumpAndSettle();
+
+              expect(find.text('Leave this game?'), findsNothing);
+              expect(find.byType(GameScreen), findsNothing);
+            },
+          );
+
+          testWidgets(
+            "doesn't ask once a player has won",
+            (tester) async {
+              playOut(await pushGame(tester));
+              await tester.pumpAndSettle();
+
+              await systemBack(tester);
+
+              expect(find.text('Leave this game?'), findsNothing);
+              expect(find.byType(GameScreen), findsNothing);
+            },
+          );
         },
       );
 
