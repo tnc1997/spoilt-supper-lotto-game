@@ -25,3 +25,7 @@ jobs:
       - name: Build
         run: flutter build web --wasm
         working-directory: app
+      # A debug build, so that it needs no signing secrets.
+      - name: Build Android
+        run: flutter build apk --debug
+        working-directory: app

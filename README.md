@@ -99,6 +99,24 @@ flutter run -d chrome
 See [`app/README.md`](app/README.md) for more detail on the Flutter client,
 including build and test commands.
 
+### Android
+
+To run on an Android device or emulator, install the Android toolchain, then
+in `app/`:
+
+```bash
+flutter run -d <device id>
+```
+
+To build an app bundle for Google Play, create an upload key and
+`app/android/key.properties`, then in `app/`:
+
+```bash
+flutter build appbundle
+```
+
+See [`app/README.md`](app/README.md#android) for each step.
+
 ### Deploying the app
 
 The web app is deployed to GitHub Pages at
@@ -176,6 +194,9 @@ On the **Local game** setup screen, press **Choose card images**, under
 "Do you have your own card images?", and choose **all** the files in your
 folder. On the web, browsers can't open a whole folder, so open the folder
 and select every file in it (e.g. Ctrl+A / Cmd+A).
+
+On Android, this opens the system file picker. Open your folder from the
+picker's menu, touch and hold one image, tap the others, then tap **Select**.
 
 The app tells you how many cards it found images for, and uses them for
 every card in the game. To use other images, press **Choose card images**
