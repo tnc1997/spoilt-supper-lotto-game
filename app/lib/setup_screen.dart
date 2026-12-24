@@ -86,104 +86,106 @@ class _SetupScreenState extends State<SetupScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Local game')),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              const Heading('How many players?'),
-              const SizedBox(height: 16),
-              PlayerCountSelector(
-                playerCount: _playerCount,
-                onChanged: (playerCount) {
-                  setState(() => _playerCount = playerCount);
-                },
-              ),
-              const SizedBox(height: 32),
-              const Heading("What are the players' names?"),
-              const SizedBox(height: 16),
-              ListenableBuilder(
-                listenable: Listenable.merge(_nameControllers),
-                builder: (context, child) {
-                  final names = playerNames;
-                  final errors = _nameErrors;
-                  final onStart = widget.onStart;
-
-                  // Two players with the same name can't start the game
-                  // until one of them changes it.
-                  final hasDuplicateNames =
-                      errors.any((error) => error != null);
-
-                  return Column(
-                    children: [
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 400),
-                        child: Column(
-                          spacing: 8,
-                          children: [
-                            for (var index = 0;
-                                index < _playerCount;
-                                index++) ...[
-                              PlayerNameField(
-                                number: index + 1,
-                                controller: _nameControllers[index],
-                                errorText: errors[index],
-                              ),
-                              if (index > 0)
-                                SwitchListTile(
-                                  title: Text(
-                                    'Computer',
-                                    semanticsLabel:
-                                        'Computer for Player ${index + 1}',
-                                  ),
-                                  value: _isAi[index],
-                                  onChanged: (isAi) {
-                                    setState(
-                                      () => _isAi[index] = isAi,
-                                    );
-                                  },
-                                ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                      child!,
-                      const SizedBox(height: 32),
-                      FilledButton(
-                        onPressed: onStart == null || hasDuplicateNames
-                            ? null
-                            : () => onStart([
-                                  // New players each time, since a game tells
-                                  // its players apart by identity.
-                                  for (var index = 0;
-                                      index < names.length;
-                                      index++)
-                                    engine.Player(
-                                      name: names[index],
-                                      isAi: _isAi[index],
-                                    ),
-                                ]),
-                        child: const Text('Start'),
-                      ),
-                    ],
-                  );
-                },
-                // The card images section, shown by the builder between the
-                // name fields and the start button. It doesn't depend on the
-                // names, so it's passed in as the child rather than built
-                // there, and isn't rebuilt as they're typed. Splitting the
-                // builder in two instead would work out the name errors
-                // twice, once for the fields and once for the start button.
-                child: const Column(
-                  children: [
-                    Heading('Do you have your own card images?'),
-                    SizedBox(height: 16),
-                    CardImagesButton(),
-                  ],
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                const Heading('How many players?'),
+                const SizedBox(height: 16),
+                PlayerCountSelector(
+                  playerCount: _playerCount,
+                  onChanged: (playerCount) {
+                    setState(() => _playerCount = playerCount);
+                  },
                 ),
-              ),
-            ],
+                const SizedBox(height: 32),
+                const Heading("What are the players' names?"),
+                const SizedBox(height: 16),
+                ListenableBuilder(
+                  listenable: Listenable.merge(_nameControllers),
+                  builder: (context, child) {
+                    final names = playerNames;
+                    final errors = _nameErrors;
+                    final onStart = widget.onStart;
+
+                    // Two players with the same name can't start the game
+                    // until one of them changes it.
+                    final hasDuplicateNames =
+                        errors.any((error) => error != null);
+
+                    return Column(
+                      children: [
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 400),
+                          child: Column(
+                            spacing: 8,
+                            children: [
+                              for (var index = 0;
+                                  index < _playerCount;
+                                  index++) ...[
+                                PlayerNameField(
+                                  number: index + 1,
+                                  controller: _nameControllers[index],
+                                  errorText: errors[index],
+                                ),
+                                if (index > 0)
+                                  SwitchListTile(
+                                    title: Text(
+                                      'Computer',
+                                      semanticsLabel:
+                                          'Computer for Player ${index + 1}',
+                                    ),
+                                    value: _isAi[index],
+                                    onChanged: (isAi) {
+                                      setState(
+                                        () => _isAi[index] = isAi,
+                                      );
+                                    },
+                                  ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 32),
+                        child!,
+                        const SizedBox(height: 32),
+                        FilledButton(
+                          onPressed: onStart == null || hasDuplicateNames
+                              ? null
+                              : () => onStart([
+                                    // New players each time, since a game tells
+                                    // its players apart by identity.
+                                    for (var index = 0;
+                                        index < names.length;
+                                        index++)
+                                      engine.Player(
+                                        name: names[index],
+                                        isAi: _isAi[index],
+                                      ),
+                                  ]),
+                          child: const Text('Start'),
+                        ),
+                      ],
+                    );
+                  },
+                  // The card images section, shown by the builder between the
+                  // name fields and the start button. It doesn't depend on the
+                  // names, so it's passed in as the child rather than built
+                  // there, and isn't rebuilt as they're typed. Splitting the
+                  // builder in two instead would work out the name errors
+                  // twice, once for the fields and once for the start button.
+                  child: const Column(
+                    children: [
+                      Heading('Do you have your own card images?'),
+                      SizedBox(height: 16),
+                      CardImagesButton(),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
