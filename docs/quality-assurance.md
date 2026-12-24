@@ -191,6 +191,7 @@ otherwise.
       same players, names and **Computer** switches.
 - [ ] Pressing the app bar's back button during a computer's turn shows the
       **Leave this game?** dialog, with the computers carrying on behind it.
+      If one wins, the dialog closes and shows the winner.
       **Leave** returns to the setup screen, and a new game can be started and
       played as normal.
 - [ ] With the keyboard, focus moved to the back button during a computer's
