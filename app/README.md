@@ -132,13 +132,15 @@ keytool -genkeypair -v -keystore ~/spoilt-supper-upload.jks \
   -keyalg RSA -keysize 2048 -validity 10000 -alias upload
 ```
 
-Then create `app/android/key.properties`:
+`keytool` asks for one password, which protects both the keystore and the key,
+as the keystore uses the default PKCS12 format. Then create
+`app/android/key.properties`, with that password on both password lines:
 
 ```properties
 keyAlias=upload
-keyPassword=<key password>
+keyPassword=<password>
 storeFile=/home/<you>/spoilt-supper-upload.jks
-storePassword=<keystore password>
+storePassword=<password>
 ```
 
 Never commit this file or the keystore; `app/android/.gitignore` excludes
