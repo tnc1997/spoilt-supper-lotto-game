@@ -10,7 +10,17 @@ on:
 
 jobs:
   build:
+    name: Build ${{ matrix.target }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # A debug build, so that it needs no signing secrets.
+          - args: apk --debug
+            target: android
+          - args: web --wasm
+            target: web
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -22,10 +32,6 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
         working-directory: app
-      - name: Build web
-        run: flutter build web --wasm
-        working-directory: app
-      # A debug build, so that it needs no signing secrets.
-      - name: Build Android
-        run: flutter build apk --debug
+      - name: Build
+        run: flutter build ${{ matrix.args }}
         working-directory: app
