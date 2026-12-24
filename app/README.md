@@ -17,6 +17,7 @@ Toys or Macdonald 345 — see the top-level
 - [Current Status](#current-status)
 - [Prerequisites](#prerequisites)
 - [Getting Started](#getting-started)
+- [Web](#web)
 - [Android](#android)
 - [Project Structure](#project-structure)
 - [Client-Specific Design Notes](#client-specific-design-notes)
@@ -61,14 +62,22 @@ From this `app/` directory:
 # Fetch dependencies (including the local game_engine package)
 flutter pub get
 
-# Run in a browser
-flutter run -d chrome
-
 # Run tests
 flutter test
 
 # Analyze the code
 flutter analyze
+```
+
+---
+
+## Web
+
+From this `app/` directory:
+
+```bash
+# Run in a browser
+flutter run -d chrome
 
 # Build a release web bundle
 flutter build web

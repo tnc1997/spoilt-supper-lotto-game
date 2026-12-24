@@ -88,7 +88,7 @@ spoilt-supper-lotto-game/
   `^3.0.0`, bundled with Flutter)
 - A web browser (Chrome recommended) for running the v0.1.0 web target
 
-### Running the app
+### Web
 
 ```bash
 cd app
@@ -99,25 +99,7 @@ flutter run -d chrome
 See [`app/README.md`](app/README.md) for more detail on the Flutter client,
 including build and test commands.
 
-### Android
-
-To run on an Android device or emulator, install the Android toolchain, then
-in `app/`:
-
-```bash
-flutter run -d <device id>
-```
-
-To build an app bundle for Google Play, create an upload key and
-`app/android/key.properties`, then in `app/`:
-
-```bash
-flutter build appbundle
-```
-
-See [`app/README.md`](app/README.md#android) for each step.
-
-### Deploying the app
+#### Deploying the app
 
 The web app is deployed to GitHub Pages at
 [spoiltsupper.thomasclark.app](https://spoiltsupper.thomasclark.app), which
@@ -136,6 +118,24 @@ The web build is a static site, so it runs on any static host too. Build it
 with `flutter build web --wasm` in `app/` and serve `app/build/web`. If the
 site isn't served from the root of its domain, pass the path with
 `--base-href`, e.g. `flutter build web --base-href /spoilt-supper/ --wasm`.
+
+### Android
+
+To run on an Android device or emulator, install the Android toolchain, then
+in `app/`:
+
+```bash
+flutter run -d <device id>
+```
+
+To build an app bundle for Google Play, create an upload key and
+`app/android/key.properties`, then in `app/`:
+
+```bash
+flutter build appbundle
+```
+
+See [`app/README.md`](app/README.md#android) for each step.
 
 ---
 
