@@ -22,7 +22,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
         working-directory: app
-      - name: Build
+      - name: Build web
         run: flutter build web --wasm
         working-directory: app
       # A debug build, so that it needs no signing secrets.
