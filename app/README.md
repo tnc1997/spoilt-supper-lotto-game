@@ -264,7 +264,8 @@ repository root, then commit the results:
 
 Android's adaptive icon,
 [`ic_launcher_foreground.xml`](android/app/src/main/res/drawable/ic_launcher_foreground.xml),
-repeats the SVG's path, so change it by hand too. Different versions of
+gets the SVG's path from the script, but its colour, like the other copies
+listed in `icon.svg`, is changed by hand. Different versions of
 ImageMagick smooth edges slightly differently, so images can change even if
 the design hasn't.
 

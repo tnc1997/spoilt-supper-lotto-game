@@ -8,8 +8,9 @@
 # - the Google Play store icon and feature graphic in app/assets/play_store.
 #
 # The Android adaptive icon is a vector drawable,
-# app/android/app/src/main/res/drawable/ic_launcher_foreground.xml, which
-# repeats the SVG's path, so isn't generated here.
+# app/android/app/src/main/res/drawable/ic_launcher_foreground.xml, so only
+# the SVG's path is copied into it. This expects the SVG to have a single
+# path, on a 512px canvas.
 #
 # The icon's background is full bleed and its content sits within the
 # maskable safe zone, so the regular and maskable icons are the same image.
@@ -46,6 +47,11 @@ render() {
     magick "MSVG:$source_path" -resize "${size}x${size}" -depth 8 -strip "$output_path"
     echo "$source_path -> $output_path"
 }
+
+foreground_path="$res_dir/drawable/ic_launcher_foreground.xml"
+path_data=$(sed -n 's/.* d="\([^"]*\)".*/\1/p' "$source_path")
+sed -i "s|android:pathData=\"[^\"]*\"|android:pathData=\"$path_data\"|" "$foreground_path"
+echo "$source_path -> $foreground_path"
 
 render 16 "$web_dir/favicon.png"
 render 192 "$web_dir/icons/Icon-192.png"

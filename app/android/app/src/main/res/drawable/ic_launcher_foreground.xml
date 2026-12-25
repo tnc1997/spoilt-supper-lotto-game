@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The knife and fork from app/assets/icon/icon.svg. Keep them in step.
+<!-- The knife and fork from app/assets/icon/icon.svg.
+     tools/generate-icons.sh copies the path from it, but not the colour.
 
      The SVG's 512px square maps onto the central 72dp of the 108dp canvas,
      which keeps the icon within the 66dp circle that launchers never mask. -->

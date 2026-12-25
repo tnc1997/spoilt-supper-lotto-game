@@ -12,7 +12,8 @@
   app/web/manifest.json, and the Android app's, in
   app/android/app/src/main/res/values/colors.xml. The feature graphic in
   tools/generate-icons.sh uses both colours, and the Android app's
-  drawable/ic_launcher_foreground.xml repeats the path. Keep them in step.
+  drawable/ic_launcher_foreground.xml uses the path's colour. Keep them in
+  step. The script copies the path itself into that file.
 
   The theme derives these colours from `Colors.red`, so they're deliberately
   not exactly `Colors.red` (#F44336) or `Colors.white`.
