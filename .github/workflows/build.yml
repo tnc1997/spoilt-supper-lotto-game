@@ -25,19 +25,29 @@ jobs:
       - name: Build
         run: flutter build ${{ matrix.args }}
         working-directory: app
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: error
+          name: spoilt-supper-${{ matrix.target }}
+          path: ${{ matrix.artifact }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - args: apk --debug
+            artifact: app/build/app/outputs/flutter-apk/app-debug.apk
             os: ubuntu-latest
             target: android
           - args: linux
+            artifact: app/build/linux/x64/release/bundle
             os: ubuntu-latest
             target: linux
           - args: web --wasm
+            artifact: app/build/web
             os: ubuntu-latest
             target: web
           - args: windows
+            artifact: app/build/windows/x64/runner/Release
             os: windows-latest
             target: windows

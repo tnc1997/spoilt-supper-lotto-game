@@ -19,6 +19,11 @@ and assistive technology.
    `app/build/web`). Don't use the deployed app at
    [spoiltsupper.thomasclark.app](https://spoiltsupper.thomasclark.app): it
    runs the last release, not what's about to be released.
+   Instead of building them yourself, you can download them from a run of the
+   [Build workflow](https://github.com/tnc1997/spoilt-supper-lotto-game/actions/workflows/build.yml)
+   on `main`, with `gh run download <run id>`.
+   The Android one is a debug build, so you may need to uninstall an earlier
+   one before installing it.
 3. For each item that fails, open an issue describing what you did and what
    you saw, and link it from the run's issue.
 4. Close the run's issue once every item has passed or has a linked issue.
