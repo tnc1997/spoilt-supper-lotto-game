@@ -1,10 +1,12 @@
 # Quality Assurance
 
 A manual checklist for testing the web app in a desktop browser, including
-its device toolbar for phones, before a release. The automated tests cover the rules and the widgets thoroughly, so
-this checklist focuses on what only a real browser shows: real input, real
-file pickers, fonts, layout at real window sizes, and assistive technology.
-It still walks every rule path once, end to end, as a player would.
+its device toolbar for phones, and the Android, Windows and Linux builds,
+before a release. The automated tests cover the rules and the widgets
+thoroughly, so this checklist focuses on what only a real browser or device
+shows: real input, real file pickers, fonts, layout at real window sizes, and
+assistive technology. It still walks every rule path once, end to end, as a
+player would.
 
 ## Running the checklist
 
@@ -12,9 +14,10 @@ It still walks every rule path once, end to end, as a player would.
    ([find it here](https://github.com/tnc1997/spoilt-supper-lotto-game/issues?q=is%3Aissue+in%3Atitle+%22Quality+assurance%22)),
    and paste in everything from [Setup](#setup) to the end of this file,
    below its description.
-2. Work through it against a local release build of `main`
-   (`flutter build web --wasm` in `app/`, then serve `app/build/web`),
-   ticking each item as it passes. Don't use the deployed app at
+2. Work through it against local release builds of `main`, ticking each item
+   as it passes. Everything before [Native Builds](#native-builds) is for the
+   web app (`flutter build web --wasm` in `app/`, then serve
+   `app/build/web`). Don't use the deployed app at
    [spoiltsupper.thomasclark.app](https://spoiltsupper.thomasclark.app): it
    runs the last release, not what's about to be released.
 3. For each item that fails, open an issue describing what you did and what
@@ -23,8 +26,8 @@ It still walks every rule path once, end to end, as a player would.
    Add each linked issue that blocks the release to the release milestone,
    so the milestone, not the run's issue, tracks it.
 
-Unless an item says otherwise, use Chrome at 1920×1080 with the browser zoom
-at 100%.
+Unless an item says otherwise, before [Native Builds](#native-builds), use
+Chrome at 1920×1080 with the browser zoom at 100%.
 
 Keep this file up to date: a pull request that adds or changes something a
 player can see or do should update the checklist to match.
@@ -298,18 +301,6 @@ Run [Setup](#setup) and one full game, including a win, in each browser.
 - [ ] Chrome
 - [ ] Firefox
 
-## Android
-
-Run the app on an Android device or emulator, with `flutter run` in
-`app/`.
-
-- [ ] Edge to edge: in portrait and landscape, with both gesture and
-      three-button navigation, on a screen with a display cutout, nothing on
-      the home, setup and game screens is hidden behind the status bar,
-      navigation bar or cutout, including after scrolling to either end and
-      with the text size at its largest. The licences page is also clear of
-      them.
-
 ## Look and Feel
 
 - [ ] The theme is red: the **Play**, **Start**, **Place** and **Play
@@ -372,3 +363,75 @@ effects** > **Animation effects** off.
 - [ ] A Spoilt card shows its "Spoilt!" callout without shaking.
 - [ ] Played cards go straight to their slot or the discard pile without
       sliding, and the game can be played as normal.
+
+## Native Builds
+
+Run these on each of Android (real devices), Windows and Linux, using a
+release build where possible, and note the devices and operating system
+versions used. On Android, `flutter run --release` needs the upload key
+described in `app/README.md`; `flutter run` doesn't.
+
+- [ ] **Android:** full games with 2, 3 and 4 players, including computer
+      players, each reach a winner.
+- [ ] **Windows:** full games with 2, 3 and 4 players, including computer
+      players, each reach a winner.
+- [ ] **Linux:** full games with 2, 3 and 4 players, including computer
+      players, each reach a winner.
+- [ ] **Android:** **Choose card images** opens the system file picker.
+      Selecting several files matches names regardless of case, ignoring other
+      files, and cancelling keeps the previous images.
+- [ ] **Windows:** **Choose card images** opens a file dialog. Selecting every
+      file with Ctrl+A matches names regardless of case, ignoring other files,
+      and cancelling keeps the previous images.
+- [ ] **Linux:** **Choose card images** opens a file dialog. Selecting every
+      file with Ctrl+A matches names regardless of case, including a file such
+      as `Fish-Fingers.PNG`, and cancelling keeps the previous images.
+
+### Android
+
+- [ ] The app is named "Spoilt Supper", with the app icon, which isn't clipped
+      by circle or squircle masks.
+- [ ] On Android 13 or newer, the themed icon shows the knife and fork.
+- [ ] On Android 12 or newer, launching goes from a red splash with the app
+      icon to the app, with no white or black flash, in light and dark mode.
+- [ ] On Android 7 to 11, using a device or emulator, the same is true of
+      launching.
+- [ ] During a game, the back button and the back gesture each show **Leave
+      this game?**, and **Keep playing** and **Leave game** work.
+- [ ] A whole game can be played by tapping and dragging alone, and stays
+      usable with the text size at its largest.
+- [ ] After choosing card images, the images show, and the app's
+      `cache/file_picker` folder holds no copies (check with Android Studio's
+      Device Explorer on a debug build).
+- [ ] Edge to edge: in portrait and landscape, with both gesture and
+      three-button navigation, on a screen with a display cutout, nothing on
+      the home, setup and game screens is hidden behind the status bar,
+      navigation bar or cutout, including after scrolling to either end and
+      with the text size at its largest. The licences page is also clear of
+      them.
+
+### Windows
+
+- [ ] The executable, taskbar and title bar show the app icon, and the window
+      is titled "Spoilt Supper".
+- [ ] The executable's **Properties** > **Details** show "Spoilt Supper" as
+      the description and product name.
+- [ ] The text uses the Caprasimo and Fredoka fonts.
+- [ ] Clicking the app while the file dialog is open leaves the dialog in
+      front.
+- [ ] Resizing and maximising the window during a game keeps the table
+      readable and every control reachable, including in a very small window.
+- [ ] A whole game can be played with the keyboard alone, with visible focus.
+- [ ] The app bar's back button during a game asks **Leave this game?**, and
+      closing the window quits without asking.
+
+### Linux
+
+- [ ] The window is titled "Spoilt Supper", and under X11 it shows the app
+      icon. No icon on Wayland is expected.
+- [ ] The text uses the Caprasimo and Fredoka fonts.
+- [ ] Resizing and maximising the window during a game keeps the table
+      readable and every control reachable, including in a very small window.
+- [ ] A whole game can be played with the keyboard alone, with visible focus.
+- [ ] The app bar's back button during a game asks **Leave this game?**, and
+      closing the window quits without asking.
