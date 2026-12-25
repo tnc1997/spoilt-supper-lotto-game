@@ -27,10 +27,9 @@ Toys or Macdonald 345 — see the top-level
 
 ## Current Status
 
-The app targets **v0.1.0**: Pass & Play (2–4 players, one device), Web only,
-designed for desktop screen sizes. Later milestones — mobile-responsive PWA
-(v0.2.0), computer opponents (v0.3.0), native desktop/mobile builds
-(v0.4.0), and online multiplayer (v0.5.0) — are tracked in the
+The app offers Pass & Play (2–4 players, one device) with computer
+opponents, and builds for the web (as an installable PWA), Android, Windows
+and Linux. Online multiplayer (v0.5.0) is tracked in the
 [top-level README's roadmap](../README.md#roadmap).
 
 The game logic (cards, categories, players, turn rules) lives in the

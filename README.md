@@ -139,11 +139,15 @@ See [`app/README.md`](app/README.md#android) for each step.
 
 ### Windows and Linux
 
-To run the desktop app, install the toolchain, then in `app/`, on Windows or
-Linux respectively:
+To run the desktop app, install the toolchain, then in `app/`, on Windows:
 
 ```bash
 flutter run -d windows
+```
+
+On Linux:
+
+```bash
 flutter run -d linux
 ```
 
