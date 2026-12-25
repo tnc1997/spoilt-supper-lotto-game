@@ -152,8 +152,8 @@ flutter run -d linux
 ```
 
 To build a release, use `flutter build windows` or `flutter build linux`. See
-[`app/README.md`](app/README.md#windows-and-linux) for the toolchains and where
-the builds are written.
+[Windows](app/README.md#windows) or [Linux](app/README.md#linux) in
+`app/README.md` for the toolchain and where the build is written.
 
 ---
 

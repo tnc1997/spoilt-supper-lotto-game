@@ -19,7 +19,8 @@ Toys or Macdonald 345 — see the top-level
 - [Getting Started](#getting-started)
 - [Web](#web)
 - [Android](#android)
-- [Windows and Linux](#windows-and-linux)
+- [Windows](#windows)
+- [Linux](#linux)
 - [Project Structure](#project-structure)
 - [Client-Specific Design Notes](#client-specific-design-notes)
 
@@ -45,8 +46,8 @@ independent of Flutter/UI code so it can be reused by a future server
   `^3.0.0`, bundled with Flutter)
 - A web browser (Chrome recommended), to run the web app
 - For Android, the Android toolchain — see [Android](#android)
-- For Windows or Linux, the desktop toolchain — see
-  [Windows and Linux](#windows-and-linux)
+- For Windows or Linux, the desktop toolchain — see [Windows](#windows) or
+  [Linux](#linux)
 
 Check your setup with:
 
@@ -166,40 +167,65 @@ already received, so uploading again needs a new patch release.
 
 ---
 
-## Windows and Linux
-
-Flutter can't cross-compile desktop apps, so build the Windows app on Windows
-and the Linux app on Linux.
+## Windows
 
 ### Set up the toolchain
 
-On Windows, install [Visual Studio](https://visualstudio.microsoft.com/) with
-the **Desktop development with C++** workload. See
-[Flutter's Windows setup](https://docs.flutter.dev/platform-integration/windows/setup).
-
-On Debian-based Linux distributions, such as Ubuntu, install these packages.
-See [Flutter's Linux setup](https://docs.flutter.dev/platform-integration/linux/setup).
-
-```bash
-sudo apt-get update
-sudo apt-get install clang cmake libgtk-3-dev libstdc++-12-dev ninja-build pkg-config
-```
-
-Then check the setup:
+Install [Visual Studio](https://visualstudio.microsoft.com/) with the
+**Desktop development with C++** workload, then check the setup:
 
 ```bash
 flutter doctor
 ```
 
+See [Flutter's Windows setup](https://docs.flutter.dev/platform-integration/windows/setup).
+
 ### Run
 
-From `app/`, on Windows:
+From `app/`:
 
 ```bash
 flutter run -d windows
 ```
 
-On Linux:
+### Build
+
+Flutter can't cross-compile desktop apps, so build the Windows app on Windows.
+From `app/`:
+
+```bash
+flutter build windows
+```
+
+The app is written to `build/windows/x64/runner/Release/`, with
+`spoilt_supper.exe` as its executable. On an Arm machine, `x64` is `arm64`.
+
+The executable needs the libraries and `data` directory beside it, so copy the
+whole folder to move the app.
+
+The version comes from `version:` in `pubspec.yaml`, which the Release
+workflow sets.
+
+---
+
+## Linux
+
+### Set up the toolchain
+
+On Debian-based distributions, such as Ubuntu, install these packages, then
+check the setup:
+
+```bash
+sudo apt-get update
+sudo apt-get install clang cmake libgtk-3-dev libstdc++-12-dev ninja-build pkg-config
+flutter doctor
+```
+
+See [Flutter's Linux setup](https://docs.flutter.dev/platform-integration/linux/setup).
+
+### Run
+
+From `app/`:
 
 ```bash
 flutter run -d linux
@@ -207,29 +233,20 @@ flutter run -d linux
 
 ### Build
 
-From `app/`, on Windows:
-
-```bash
-flutter build windows
-```
-
-The app is written to `build/windows/x64/runner/Release/`, with
-`spoilt_supper.exe` as its executable.
-
-On Linux:
+Flutter can't cross-compile desktop apps, so build the Linux app on Linux.
+From `app/`:
 
 ```bash
 flutter build linux
 ```
 
 The app is written to `build/linux/x64/release/bundle/`, with `spoilt_supper`
-as its executable. On an Arm machine, `x64` is `arm64` in both paths.
+as its executable. On an Arm machine, `x64` is `arm64`.
 
 The executable needs the libraries and `data` directory beside it, so copy the
 whole folder to move the app.
 
-On Windows, the version comes from `version:` in `pubspec.yaml`, which the
-Release workflow sets. The Linux app has no version metadata.
+The Linux app has no version metadata.
 
 ---
 
