@@ -9,6 +9,7 @@ import 'drawn_card_actions.dart';
 import 'game_notifier.dart';
 import 'game_scope.dart';
 import 'heading.dart';
+import 'leave_game_dialog.dart';
 import 'plate_summaries.dart';
 import 'table.dart';
 
@@ -167,21 +168,7 @@ class _GameScreenState extends State<GameScreen> {
     // Completes with null if the dialog is dismissed, e.g. by going back.
     final leave = await showDialog<bool>(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Leave this game?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Keep playing'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Leave'),
-            ),
-          ],
-        );
-      },
+      builder: (context) => const LeaveGameDialog(),
     );
 
     if (leave == true && mounted) {
