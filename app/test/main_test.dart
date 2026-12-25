@@ -140,6 +140,31 @@ void main() {
       );
 
       testWidgets(
+        'returns to the setup screen when an unfinished game is left, keeping '
+        'the names',
+        (tester) async {
+          await tester.pumpWidget(const MyApp());
+          await tester.tap(find.widgetWithText(FilledButton, 'Play'));
+          await tester.pumpAndSettle();
+          await tester.enterText(find.byType(TextField).first, 'Sam');
+          await tester
+              .ensureVisible(find.widgetWithText(FilledButton, 'Start'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.widgetWithText(FilledButton, 'Start'));
+          await tester.pumpAndSettle();
+
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+          await tester.tap(find.widgetWithText(TextButton, 'Leave game'));
+          await tester.pumpAndSettle();
+
+          expect(find.byType(SetupScreen), findsOneWidget);
+          expect(find.byType(GameScreen), findsNothing);
+          expect(find.text('Sam'), findsOneWidget);
+        },
+      );
+
+      testWidgets(
         'keeps the card images chosen for the whole session',
         (tester) async {
           final images =
