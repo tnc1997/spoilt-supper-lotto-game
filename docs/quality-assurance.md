@@ -1,12 +1,11 @@
 # Quality Assurance
 
-A manual checklist for testing the web app in a desktop browser, including
-its device toolbar for phones, and the Android, Windows and Linux builds,
-before a release. The automated tests cover the rules and the widgets
-thoroughly, so this checklist focuses on what only a real browser or device
-shows: real input, real file pickers, fonts, layout at real window sizes, and
-assistive technology. It still walks every rule path once, end to end, as a
-player would.
+A manual checklist for testing the web app in a desktop browser, including its
+device toolbar for phones, and the Android, Windows and Linux builds, before a
+release. The automated tests cover the rules and the widgets thoroughly, so
+this checklist only covers what they don't, mostly what needs a real browser
+or device: real input, real file pickers, fonts, layout at real window sizes,
+and assistive technology.
 
 ## Running the checklist
 
@@ -30,7 +29,8 @@ Unless an item says otherwise, before [Native Builds](#native-builds), use
 Chrome at 1920×1080 with the browser zoom at 100%.
 
 Keep this file up to date: a pull request that adds or changes something a
-player can see or do should update the checklist to match.
+player can see or do, which the automated tests can't check, should update
+the checklist to match.
 
 ---
 
@@ -44,8 +44,6 @@ player can see or do should update the checklist to match.
       blank white page in between.
 - [ ] The browser tab shows the title "Spoilt Supper" and the app icon as
       its favicon.
-- [ ] The home screen shows the "Spoilt Supper" title and a **Play** button.
-- [ ] Pressing **Play** opens the **Local game** setup screen.
 - [ ] Installing the app from the browser's address bar opens it in its own
       window, named "Spoilt Supper", with the app icon and no address bar.
       The window's title bar is red, and stays red on the setup and game
@@ -57,150 +55,25 @@ player can see or do should update the checklist to match.
 
 ### Players
 
-- [ ] The setup screen asks "How many players?", with 2 players chosen by
-      default.
-- [ ] Choosing 3, then 4, players adds a name field for each; choosing 2
-      again removes them.
-- [ ] Names typed before changing the player count are kept.
-- [ ] Each name field is marked "Optional". Leaving one empty starts the
-      game with the default name, e.g. "Player 2".
-- [ ] Seats 2–4, but not seat 1, have a **Computer** switch, off by
-      default, which can be reached and toggled with the keyboard, showing
-      focus.
+- [ ] Each **Computer** switch, on seats 2–4, can be reached and toggled with
+      the keyboard, showing focus.
 - [ ] A computer's name can be typed like anyone else's, and is "Player *n*"
       if left empty. Turning a switch on or off leaves the name as it is.
-- [ ] A computer player has a robot icon beside its name in the summary of the
-      other players' plates, where a screen reader reads "computer" after its
-      name.
 - [ ] Pressing Enter in a name field takes the focus off the field without
       starting the game.
-- [ ] Giving two players the same name, ignoring case, shows "Another
-      player is called *name*. Add an initial to tell them apart." under
-      both fields, each naming the other player, and disables **Start**. Changing either name clears the error and
-      enables **Start** again.
 - [ ] Pressing **Start** opens the game, titled **Local game**, with the
       first player's turn shown as "*name*'s turn".
-- [ ] Start a game with 2, 3 and 4 players. Each time, the turns go through
-      the players in the order they were entered, then back to the first.
 
-## Rule Paths
+## Leaving a Game
 
-Each game is shuffled, so some of these only come up during play. Play as
-many games as it takes to tick every item, using 2 players to get through
-the deck quickly.
-
-You play every seat, so you can steer a game towards an item you still
-need. For example, choose **Discard** whenever it's offered to make a game
-last longer, or discard a card the next player needs so that they can take
-it from the discard pile.
-
-### Drawing
-
-- [ ] At the start of a game, the draw pile shows "30 cards", and the
-      discard pile is marked "Empty", shows "0 cards" and can't be pressed.
-- [ ] Pressing the draw pile turns its top card face up as the drawn card,
-      and the draw pile's count goes down by 1.
-- [ ] Pressing the discard pile takes its top card, already face up, as the
-      drawn card, without turning it over.
-- [ ] While a card is drawn, neither pile can be pressed.
-
-### Playing a Standard Card
-
-- [ ] A standard card whose slot on the player's plate is empty moves to
-      that slot by itself, and the turn passes to the next player.
-- [ ] A standard card whose slot already has a standard card shows
-      **Place** and **Discard**.
-  - [ ] **Place** moves it into the slot, the replaced card goes on top of
-        the discard pile, and the turn passes.
-  - [ ] **Discard** moves it on top of the discard pile, the slot keeps its
-        card, and the turn passes.
-- [ ] A standard card whose slot has a Spoilt card shows **Place** and
-      **Discard**, and **Place** replaces the Spoilt card, which goes on
-      top of the discard pile.
-
-### Playing a Spoilt Card
-
-- [ ] A Spoilt card drawn from the draw pile shakes, with a "Spoilt!"
-      callout across it, once it's face up.
-- [ ] A Spoilt card whose slot is empty moves to that slot by itself.
-- [ ] A Spoilt card whose slot already has a card moves to the discard pile
-      by itself, and the slot keeps its card.
-- [ ] A Spoilt card drawn from the discard pile is played the same way,
-      without the shake or callout.
-- [ ] The placeholder for a Spoilt card is marked "SPOILT".
-
-### Action Log
-
-- [ ] Each card played is added to the action log above the table, e.g.
-      "*name* placed Fish Fingers" or "*name* discarded Leather Boot".
-- [ ] With a 20-character player name, the longest allowed, and the
-      developer tools' device toolbar set to 360px wide, an entry such as
-      "*name* discarded Potato Peelings" is cut off with "…" on one line,
-      and the table doesn't move.
-
-### Refilling the Draw Pile
-
-- [ ] While the last card drawn from the draw pile is being played, the
-      draw pile is marked "Empty", shows "0 cards" and can't be pressed.
-- [ ] Once that card has been played, every card under the discard pile's
-      top card moves to the draw pile: the draw pile's count goes up by
-      that many, the discard pile shows "1 card", and its top card stays
-      face up. The draw pile's order can't be seen, so this doesn't check
-      that the moved cards are shuffled.
-
-### Winning
-
-- [ ] A plate with a standard card in every slot (Main, Drink, Vegetable,
-      Carbohydrate and Dessert) wins: the heading changes to "*name* wins!",
-      and the winner's full plate is shown.
-- [ ] A plate with a Spoilt card in any slot doesn't win, even with every
-      slot filled.
-- [ ] Win once with a card drawn from the draw pile, once with a card from
-      the discard pile, and once by placing a standard card over a Spoilt
-      one.
-- [ ] Once the game is won, **Play again** replaces **Place** and
-      **Discard**, and neither pile can be pressed.
-- [ ] Pressing **Play again** returns to the setup screen with the same
-      players and names, and **Start** begins a new, differently shuffled
-      game.
-- [ ] During a game, the app bar's back button and the browser's back
-      button each show a **Leave this game?** dialog, with **Keep playing**
-      and **Leave game** buttons.
+- [ ] During a game, the browser's back button shows the **Leave this game?**
+      dialog.
 - [ ] **Keep playing**, going back again, pressing Escape and clicking
       outside the dialog each close it and leave the game as it was.
-- [ ] **Leave game** returns to the setup screen with the same players and
-      names.
-- [ ] Once a player has won, the back button returns to the setup screen
-      without asking.
-- [ ] The app bar's back button returns from the setup screen to the home
-      screen without asking.
-
-## Computer Players
-
-Play with 4 players, seats 2–4 set to **Computer**, unless an item says
-otherwise.
-
-- [ ] The computers play their turns by themselves, one after another, pausing
-      about a second before each draw and each **Place**/**Discard** choice,
-      slow enough to follow. Then it's the first player's turn again.
-- [ ] During a computer's turn, neither pile can be pressed, and **Place** and
-      **Discard** never show.
-- [ ] A computer takes the discard pile's top card if it's a standard card
-      whose slot on its plate is empty or has a Spoilt card. Otherwise it
-      draws from the draw pile, if it can.
-- [ ] A computer that draws a standard card places it if its slot has a Spoilt
-      card, and discards it if its slot has a standard card.
-- [ ] A computer can win: the heading changes to "*name* wins!" and no more
-      turns are played. **Play again** returns to the setup screen with the
-      same players, names and **Computer** switches.
 - [ ] Pressing the app bar's back button during a computer's turn shows the
       **Leave this game?** dialog, with the computers carrying on behind it.
       **Leave game** returns to the setup screen, and a new game can be
       started and played as normal.
-- [ ] With the keyboard, focus moved to the back button during a computer's
-      turn stays there while the computers play.
-- [ ] With reduced motion on, the computers' cards appear and move without
-      animation, and their turns can still be followed.
 
 ## Your Own Card Images
 
@@ -209,21 +82,13 @@ Prepare a folder of images as described in
 with images for some cards, not all, at least one image that isn't 5:8, and
 an image that isn't named after a card, e.g. `holiday.png`.
 
-- [ ] The setup screen asks "Do you have your own card images?", with a
-      **Choose card images** button.
-- [ ] Pressing it opens the browser's file picker. Choosing every file in
-      the folder shows "Using your images of *N* cards.", with *N* the
-      number of cards with images.
-- [ ] Choosing a single matching file shows "Using your image of 1 card."
-- [ ] In a game, cards with an image show it, and the rest show their
-      placeholder. An image that isn't 5:8 is cropped from its centre, not
-      stretched.
-- [ ] Choosing images again replaces the old ones.
-- [ ] Choosing only images that aren't named after a card, e.g.
-      `holiday.png`, shows "None of the files you chose are named after a
-      card, so your card images are unchanged.", and the previous images are
-      kept. The file picker only offers `.png`, `.jpg`, `.jpeg` and `.webp`
-      files.
+- [ ] On the setup screen, **Choose card images** opens the browser's file
+      picker, which only offers `.png`, `.jpg`, `.jpeg` and `.webp` files.
+      Choosing every file in the folder shows "Using your images of *N*
+      cards.", with *N* the number of cards with images. In a game, those
+      cards show their image, and the rest show their placeholder. An image
+      that isn't 5:8 is cropped from its centre, not stretched. Choosing
+      images again replaces the old ones.
 - [ ] Cancelling the file picker keeps the previous images, with no message.
 - [ ] A damaged image, e.g. a text file renamed to `fish-fingers.png`, is
       shown as a placeholder, the other images still show, and the "Using
@@ -233,39 +98,22 @@ an image that isn't named after a card, e.g. `holiday.png`.
 
 ## Desktop Screen Sizes
 
-Play a few turns, including a **Place**/**Discard** choice and a Spoilt
-card, at each size. Resize the browser window to each size, or use the
-developer tools' device toolbar with a custom size.
+Play a few turns, including a **Place**/**Discard** choice and a Spoilt card,
+at each size. Resize the browser window to each size, or use the developer
+tools' device toolbar with a custom size.
 
-- [ ] 1280×720
-- [ ] 1366×768
-- [ ] 1920×1080
-- [ ] 2560×1440
-
-At every size:
-
-- [ ] Nothing overflows or is cut off on the game screen. The plate and
-      piles grow to fill large windows, and their cards stay the same size
-      as each other. In windows too short for the plate and piles at their
-      smallest readable size, about 900 pixels or less, e.g. at 1280×720
-      and 1366×768, the game screen scrolls instead of shrinking them
-      further; at larger sizes, it doesn't scroll.
-- [ ] The setup screen's fields stay a readable width, centred, rather than
-      stretching across a wide window.
-- [ ] **Place**, **Discard** and **Play again** stay full size below the
+- [ ] At 1280×720, 1366×768, 1920×1080 and 2560×1440, nothing overflows or is
+      cut off on the game screen. The plate and piles grow to fill large
+      windows, and their cards stay the same size as each other. In windows
+      too short for the plate and piles at their smallest readable size, about
+      900 pixels or less, e.g. at 1280×720 and 1366×768, the game screen
+      scrolls instead of shrinking them further; at larger sizes, it doesn't
+      scroll. The setup screen's fields stay a readable width, centred, and
+      **Place**, **Discard** and **Play again** stay full size below the
       table.
-
-And also:
-
 - [ ] Resizing the window during a game, down to as narrow as the browser
       allows and back, reflows the layout without losing the game's state,
       including mid-animation.
-- [ ] At 360×740, a phone held upright, the plate is laid out like a place
-      setting: the vegetable, the main and the carbohydrate in a row, with
-      the dessert and the drink above them at the corners. The draw and
-      discard piles are above the plate. The names on the
-      cards are at least 12 pixels, and a card placed slides into its slot.
-      From 600 pixels wide, the plate is back in one row.
 - [ ] At 1920×1080 with the browser zoom at 200%, everything is still
       usable without horizontal scrolling, and the names on the cards are
       still readable: at least 12 pixels. The game screen may scroll.
@@ -280,17 +128,18 @@ into taps, and choose a custom size of 360×740, a phone held upright,
 unless an item says otherwise. Reload the page after turning the toolbar
 on, so that the app sees a touch screen.
 
+- [ ] At 360×740, a phone held upright, the plate is laid out like a place
+      setting: the vegetable, the main and the carbohydrate in a row, with the
+      dessert and the drink above them at the corners. The draw and discard
+      piles are above the plate. The names on the cards are at least 12
+      pixels, and a card placed slides into its slot. From 600 pixels wide,
+      the plate is back in one row. With a 20-character player name, the
+      longest allowed, an action log entry such as "*name* discarded Potato
+      Peelings" is cut off with "…" on one line, and the table doesn't move.
 - [ ] A whole game, including a **Place**/**Discard** choice and **Play
       again**, can be played by tapping alone, dragging to scroll.
 - [ ] Every button, the player count and the draw and discard piles are
       easy to tap first time, without hitting a neighbouring control.
-- [ ] Tapping a pile draws one card; tapping it again while that card is
-      in play does nothing.
-- [ ] Each turn starts at the top of the game screen, showing whose turn it
-      is, with the draw and discard piles, above the plate, fully in view.
-- [ ] When **Place** and **Discard** appear, they're scrolled into view.
-- [ ] At 360×640, a short phone held upright, the plate is scrolled into view
-      as a card that can only be placed slides into its slot.
 - [ ] At 740×360, a phone held sideways, the game can still be played by
       scrolling, and the cards are at least 90 pixels wide.
 
@@ -303,21 +152,18 @@ Run [Setup](#setup) and one full game, including a win, in each browser.
 
 ## Look and Feel
 
-- [ ] The theme is red: the **Play**, **Start**, **Place** and **Play
-      again** buttons, the text of **Choose card images** and **Discard**,
-      and the card back on the draw pile.
-- [ ] Each category's placeholder cards have their own colour, and none is
-      easily confused with the red card back.
-- [ ] The duplicate-name error is clearly an error, despite its red being
-      close to the theme's.
-- [ ] The "Spoilt Supper" title on the home screen and the "Spoilt!"
-      callout use the Caprasimo font, a heavy, chunky display serif
-      ([specimen](https://fonts.google.com/specimen/Caprasimo)). Everything
-      else, including the turn heading and "*name* wins!", uses Fredoka, a
-      rounded sans-serif
+- [ ] The theme is red: the **Play**, **Start**, **Place** and **Play again**
+      buttons, the text of **Choose card images** and **Discard**, and the
+      card back on the draw pile. Each category's placeholder cards have their
+      own colour, none easily confused with the card back, and the
+      duplicate-name error is clearly an error. The "Spoilt Supper" title and
+      the "Spoilt!" callout use the Caprasimo font
+      ([specimen](https://fonts.google.com/specimen/Caprasimo)), and
+      everything else uses Fredoka
       ([specimen](https://fonts.google.com/specimen/Fredoka)).
 - [ ] Cards turn over when drawn from the draw pile, then move smoothly to
-      their slot or the discard pile.
+      their slot or the discard pile. A Spoilt card drawn from the draw pile
+      shakes, with a "Spoilt!" callout across it, once it's face up.
 
 ## Accessibility
 
@@ -359,10 +205,9 @@ On Ubuntu, turn **Settings** > **Accessibility** > **Seeing** > **Animation
 Effects** off; on Windows, turn **Settings** > **Accessibility** > **Visual
 effects** > **Animation effects** off.
 
-- [ ] Drawn cards appear face up without turning over.
-- [ ] A Spoilt card shows its "Spoilt!" callout without shaking.
-- [ ] Played cards go straight to their slot or the discard pile without
-      sliding, and the game can be played as normal.
+- [ ] Drawn cards, including computer players', appear face up without turning
+      over, a Spoilt card's "Spoilt!" callout doesn't shake, and played cards
+      go straight to their slot or the discard pile without sliding.
 
 ## Native Builds
 
@@ -396,8 +241,7 @@ described in `app/README.md`; `flutter run` doesn't.
       icon to the app, with no white or black flash, in light and dark mode.
 - [ ] On Android 7 to 11, using a device or emulator, the same is true of
       launching.
-- [ ] During a game, the back button and the back gesture each show **Leave
-      this game?**, and **Keep playing** and **Leave game** work.
+- [ ] During a game, the back gesture shows **Leave this game?**
 - [ ] A whole game can be played by tapping and dragging alone, and stays
       usable with the text size at its largest.
 - [ ] After choosing card images, the images show, and the app's
@@ -422,8 +266,7 @@ described in `app/README.md`; `flutter run` doesn't.
 - [ ] Resizing and maximising the window during a game keeps the table
       readable and every control reachable, including in a very small window.
 - [ ] A whole game can be played with the keyboard alone, with visible focus.
-- [ ] The app bar's back button during a game asks **Leave this game?**, and
-      closing the window quits without asking.
+- [ ] Closing the window during a game quits without asking.
 
 ### Linux
 
@@ -435,5 +278,4 @@ described in `app/README.md`; `flutter run` doesn't.
 - [ ] Resizing and maximising the window during a game keeps the table
       readable and every control reachable, including in a very small window.
 - [ ] A whole game can be played with the keyboard alone, with visible focus.
-- [ ] The app bar's back button during a game asks **Leave this game?**, and
-      closing the window quits without asking.
+- [ ] Closing the window during a game quits without asking.
