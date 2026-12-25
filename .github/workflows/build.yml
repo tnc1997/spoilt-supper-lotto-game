@@ -29,7 +29,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           if-no-files-found: error
-          name: spoilt-supper-${{ matrix.name }}
+          name: spoilt-supper-${{ matrix.target }}
           path: ${{ matrix.artifact }}
     strategy:
       fail-fast: false
@@ -37,21 +37,17 @@ jobs:
         include:
           - args: apk --debug
             artifact: app/build/app/outputs/flutter-apk/app-debug.apk
-            name: android
             os: ubuntu-latest
             target: android
           - args: linux
             artifact: app/build/linux/x64/release/bundle
-            name: linux-x64
             os: ubuntu-latest
             target: linux
           - args: web --wasm
             artifact: app/build/web
-            name: web
             os: ubuntu-latest
             target: web
           - args: windows
             artifact: app/build/windows/x64/runner/Release
-            name: windows-x64
             os: windows-latest
             target: windows
