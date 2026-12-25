@@ -21,6 +21,7 @@ Toys or Macdonald 345 — see the top-level
 - [Android](#android)
 - [Windows](#windows)
 - [Linux](#linux)
+- [Icons](#icons)
 - [Project Structure](#project-structure)
 - [Client-Specific Design Notes](#client-specific-design-notes)
 
@@ -250,11 +251,32 @@ The Linux app has no version metadata.
 
 ---
 
+## Icons
+
+The app's icons and the Google Play store graphics are generated from
+[`assets/icon/icon.svg`](assets/icon/icon.svg). After changing the design,
+install [ImageMagick](https://imagemagick.org) and run this from the
+repository root, then commit the results:
+
+```sh
+./tools/generate-icons.sh
+```
+
+Android's adaptive icon,
+[`ic_launcher_foreground.xml`](android/app/src/main/res/drawable/ic_launcher_foreground.xml),
+gets the SVG's path from the script, but its colour, like the other copies
+listed in `icon.svg`, is changed by hand. Different versions of
+ImageMagick smooth edges slightly differently, so images can change even if
+the design hasn't.
+
+---
+
 ## Project Structure
 
 ```
 app/
 ├── android/            # Android project
+├── assets/             # fonts, the app icon and store graphics
 ├── lib/
 │   └── main.dart      # app entry point
 ├── linux/              # Linux project
