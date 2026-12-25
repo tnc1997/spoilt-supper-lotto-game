@@ -258,6 +258,17 @@ class CardImagesData {
   /// one of the [imageExtensions]. On the web, where a folder can't be
   /// chosen, they can select every file in their folder instead.
   ///
+  /// The extensions are given in lower and upper case, as the Linux file
+  /// dialog is case-sensitive, and would otherwise hide `Fish-Fingers.PNG`.
+  ///
+  /// On the web, the picker by default assumes the player cancelled if the
+  /// browser hasn't handed over their files half a second after its file
+  /// dialog closes, and ignores files that arrive later, so it is told to
+  /// rely on the browser's own cancel event instead.
+  ///
+  /// On Windows, the dialog is kept in front of the app, which can't be used
+  /// until it's closed.
+  ///
   /// On Android, the picker copies each chosen file into the app's cache, so
   /// the copies are deleted once [load] is done with them.
   static Future<CardImagesData?> pick() async {
@@ -266,11 +277,11 @@ class CardImagesData {
     final files = await FilePicker.pickFiles(
       dialogTitle: 'Choose your card images',
       type: FileType.custom,
-      allowedExtensions: imageExtensions,
-      // By default, the picker assumes the player cancelled if the browser
-      // hasn't handed over their files half a second after its file dialog
-      // closes, and ignores files that arrive later. This relies on the
-      // browser's own cancel event instead.
+      allowedExtensions: [
+        ...imageExtensions,
+        for (final extension in imageExtensions) extension.toUpperCase(),
+      ],
+      windowsOptions: const WindowsOptions(lockParentWindow: true),
       webOptions: const FilePickerWebOptions(cancelUploadOnWindowBlur: false),
     );
 

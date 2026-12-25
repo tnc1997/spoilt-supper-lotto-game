@@ -137,6 +137,24 @@ flutter build appbundle
 
 See [`app/README.md`](app/README.md#android) for each step.
 
+### Windows and Linux
+
+To run the desktop app, install the toolchain, then in `app/`, on Windows:
+
+```bash
+flutter run -d windows
+```
+
+On Linux:
+
+```bash
+flutter run -d linux
+```
+
+To build a release, use `flutter build windows` or `flutter build linux`. See
+[Windows](app/README.md#windows) or [Linux](app/README.md#linux) in
+`app/README.md` for the toolchain and where the build is written.
+
 ---
 
 ## Using Your Own Card Images
@@ -197,6 +215,13 @@ and select every file in it (e.g. Ctrl+A / Cmd+A).
 
 On Android, this opens the system file picker. Open your folder from the
 picker's menu, touch and hold one image, tap the others, then tap **Select**.
+
+On Windows and Linux, this opens a file dialog. Open your folder and select
+every file in it (e.g. Ctrl+A). On Linux, the dialog is opened through the
+[XDG Desktop Portal](https://flatpak.github.io/xdg-desktop-portal/), so it
+needs a portal backend, such as the ones GNOME and KDE provide. Minimal window
+managers and WSL may not have one, in which case the app says your card images
+couldn't be opened.
 
 The app tells you how many cards it found images for, and uses them for
 every card in the game. To use other images, press **Choose card images**

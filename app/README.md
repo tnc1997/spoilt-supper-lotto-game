@@ -19,6 +19,8 @@ Toys or Macdonald 345 — see the top-level
 - [Getting Started](#getting-started)
 - [Web](#web)
 - [Android](#android)
+- [Windows](#windows)
+- [Linux](#linux)
 - [Project Structure](#project-structure)
 - [Client-Specific Design Notes](#client-specific-design-notes)
 
@@ -26,10 +28,9 @@ Toys or Macdonald 345 — see the top-level
 
 ## Current Status
 
-The app targets **v0.1.0**: Pass & Play (2–4 players, one device), Web only,
-designed for desktop screen sizes. Later milestones — mobile-responsive PWA
-(v0.2.0), computer opponents (v0.3.0), native desktop/mobile builds
-(v0.4.0), and online multiplayer (v0.5.0) — are tracked in the
+The app offers Pass & Play (2–4 players, one device) with computer
+opponents, and builds for the web (as an installable PWA), Android, Windows
+and Linux. Online multiplayer (v0.5.0) is tracked in the
 [top-level README's roadmap](../README.md#roadmap).
 
 The game logic (cards, categories, players, turn rules) lives in the
@@ -45,6 +46,8 @@ independent of Flutter/UI code so it can be reused by a future server
   `^3.0.0`, bundled with Flutter)
 - A web browser (Chrome recommended), to run the web app
 - For Android, the Android toolchain — see [Android](#android)
+- For Windows or Linux, the desktop toolchain — see [Windows](#windows) or
+  [Linux](#linux)
 
 Check your setup with:
 
@@ -164,6 +167,89 @@ already received, so uploading again needs a new patch release.
 
 ---
 
+## Windows
+
+### Set up the toolchain
+
+Install [Visual Studio](https://visualstudio.microsoft.com/) with the
+**Desktop development with C++** workload, then check the setup:
+
+```bash
+flutter doctor
+```
+
+See [Flutter's Windows setup](https://docs.flutter.dev/platform-integration/windows/setup).
+
+### Run
+
+From `app/`:
+
+```bash
+flutter run -d windows
+```
+
+### Build
+
+Flutter can't cross-compile desktop apps, so build the Windows app on Windows.
+From `app/`:
+
+```bash
+flutter build windows
+```
+
+The app is written to `build/windows/x64/runner/Release/`, with
+`spoilt_supper.exe` as its executable. On an Arm machine, `x64` is `arm64`.
+
+The executable needs the libraries and `data` directory beside it, so copy the
+whole folder to move the app.
+
+The version comes from `version:` in `pubspec.yaml`, which the Release
+workflow sets.
+
+---
+
+## Linux
+
+### Set up the toolchain
+
+On Debian-based distributions, such as Ubuntu, install these packages, then
+check the setup:
+
+```bash
+sudo apt-get update
+sudo apt-get install clang cmake libgtk-3-dev libstdc++-12-dev ninja-build pkg-config
+flutter doctor
+```
+
+See [Flutter's Linux setup](https://docs.flutter.dev/platform-integration/linux/setup).
+
+### Run
+
+From `app/`:
+
+```bash
+flutter run -d linux
+```
+
+### Build
+
+Flutter can't cross-compile desktop apps, so build the Linux app on Linux.
+From `app/`:
+
+```bash
+flutter build linux
+```
+
+The app is written to `build/linux/x64/release/bundle/`, with `spoilt_supper`
+as its executable. On an Arm machine, `x64` is `arm64`.
+
+The executable needs the libraries and `data` directory beside it, so copy the
+whole folder to move the app.
+
+The Linux app has no version metadata.
+
+---
+
 ## Project Structure
 
 ```
@@ -171,7 +257,9 @@ app/
 ├── android/            # Android project
 ├── lib/
 │   └── main.dart      # app entry point
+├── linux/              # Linux project
 ├── web/                # web-specific assets (index.html, icons, manifest)
+├── windows/            # Windows project
 ├── pubspec.yaml        # dependencies and Flutter configuration
 └── README.md            # this file
 ```
