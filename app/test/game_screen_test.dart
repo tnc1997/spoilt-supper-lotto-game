@@ -1420,6 +1420,25 @@ void main() {
           expect(notifier.drawFromDrawPile, throwsStateError);
         },
       );
+
+      testWidgets(
+        'lays out the plate to fit between side display cutouts',
+        (tester) async {
+          // Wide enough for one row, but not once the insets are taken off.
+          tester.view
+            ..physicalSize = const Size(640, 1000)
+            ..devicePixelRatio = 1
+            ..padding = const FakeViewPadding(left: 48, right: 48);
+          addTearDown(tester.view.reset);
+
+          await tester.pumpWidget(
+            MaterialApp(
+                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
+          );
+
+          expect(tester.widget<Plate>(find.byType(Plate)).isCompact, isTrue);
+        },
+      );
     },
   );
 }

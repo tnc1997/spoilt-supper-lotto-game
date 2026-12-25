@@ -226,98 +226,102 @@ class _GameScreenState extends State<GameScreen> {
         },
         child: Scaffold(
           appBar: AppBar(title: const Text('Local game')),
-          body: LayoutBuilder(
-            builder: (context, constraints) {
-              final notifier = GameScope.of(context);
-              final game = notifier.game;
-              final player = game.currentPlayer;
-              final lastPlayedCard = notifier.playedCards.lastOrNull;
+          body: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final notifier = GameScope.of(context);
+                final game = notifier.game;
+                final player = game.currentPlayer;
+                final lastPlayedCard = notifier.playedCards.lastOrNull;
 
-              // Scrolls the body when it's shorter than its minimum height,
-              // e.g. when the browser is zoomed in, or than its content, e.g.
-              // when the text is large, rather than shrinking the table until
-              // it's unreadable or overflowing.
-              return SingleChildScrollView(
-                // Starts a new scroll view, at the top, for each turn, so that
-                // the heading saying whose turn it is is in view, rather than
-                // the body staying where the last player left it.
-                key: ValueKey(game.currentPlayerIndex),
-                padding: _padding,
-                // Takes the full width of the body, whose width is loose, so
-                // that the column's children are centred in the window, rather
-                // than the column shrinking to its widest child at the window's
-                // left.
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: double.infinity,
-                    minHeight: max(constraints.maxHeight, _minimumBodyHeight) -
-                        _padding.vertical,
-                  ),
-                  child: IntrinsicHeight(
-                    child: Column(
-                      spacing: 24,
-                      children: [
-                        // Announces each card played, then whose turn it is, or
-                        // who has won, to a screen reader, in one live region,
-                        // since a screen reader may only hear the last of two live
-                        // regions that change at once. The card played is part of
-                        // the heading, for the same reason.
-                        Semantics(
-                          liveRegion: true,
-                          label: lastPlayedCard == null
-                              ? null
-                              : '${lastPlayedCard.description}.',
-                          child: Heading(
-                            game.isGameOver
-                                ? '${player.name} wins!'
-                                : "${player.name}'s turn",
-                            style: Theme.of(context).textTheme.headlineSmall,
+                // Scrolls the body when it's shorter than its minimum height,
+                // e.g. when the browser is zoomed in, or than its content, e.g.
+                // when the text is large, rather than shrinking the table until
+                // it's unreadable or overflowing.
+                return SingleChildScrollView(
+                  // Starts a new scroll view, at the top, for each turn, so that
+                  // the heading saying whose turn it is is in view, rather than
+                  // the body staying where the last player left it.
+                  key: ValueKey(game.currentPlayerIndex),
+                  padding: _padding,
+                  // Takes the full width of the body, whose width is loose, so
+                  // that the column's children are centred in the window, rather
+                  // than the column shrinking to its widest child at the window's
+                  // left.
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: double.infinity,
+                      minHeight:
+                          max(constraints.maxHeight, _minimumBodyHeight) -
+                              _padding.vertical,
+                    ),
+                    child: IntrinsicHeight(
+                      child: Column(
+                        spacing: 24,
+                        children: [
+                          // Announces each card played, then whose turn it is, or
+                          // who has won, to a screen reader, in one live region,
+                          // since a screen reader may only hear the last of two live
+                          // regions that change at once. The card played is part of
+                          // the heading, for the same reason.
+                          Semantics(
+                            liveRegion: true,
+                            label: lastPlayedCard == null
+                                ? null
+                                : '${lastPlayedCard.description}.',
+                            child: Heading(
+                              game.isGameOver
+                                  ? '${player.name} wins!'
+                                  : "${player.name}'s turn",
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
                           ),
-                        ),
-                        const ActionLog(),
-                        // Keeps the summary full size, outside the table, so
-                        // that it stays readable as the table shrinks. The plate
-                        // shown changes in the same move as the turn, once the
-                        // drawn card has landed, so a player's row only changes
-                        // after their card is seen on their plate.
-                        const PlateSummaries(),
-                        // Scales the plate and piles together to fill the space
-                        // left, growing them on large screens and shrinking them,
-                        // rather than overflowing, on small ones, so that the
-                        // piles' cards stay the size of the plate's.
-                        Expanded(
-                          // Only the least height that the table asks for, since
-                          // it's expanded to fill the space left.
-                          child: SizedBox(
-                            height: _minimumTableHeight +
-                                MediaQuery.textScalerOf(context)
-                                    .scale(_pileCountHeight),
-                            child: FittedBox(
-                              child: Table(
-                                player: player,
-                                plateKey: _plateKey,
-                                discardPileKey: _discardPileKey,
-                                isCompact: constraints.maxWidth < _compactWidth,
+                          const ActionLog(),
+                          // Keeps the summary full size, outside the table, so
+                          // that it stays readable as the table shrinks. The plate
+                          // shown changes in the same move as the turn, once the
+                          // drawn card has landed, so a player's row only changes
+                          // after their card is seen on their plate.
+                          const PlateSummaries(),
+                          // Scales the plate and piles together to fill the space
+                          // left, growing them on large screens and shrinking them,
+                          // rather than overflowing, on small ones, so that the
+                          // piles' cards stay the size of the plate's.
+                          Expanded(
+                            // Only the least height that the table asks for, since
+                            // it's expanded to fill the space left.
+                            child: SizedBox(
+                              height: _minimumTableHeight +
+                                  MediaQuery.textScalerOf(context)
+                                      .scale(_pileCountHeight),
+                              child: FittedBox(
+                                child: Table(
+                                  player: player,
+                                  plateKey: _plateKey,
+                                  discardPileKey: _discardPileKey,
+                                  isCompact:
+                                      constraints.maxWidth < _compactWidth,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        // Keeps the drawn card's actions, or once a player has
-                        // won the play again button, full size, below the table,
-                        // so that they're easy to tap.
-                        if (game.isGameOver)
-                          FilledButton(
-                            onPressed: widget.onPlayAgain,
-                            child: const Text('Play again'),
-                          )
-                        else
-                          const DrawnCardActions(),
-                      ],
+                          // Keeps the drawn card's actions, or once a player has
+                          // won the play again button, full size, below the table,
+                          // so that they're easy to tap.
+                          if (game.isGameOver)
+                            FilledButton(
+                              onPressed: widget.onPlayAgain,
+                              child: const Text('Play again'),
+                            )
+                          else
+                            const DrawnCardActions(),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ),

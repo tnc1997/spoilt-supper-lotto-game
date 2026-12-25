@@ -20,23 +20,25 @@ class HomeScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              Heading('Spoilt Supper', style: textTheme.displayLarge),
-              const SizedBox(height: 48),
-              FilledButton(
-                onPressed: onPlay,
-                child: const Text('Play'),
-              ),
-              const SizedBox(height: 16),
-              TextButton(
-                onPressed: () => showLicensePage(context: context),
-                child: const Text('Licences'),
-              ),
-            ],
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                Heading('Spoilt Supper', style: textTheme.displayLarge),
+                const SizedBox(height: 48),
+                FilledButton(
+                  onPressed: onPlay,
+                  child: const Text('Play'),
+                ),
+                const SizedBox(height: 16),
+                TextButton(
+                  onPressed: () => showLicensePage(context: context),
+                  child: const Text('Licences'),
+                ),
+              ],
+            ),
           ),
         ),
       ),

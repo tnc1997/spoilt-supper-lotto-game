@@ -298,6 +298,18 @@ Run [Setup](#setup) and one full game, including a win, in each browser.
 - [ ] Chrome
 - [ ] Firefox
 
+## Android
+
+Run the app on an Android device or emulator, with `flutter run` in
+`app/`.
+
+- [ ] Edge to edge: in portrait and landscape, with both gesture and
+      three-button navigation, on a screen with a display cutout, nothing on
+      the home, setup and game screens is hidden behind the status bar,
+      navigation bar or cutout, including after scrolling to either end and
+      with the text size at its largest. The licences page is also clear of
+      them.
+
 ## Look and Feel
 
 - [ ] The theme is red: the **Play**, **Start**, **Place** and **Play
