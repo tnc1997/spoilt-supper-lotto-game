@@ -244,9 +244,6 @@ described in `app/README.md`; `flutter run` doesn't.
 - [ ] During a game, the back gesture shows **Leave this game?**
 - [ ] A whole game can be played by tapping and dragging alone, and stays
       usable with the text size at its largest.
-- [ ] After choosing card images, the images show, and the app's
-      `cache/file_picker` folder holds no copies (check with Android Studio's
-      Device Explorer on a debug build).
 - [ ] Edge to edge: in portrait and landscape, with both gesture and
       three-button navigation, on a screen with a display cutout, nothing on
       the home, setup and game screens is hidden behind the status bar,
