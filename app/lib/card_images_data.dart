@@ -261,6 +261,9 @@ class CardImagesData {
   /// The extensions are given in lower and upper case, as the Linux file
   /// dialog is case-sensitive, and would otherwise hide `Fish-Fingers.PNG`.
   ///
+  /// On Windows, the dialog is kept in front of the app, which can't be used
+  /// until it's closed.
+  ///
   /// On Android, the picker copies each chosen file into the app's cache, so
   /// the copies are deleted once [load] is done with them.
   static Future<CardImagesData?> pick() async {
@@ -268,6 +271,7 @@ class CardImagesData {
     // files or cancel.
     final files = await FilePicker.pickFiles(
       dialogTitle: 'Choose your card images',
+      windowsOptions: const WindowsOptions(lockParentWindow: true),
       type: FileType.custom,
       allowedExtensions: [
         ...imageExtensions,

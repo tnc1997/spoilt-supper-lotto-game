@@ -481,6 +481,16 @@ void main() {
           );
 
           test(
+            'keeps the Windows file dialog in front of the app',
+            () async {
+              final picker = FakeFilePicker.install([() async => []]);
+              await CardImagesData.pick();
+
+              expect(picker.windowsOptions.single.lockParentWindow, isTrue);
+            },
+          );
+
+          test(
             'only lets the player choose files with the image extensions',
             () async {
               final picker = FakeFilePicker.install([() async => []]);

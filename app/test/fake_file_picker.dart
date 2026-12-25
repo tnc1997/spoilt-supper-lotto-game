@@ -25,6 +25,9 @@ class FakeFilePicker extends Fake
   /// turn.
   final allowedExtensions = <List<String>?>[];
 
+  /// The `windowsOptions` of each call to `FilePicker.pickFiles`, in turn.
+  final windowsOptions = <WindowsOptions>[];
+
   /// Called by `FilePicker.clearTemporaryFiles`.
   void Function()? onClear;
 
@@ -60,6 +63,7 @@ class FakeFilePicker extends Fake
   }) {
     types.add(type);
     this.allowedExtensions.add(allowedExtensions);
+    this.windowsOptions.add(windowsOptions);
 
     return picks.removeAt(0)();
   }
