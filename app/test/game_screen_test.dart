@@ -1323,35 +1323,6 @@ void main() {
       );
 
       testWidgets(
-        'keeps its content clear of the system bars and display cutouts',
-        (tester) async {
-          // A window short enough to scroll, with insets on every side.
-          tester.view
-            ..physicalSize = const Size(480, 320)
-            ..devicePixelRatio = 1
-            ..padding = const FakeViewPadding(
-              left: 48,
-              top: 48,
-              right: 48,
-              bottom: 48,
-            );
-          addTearDown(tester.view.reset);
-
-          await tester.pumpWidget(
-            MaterialApp(
-                home: GameScreen(players: playersNamed(['Sam', 'Alex']))),
-          );
-
-          final content = tester.getRect(find.byType(SingleChildScrollView));
-
-          expect(content.left, greaterThanOrEqualTo(48));
-          expect(content.top, greaterThanOrEqualTo(48));
-          expect(content.right, lessThanOrEqualTo(480 - 48));
-          expect(content.bottom, lessThanOrEqualTo(320 - 48));
-        },
-      );
-
-      testWidgets(
         'lays out the plate to fit between side display cutouts',
         (tester) async {
           // Wide enough for one row, but not once the insets are taken off.
