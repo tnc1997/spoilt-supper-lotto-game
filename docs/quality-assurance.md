@@ -162,10 +162,11 @@ it from the discard pile.
       game.
 - [ ] During a game, the app bar's back button and the browser's back
       button each show a **Leave this game?** dialog, with **Keep playing**
-      and **Leave** buttons.
+      and **Leave game** buttons.
 - [ ] **Keep playing**, going back again, pressing Escape and clicking
       outside the dialog each close it and leave the game as it was.
-- [ ] **Leave** returns to the setup screen with the same players and names.
+- [ ] **Leave game** returns to the setup screen with the same players and
+      names.
 - [ ] Once a player has won, the back button returns to the setup screen
       without asking.
 - [ ] The app bar's back button returns from the setup screen to the home
@@ -191,8 +192,8 @@ otherwise.
       same players, names and **Computer** switches.
 - [ ] Pressing the app bar's back button during a computer's turn shows the
       **Leave this game?** dialog, with the computers carrying on behind it.
-      **Leave** returns to the setup screen, and a new game can be started and
-      played as normal.
+      **Leave game** returns to the setup screen, and a new game can be
+      started and played as normal.
 - [ ] With the keyboard, focus moved to the back button during a computer's
       turn stays there while the computers play.
 - [ ] With reduced motion on, the computers' cards appear and move without

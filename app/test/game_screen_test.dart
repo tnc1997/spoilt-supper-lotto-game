@@ -1384,7 +1384,7 @@ void main() {
               await pushGame(tester);
               await systemBack(tester);
 
-              await tester.tap(find.text('Leave'));
+              await tester.tap(find.text('Leave game'));
               await tester.pumpAndSettle();
 
               expect(find.text('Leave this game?'), findsNothing);

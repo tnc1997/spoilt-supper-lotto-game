@@ -7,7 +7,7 @@ void main() {
     'LeaveGameDialog',
     () {
       for (final (button, result) in [
-        ('Leave', true),
+        ('Leave game', true),
         ('Keep playing', false),
       ]) {
         testWidgets(

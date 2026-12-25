@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// A dialog asking whether to leave the game being played.
 ///
-/// It closes its route with `true` when **Leave** is pressed, or `false` when
-/// **Keep playing** is.
+/// It closes its route with `true` when **Leave game** is pressed, or `false`
+/// when **Keep playing** is.
 class LeaveGameDialog extends StatelessWidget {
   /// Asks whether to leave the game.
   const LeaveGameDialog({super.key});
@@ -19,7 +19,7 @@ class LeaveGameDialog extends StatelessWidget {
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Leave'),
+          child: const Text('Leave game'),
         ),
       ],
     );

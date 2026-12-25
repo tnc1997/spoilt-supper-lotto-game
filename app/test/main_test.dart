@@ -155,7 +155,7 @@ void main() {
 
           await tester.pageBack();
           await tester.pumpAndSettle();
-          await tester.tap(find.widgetWithText(TextButton, 'Leave'));
+          await tester.tap(find.widgetWithText(TextButton, 'Leave game'));
           await tester.pumpAndSettle();
 
           expect(find.byType(SetupScreen), findsOneWidget);
