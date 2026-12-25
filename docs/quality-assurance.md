@@ -266,7 +266,7 @@ described in `app/README.md`; `flutter run` doesn't.
 - [ ] Clicking the app while the file dialog is open leaves the dialog in
       front.
 - [ ] Resizing and maximising the window during a game keeps the table
-      readable and every control reachable, including in a very small window.
+      readable and every control reachable, down to a window 300px wide.
 - [ ] A whole game can be played with the keyboard alone, with visible focus.
 - [ ] Closing the window during a game quits without asking.
 
@@ -278,6 +278,6 @@ described in `app/README.md`; `flutter run` doesn't.
       expected.
 - [ ] The text uses the Caprasimo and Fredoka fonts.
 - [ ] Resizing and maximising the window during a game keeps the table
-      readable and every control reachable, including in a very small window.
+      readable and every control reachable, down to a window 300px wide.
 - [ ] A whole game can be played with the keyboard alone, with visible focus.
 - [ ] Closing the window during a game quits without asking.
