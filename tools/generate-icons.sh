@@ -50,6 +50,10 @@ render() {
 
 foreground_path="$res_dir/drawable/ic_launcher_foreground.xml"
 path_data=$(sed -n 's/.* d="\([^"]*\)".*/\1/p' "$source_path")
+if [[ -z $path_data ]]; then
+    echo "Could not find a single-line path in $source_path." >&2
+    exit 1
+fi
 sed -i "s|android:pathData=\"[^\"]*\"|android:pathData=\"$path_data\"|" "$foreground_path"
 echo "$source_path -> $foreground_path"
 
