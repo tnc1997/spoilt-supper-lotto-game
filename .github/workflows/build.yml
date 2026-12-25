@@ -12,6 +12,19 @@ jobs:
   build:
     name: Build ${{ matrix.target }}
     runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Linux build dependencies
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes clang cmake libgtk-3-dev libstdc++-12-dev ninja-build pkg-config
+      - name: Set up
+        uses: ./.github/actions/setup
+      - name: Build
+        run: flutter build ${{ matrix.args }}
+        working-directory: app
     strategy:
       fail-fast: false
       matrix:
@@ -28,16 +41,3 @@ jobs:
           - args: windows
             os: windows-latest
             target: windows
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Install Linux build dependencies
-        if: matrix.target == 'linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes clang cmake libgtk-3-dev libstdc++-12-dev ninja-build pkg-config
-      - name: Set up
-        uses: ./.github/actions/setup
-      - name: Build
-        run: flutter build ${{ matrix.args }}
-        working-directory: app

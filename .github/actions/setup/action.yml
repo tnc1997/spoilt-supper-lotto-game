@@ -9,12 +9,10 @@ runs:
       with:
         cache: true
         channel: beta
-
     - name: Install app dependencies
       run: flutter pub get
       shell: bash
       working-directory: app
-
     - name: Install game_engine dependencies
       run: dart pub get
       shell: bash

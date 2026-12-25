@@ -15,14 +15,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up
         uses: ./.github/actions/setup
-
       - name: Format app
         run: dart format --output=none --set-exit-if-changed .
         working-directory: app
-
       - name: Format game_engine
         run: dart format --output=none --set-exit-if-changed .
         working-directory: packages/game_engine
