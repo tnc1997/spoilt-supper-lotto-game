@@ -9,6 +9,7 @@ import 'drawn_card_actions.dart';
 import 'game_notifier.dart';
 import 'game_scope.dart';
 import 'heading.dart';
+import 'leave_game_dialog.dart';
 import 'plate_summaries.dart';
 import 'table.dart';
 
@@ -18,6 +19,11 @@ import 'table.dart';
 ///
 /// Once a player has won, it shows who has won with their completed plate,
 /// as the table was left, and offers to play again.
+///
+/// Until then, going back, e.g. with the app bar's back button or Android's
+/// back gesture, asks "Leave this game?" first, since a game that has been
+/// left can't be resumed. Computer players carry on playing behind the
+/// dialog. Calling [Navigator.pop], as [onPlayAgain] may, doesn't ask.
 class GameScreen extends StatefulWidget {
   /// How long a computer player waits before each draw, and each choice of
   /// how to play the drawn card, so that people can follow its turn.
@@ -150,6 +156,27 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
+  /// Asks whether to leave the game when going back has been blocked, leaving
+  /// it only if the player chooses to.
+  ///
+  /// Does nothing if [didPop] is `true`, the screen already being left.
+  Future<void> _confirmLeave(bool didPop, Object? result) async {
+    if (didPop) {
+      return;
+    }
+
+    // Completes with null if the dialog is dismissed, e.g. by going back.
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (context) => const LeaveGameDialog(),
+    );
+
+    if (leave == true && mounted) {
+      // Unlike going back, isn't blocked by the PopScope.
+      Navigator.of(context).pop();
+    }
+  }
+
   /// Draws a card for the computer player, or chooses how to play the one it
   /// has drawn.
   ///
@@ -186,101 +213,115 @@ class _GameScreenState extends State<GameScreen> {
   Widget build(BuildContext context) {
     return GameScope(
       notifier: _notifier,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('Local game')),
-        body: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final notifier = GameScope.of(context);
-              final game = notifier.game;
-              final player = game.currentPlayer;
-              final lastPlayedCard = notifier.playedCards.lastOrNull;
+      // Rebuilds after each move, so that going back stops asking once a
+      // player has won.
+      child: ListenableBuilder(
+        listenable: _notifier,
+        builder: (context, child) {
+          return PopScope(
+            canPop: _notifier.game.isGameOver,
+            onPopInvokedWithResult: _confirmLeave,
+            child: child!,
+          );
+        },
+        child: Scaffold(
+          appBar: AppBar(title: const Text('Local game')),
+          body: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final notifier = GameScope.of(context);
+                final game = notifier.game;
+                final player = game.currentPlayer;
+                final lastPlayedCard = notifier.playedCards.lastOrNull;
 
-              // Scrolls the body when it's shorter than its minimum height,
-              // e.g. when the browser is zoomed in, or than its content, e.g.
-              // when the text is large, rather than shrinking the table until
-              // it's unreadable or overflowing.
-              return SingleChildScrollView(
-                // Starts a new scroll view, at the top, for each turn, so that
-                // the heading saying whose turn it is is in view, rather than
-                // the body staying where the last player left it.
-                key: ValueKey(game.currentPlayerIndex),
-                padding: _padding,
-                // Takes the full width of the body, whose width is loose, so
-                // that the column's children are centred in the window, rather
-                // than the column shrinking to its widest child at the window's
-                // left.
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: double.infinity,
-                    minHeight: max(constraints.maxHeight, _minimumBodyHeight) -
-                        _padding.vertical,
-                  ),
-                  child: IntrinsicHeight(
-                    child: Column(
-                      spacing: 24,
-                      children: [
-                        // Announces each card played, then whose turn it is, or
-                        // who has won, to a screen reader, in one live region,
-                        // since a screen reader may only hear the last of two live
-                        // regions that change at once. The card played is part of
-                        // the heading, for the same reason.
-                        Semantics(
-                          liveRegion: true,
-                          label: lastPlayedCard == null
-                              ? null
-                              : '${lastPlayedCard.description}.',
-                          child: Heading(
-                            game.isGameOver
-                                ? '${player.name} wins!'
-                                : "${player.name}'s turn",
-                            style: Theme.of(context).textTheme.headlineSmall,
+                // Scrolls the body when it's shorter than its minimum height,
+                // e.g. when the browser is zoomed in, or than its content, e.g.
+                // when the text is large, rather than shrinking the table until
+                // it's unreadable or overflowing.
+                return SingleChildScrollView(
+                  // Starts a new scroll view, at the top, for each turn, so that
+                  // the heading saying whose turn it is is in view, rather than
+                  // the body staying where the last player left it.
+                  key: ValueKey(game.currentPlayerIndex),
+                  padding: _padding,
+                  // Takes the full width of the body, whose width is loose, so
+                  // that the column's children are centred in the window, rather
+                  // than the column shrinking to its widest child at the window's
+                  // left.
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: double.infinity,
+                      minHeight:
+                          max(constraints.maxHeight, _minimumBodyHeight) -
+                              _padding.vertical,
+                    ),
+                    child: IntrinsicHeight(
+                      child: Column(
+                        spacing: 24,
+                        children: [
+                          // Announces each card played, then whose turn it is, or
+                          // who has won, to a screen reader, in one live region,
+                          // since a screen reader may only hear the last of two live
+                          // regions that change at once. The card played is part of
+                          // the heading, for the same reason.
+                          Semantics(
+                            liveRegion: true,
+                            label: lastPlayedCard == null
+                                ? null
+                                : '${lastPlayedCard.description}.',
+                            child: Heading(
+                              game.isGameOver
+                                  ? '${player.name} wins!'
+                                  : "${player.name}'s turn",
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
                           ),
-                        ),
-                        const ActionLog(),
-                        // Keeps the summary full size, outside the table, so
-                        // that it stays readable as the table shrinks. The plate
-                        // shown changes in the same move as the turn, once the
-                        // drawn card has landed, so a player's row only changes
-                        // after their card is seen on their plate.
-                        const PlateSummaries(),
-                        // Scales the plate and piles together to fill the space
-                        // left, growing them on large screens and shrinking them,
-                        // rather than overflowing, on small ones, so that the
-                        // piles' cards stay the size of the plate's.
-                        Expanded(
-                          // Only the least height that the table asks for, since
-                          // it's expanded to fill the space left.
-                          child: SizedBox(
-                            height: _minimumTableHeight +
-                                MediaQuery.textScalerOf(context)
-                                    .scale(_pileCountHeight),
-                            child: FittedBox(
-                              child: Table(
-                                player: player,
-                                plateKey: _plateKey,
-                                discardPileKey: _discardPileKey,
-                                isCompact: constraints.maxWidth < _compactWidth,
+                          const ActionLog(),
+                          // Keeps the summary full size, outside the table, so
+                          // that it stays readable as the table shrinks. The plate
+                          // shown changes in the same move as the turn, once the
+                          // drawn card has landed, so a player's row only changes
+                          // after their card is seen on their plate.
+                          const PlateSummaries(),
+                          // Scales the plate and piles together to fill the space
+                          // left, growing them on large screens and shrinking them,
+                          // rather than overflowing, on small ones, so that the
+                          // piles' cards stay the size of the plate's.
+                          Expanded(
+                            // Only the least height that the table asks for, since
+                            // it's expanded to fill the space left.
+                            child: SizedBox(
+                              height: _minimumTableHeight +
+                                  MediaQuery.textScalerOf(context)
+                                      .scale(_pileCountHeight),
+                              child: FittedBox(
+                                child: Table(
+                                  player: player,
+                                  plateKey: _plateKey,
+                                  discardPileKey: _discardPileKey,
+                                  isCompact:
+                                      constraints.maxWidth < _compactWidth,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        // Keeps the drawn card's actions, or once a player has
-                        // won the play again button, full size, below the table,
-                        // so that they're easy to tap.
-                        if (game.isGameOver)
-                          FilledButton(
-                            onPressed: widget.onPlayAgain,
-                            child: const Text('Play again'),
-                          )
-                        else
-                          const DrawnCardActions(),
-                      ],
+                          // Keeps the drawn card's actions, or once a player has
+                          // won the play again button, full size, below the table,
+                          // so that they're easy to tap.
+                          if (game.isGameOver)
+                            FilledButton(
+                              onPressed: widget.onPlayAgain,
+                              child: const Text('Play again'),
+                            )
+                          else
+                            const DrawnCardActions(),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ),

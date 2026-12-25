@@ -17,6 +17,8 @@ Toys or Macdonald 345 — see the top-level
 - [Current Status](#current-status)
 - [Prerequisites](#prerequisites)
 - [Getting Started](#getting-started)
+- [Web](#web)
+- [Android](#android)
 - [Project Structure](#project-structure)
 - [Client-Specific Design Notes](#client-specific-design-notes)
 
@@ -41,7 +43,8 @@ independent of Flutter/UI code so it can be reused by a future server
 
 - [Flutter SDK](https://docs.flutter.dev/get-started/install) (Dart SDK
   `^3.0.0`, bundled with Flutter)
-- A web browser (Chrome recommended) — this app currently targets Web only
+- A web browser (Chrome recommended), to run the web app
+- For Android, the Android toolchain — see [Android](#android)
 
 Check your setup with:
 
@@ -59,14 +62,22 @@ From this `app/` directory:
 # Fetch dependencies (including the local game_engine package)
 flutter pub get
 
-# Run in a browser
-flutter run -d chrome
-
 # Run tests
 flutter test
 
 # Analyze the code
 flutter analyze
+```
+
+---
+
+## Web
+
+From this `app/` directory:
+
+```bash
+# Run in a browser
+flutter run -d chrome
 
 # Build a release web bundle
 flutter build web
@@ -74,10 +85,90 @@ flutter build web
 
 ---
 
+## Android
+
+The Android app's ID is `app.thomasclark.spoiltsupper`.
+
+### Set up the toolchain
+
+Install [Android Studio](https://developer.android.com/studio), which
+provides the Android SDK and can create emulators, and JDK 17 or newer. Then
+accept the SDK licences and check the setup:
+
+```bash
+flutter doctor --android-licenses
+flutter doctor
+```
+
+### Run on a device or emulator
+
+Either connect a device with
+[USB debugging](https://developer.android.com/studio/debug/dev-options)
+turned on, or start an emulator:
+
+```bash
+flutter emulators
+flutter emulators --launch <emulator id>
+```
+
+Then run the app:
+
+```bash
+flutter devices
+flutter run -d <device id>
+```
+
+### Create the upload key
+
+Release builds are signed with an upload key, and Google holds the app signing
+key through
+[Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756).
+Debug builds don't need it.
+
+Create the key once, outside the repository:
+
+```bash
+keytool -genkeypair -v -keystore ~/spoilt-supper-upload.jks \
+  -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+`keytool` asks for one password, which protects both the keystore and the key,
+as the keystore uses the default PKCS12 format. Then create
+`app/android/key.properties`, with that password on both password lines:
+
+```properties
+storePassword=<password>
+keyPassword=<password>
+keyAlias=upload
+storeFile=/home/<you>/spoilt-supper-upload.jks
+```
+
+Never commit this file or the keystore; `app/android/.gitignore` excludes
+them. Back up the keystore and its passwords somewhere safe outside the
+repository.
+
+### Build the app bundle
+
+From `app/`:
+
+```bash
+flutter build appbundle
+```
+
+The bundle is written to `build/app/outputs/bundle/release/app-release.aab`.
+The build fails if `key.properties` is missing or incomplete.
+
+The version name and version code come from `version:` in `pubspec.yaml`,
+which the Release workflow sets. Google Play rejects a version code it has
+already received, so uploading again needs a new patch release.
+
+---
+
 ## Project Structure
 
 ```
 app/
+├── android/            # Android project
 ├── lib/
 │   └── main.dart      # app entry point
 ├── web/                # web-specific assets (index.html, icons, manifest)
