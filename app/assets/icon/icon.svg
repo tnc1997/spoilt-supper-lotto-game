@@ -9,12 +9,15 @@
   The colours come from `ColorScheme.fromSeed` in app/lib/main.dart, and the
   background is also the splash screen's, in app/web/flutter_bootstrap.js,
   the page's, in app/web/index.html, and the manifest's, in
-  app/web/manifest.json. Keep them in step.
+  app/web/manifest.json, and the Android app's, in
+  app/android/app/src/main/res/values/colors.xml. The feature graphic in
+  tools/generate-icons.sh uses both colours, and the Android app's
+  drawable/ic_launcher_foreground.xml repeats the path. Keep them in step.
 
   The background is full bleed and the icon sits within the central 80%
   circle, so the same image works as both a regular and a maskable icon.
 
-  Render it to the app's PNG icons with tools/generate-icons.sh.
+  Render it to the app's image icons with tools/generate-icons.sh.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <rect width="512" height="512" fill="#dc3128"/>

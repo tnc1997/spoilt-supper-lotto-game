@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The knife and fork from app/assets/icon/icon.svg. Keep them in step.
+
+     The SVG's 512px square maps onto the central 72dp of the 108dp canvas,
+     which keeps the icon within the 66dp circle that launchers never mask. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="768"
+    android:viewportHeight="768">
+    <group
+        android:translateX="128"
+        android:translateY="128">
+        <path
+            android:fillColor="#FFFBFF"
+            android:pathData="M244 220H220V136H196v84H172V136H148v84c0 25.44 19.92 46.08 45 47.64V376h30v-108.36C248.08 266.08 268 245.44 268 220V136h-24v84zm60-36v96h30v96H364V136c-33.12 0-60 26.88-60 48z" />
+    </group>
+</vector>
