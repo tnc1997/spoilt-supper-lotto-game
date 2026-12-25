@@ -68,10 +68,12 @@ magick "MSVG:$source_path" -depth 8 -strip "PNG32:$store_dir/icon.png"
 echo "$source_path -> $store_dir/icon.png"
 
 # The feature graphic is the icon above the app's name, on the icon's
-# background. Google Play doesn't allow it to be transparent.
-magick -size 1024x500 "xc:#DC3128" \
-    \( +size "MSVG:$source_path" -resize 400x400 \) \
-    -gravity center -geometry +0-60 -composite \
-    -font "$font_path" -pointsize 112 -fill "#FFFBFF" -annotate +0+110 "Spoilt Supper" \
+# background. Both are trimmed to what's drawn, so that the 68px gap between
+# them matches the space above and below. Google Play doesn't allow it to be
+# transparent.
+magick -background "#DC3128" -gravity center \
+    \( "MSVG:$source_path" -resize 400x400 -trim +repage \) \
+    \( -fill "#FFFBFF" -font "$font_path" -pointsize 112 label:"Spoilt Supper" -trim +repage \) \
+    -smush 68 -extent 1024x500 \
     -depth 8 -strip "PNG24:$store_dir/feature-graphic.png"
 echo "$source_path -> $store_dir/feature-graphic.png"
