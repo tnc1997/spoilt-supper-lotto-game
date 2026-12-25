@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   build:
+    name: Build
     runs-on: ubuntu-latest
     steps:
       - name: Check the ref
@@ -22,14 +23,8 @@ jobs:
           fi
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          cache: true
-          channel: beta
-      - name: Install dependencies
-        run: flutter pub get
-        working-directory: app
+      - name: Set up
+        uses: ./.github/actions/setup
       - name: Set up GitHub Pages
         id: pages
         uses: actions/configure-pages@v5
@@ -47,6 +42,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    name: Deploy
     needs: build
     permissions:
       id-token: write
