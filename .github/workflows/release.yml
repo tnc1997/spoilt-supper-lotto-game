@@ -24,6 +24,7 @@ concurrency:
 
 jobs:
   release:
+    name: Release
     env:
       # Before 1.0.0, bump the minor version for breaking changes, not the major.
       GIT_CLIFF__BUMP__BREAKING_ALWAYS_BUMP_MAJOR: "false"
