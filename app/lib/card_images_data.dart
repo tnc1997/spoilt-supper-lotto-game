@@ -261,6 +261,11 @@ class CardImagesData {
   /// The extensions are given in lower and upper case, as the Linux file
   /// dialog is case-sensitive, and would otherwise hide `Fish-Fingers.PNG`.
   ///
+  /// On the web, the picker by default assumes the player cancelled if the
+  /// browser hasn't handed over their files half a second after its file
+  /// dialog closes, and ignores files that arrive later, so it is told to
+  /// rely on the browser's own cancel event instead.
+  ///
   /// On Windows, the dialog is kept in front of the app, which can't be used
   /// until it's closed.
   ///
@@ -277,10 +282,6 @@ class CardImagesData {
         for (final extension in imageExtensions) extension.toUpperCase(),
       ],
       windowsOptions: const WindowsOptions(lockParentWindow: true),
-      // By default, the picker assumes the player cancelled if the browser
-      // hasn't handed over their files half a second after its file dialog
-      // closes, and ignores files that arrive later. This relies on the
-      // browser's own cancel event instead.
       webOptions: const FilePickerWebOptions(cancelUploadOnWindowBlur: false),
     );
 
