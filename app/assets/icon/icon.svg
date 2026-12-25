@@ -14,6 +14,9 @@
   tools/generate-icons.sh uses both colours, and the Android app's
   drawable/ic_launcher_foreground.xml repeats the path. Keep them in step.
 
+  The theme derives these colours from `Colors.red`, so they're deliberately
+  not exactly `Colors.red` (#F44336) or `Colors.white`.
+
   The background is full bleed and the icon sits within the central 80%
   circle, so the same image works as both a regular and a maskable icon.
 
