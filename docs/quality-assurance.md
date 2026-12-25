@@ -428,7 +428,9 @@ described in `app/README.md`; `flutter run` doesn't.
 ### Linux
 
 - [ ] The window is titled "Spoilt Supper", and under X11 it shows the app
-      icon. No icon on Wayland is expected.
+      icon. On a Wayland session, run `GDK_BACKEND=x11 flutter run -d linux`
+      in `app/` to check this through XWayland. No icon on native Wayland is
+      expected.
 - [ ] The text uses the Caprasimo and Fredoka fonts.
 - [ ] Resizing and maximising the window during a game keeps the table
       readable and every control reachable, including in a very small window.
