@@ -39,10 +39,10 @@ jobs:
           path: app/build/web
 
   deploy:
-    name: Deploy
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    name: Deploy
     needs: build
     permissions:
       id-token: write
