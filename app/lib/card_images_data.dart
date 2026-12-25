@@ -258,6 +258,10 @@ class CardImagesData {
   /// one of the [imageExtensions]. On the web, where a folder can't be
   /// chosen, they can select every file in their folder instead.
   ///
+  /// The Linux file dialog matches file names case-sensitively, so it is
+  /// given each extension as a pattern matching either case, e.g.
+  /// `[pP][nN][gG]`, so that it doesn't hide `Fish-Fingers.PNG`.
+  ///
   /// On Android, the picker copies each chosen file into the app's cache, so
   /// the copies are deleted once [load] is done with them.
   static Future<CardImagesData?> pick() async {
@@ -266,7 +270,16 @@ class CardImagesData {
     final files = await FilePicker.pickFiles(
       dialogTitle: 'Choose your card images',
       type: FileType.custom,
-      allowedExtensions: imageExtensions,
+      allowedExtensions:
+          !kIsWeb && defaultTargetPlatform == TargetPlatform.linux
+              ? [
+                  for (final extension in imageExtensions)
+                    extension
+                        .split('')
+                        .map((letter) => '[$letter${letter.toUpperCase()}]')
+                        .join(),
+                ]
+              : imageExtensions,
       // By default, the picker assumes the player cancelled if the browser
       // hasn't handed over their files half a second after its file dialog
       // closes, and ignores files that arrive later. This relies on the

@@ -491,6 +491,25 @@ void main() {
                   picker.allowedExtensions, [CardImagesData.imageExtensions]);
             },
           );
+
+          test(
+            'lets the player choose files with upper-case extensions on Linux',
+            () async {
+              debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+              addTearDown(() => debugDefaultTargetPlatformOverride = null);
+              final picker = FakeFilePicker.install([() async => []]);
+              await CardImagesData.pick();
+
+              expect(picker.allowedExtensions, [
+                [
+                  '[pP][nN][gG]',
+                  '[jJ][pP][gG]',
+                  '[jJ][pP][eE][gG]',
+                  '[wW][eE][bB][pP]',
+                ],
+              ]);
+            },
+          );
         },
       );
     },
