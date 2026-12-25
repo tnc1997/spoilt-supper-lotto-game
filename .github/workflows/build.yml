@@ -31,7 +31,6 @@ jobs:
           if-no-files-found: error
           name: spoilt-supper-${{ matrix.target }}
           path: ${{ matrix.artifact }}
-          retention-days: 14
     strategy:
       fail-fast: false
       matrix:

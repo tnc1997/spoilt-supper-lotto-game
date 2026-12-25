@@ -21,7 +21,7 @@ and assistive technology.
    runs the last release, not what's about to be released.
    Instead of building them yourself, you can download them from a run of the
    [Build workflow](https://github.com/tnc1997/spoilt-supper-lotto-game/actions/workflows/build.yml)
-   on `main`, which keeps them for 14 days, with `gh run download <run id>`.
+   on `main`, with `gh run download <run id>`.
    On Linux, then run `chmod +x spoilt_supper` in the downloaded folder. The
    Android one is a debug build, so you may need to uninstall an earlier one
    before installing it.
