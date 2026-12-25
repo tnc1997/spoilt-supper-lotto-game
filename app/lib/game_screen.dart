@@ -159,25 +159,10 @@ class _GameScreenState extends State<GameScreen> {
   /// it only if the player chooses to.
   ///
   /// Does nothing if [didPop] is `true`, the screen already being left.
-  ///
-  /// The dialog closes by itself if a computer player wins behind it, so
-  /// that it doesn't cover the winner.
   Future<void> _confirmLeave(bool didPop, Object? result) async {
     if (didPop) {
       return;
     }
-
-    final navigator = Navigator.of(context);
-
-    void closeOnceWon() {
-      if (_notifier.game.isGameOver) {
-        // Removed first, so that it can't pop the game screen too.
-        _notifier.removeListener(closeOnceWon);
-        navigator.pop();
-      }
-    }
-
-    _notifier.addListener(closeOnceWon);
 
     // Completes with null if the dialog is dismissed, e.g. by going back.
     final leave = await showDialog<bool>(
@@ -198,8 +183,6 @@ class _GameScreenState extends State<GameScreen> {
         );
       },
     );
-
-    _notifier.removeListener(closeOnceWon);
 
     if (leave == true && mounted) {
       // Unlike going back, isn't blocked by the PopScope.

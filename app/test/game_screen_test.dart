@@ -1379,20 +1379,6 @@ void main() {
           }
 
           testWidgets(
-            'closes the dialog once a player has won behind it',
-            (tester) async {
-              final notifier = await pushGame(tester);
-              await systemBack(tester);
-
-              playOut(notifier);
-              await tester.pumpAndSettle();
-
-              expect(find.text('Leave this game?'), findsNothing);
-              expect(find.byType(GameScreen), findsOneWidget);
-            },
-          );
-
-          testWidgets(
             'leaves the game when Leave is pressed',
             (tester) async {
               await pushGame(tester);
