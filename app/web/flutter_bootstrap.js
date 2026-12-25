@@ -5,10 +5,8 @@
 // app loads, removing it once the app has started. See:
 // https://docs.flutter.dev/platform-integration/web/initialization
 //
-// The background is the theme's primary container colour, from
-// `ColorScheme.fromSeed` in app/lib/main.dart, as are the page's background
-// in index.html, the background in app/assets/icon/icon.svg and the colours
-// in manifest.json. Keep them in step.
+// The background is the icon's, in app/assets/icon/icon.svg, which lists
+// where else the colour is used. Keep them in step.
 const background = '#DC3128';
 
 const splash = document.createElement('div');
