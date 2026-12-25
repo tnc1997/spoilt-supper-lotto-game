@@ -271,12 +271,12 @@ class CardImagesData {
     // files or cancel.
     final files = await FilePicker.pickFiles(
       dialogTitle: 'Choose your card images',
-      windowsOptions: const WindowsOptions(lockParentWindow: true),
       type: FileType.custom,
       allowedExtensions: [
         ...imageExtensions,
         for (final extension in imageExtensions) extension.toUpperCase(),
       ],
+      windowsOptions: const WindowsOptions(lockParentWindow: true),
       // By default, the picker assumes the player cancelled if the browser
       // hasn't handed over their files half a second after its file dialog
       // closes, and ignores files that arrive later. This relies on the
