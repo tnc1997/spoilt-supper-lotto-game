@@ -49,6 +49,23 @@ tags can be deployed: the `github-pages` environment allows deployments only
 from tags matching `v*`, and Deploy fails on any other ref, so a run on
 `main` or another branch is refused.
 
+### Naming release files
+
+Name each file attached to a GitHub release as
+`spoilt-supper-<version>-<platform>[-<architecture>].<extension>`, so that a
+downloaded file says what it is:
+
+- `<version>` is the release's version without the `v` prefix, e.g. `0.4.0`.
+- `<platform>` is `android`, `ios`, `linux`, `macos` or `windows`.
+- `<architecture>` uses the platform's own name for it: `arm64-v8a`,
+  `armeabi-v7a` or `x86_64` on Android, `x86_64` on Linux and `x64` on Windows.
+  Leave it out where there's only one file for the platform and extension, so
+  there's no choice to make, e.g. the `.aab`.
+- `<extension>` is that of the package format, e.g. `.aab` or `.apk`.
+
+For example, `spoilt-supper-0.4.0-android-arm64-v8a.apk` and
+`spoilt-supper-0.4.0-android.aab`. Only Android files are attached so far.
+
 The build number is derived from the version as
 `major * 10000 + minor * 100 + patch`, e.g. `0.5.1+501`, so each release has
 a higher build number than the last. This means the minor and patch versions
