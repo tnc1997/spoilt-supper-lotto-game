@@ -11,8 +11,54 @@ concurrency:
   group: pages
 
 jobs:
-  build:
-    name: Build
+  android:
+    name: Build android
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the ref
+        run: |
+          if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
+            echo "::error::Only release tags can be built, not $GITHUB_REF_NAME."
+            exit 1
+          fi
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up
+        uses: ./.github/actions/setup
+      - name: Set up the upload key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          base64 --decode <<< "$KEYSTORE_BASE64" > "$RUNNER_TEMP/upload-keystore.jks"
+          printf '%s\n' \
+            "storePassword=$KEYSTORE_PASSWORD" \
+            "keyPassword=$KEYSTORE_PASSWORD" \
+            "keyAlias=upload" \
+            "storeFile=$RUNNER_TEMP/upload-keystore.jks" \
+            > app/android/key.properties
+      - name: Build AAB
+        run: flutter build appbundle
+        working-directory: app
+      - name: Build APKs
+        run: flutter build apk --split-per-abi
+        working-directory: app
+      - name: Upload to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="spoilt-supper-${GITHUB_REF_NAME#v}-android"
+          outputs=app/build/app/outputs
+          cp "$outputs/bundle/release/app-release.aab" "$RUNNER_TEMP/$name.aab"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            cp "$outputs/flutter-apk/app-$abi-release.apk" "$RUNNER_TEMP/$name-$abi.apk"
+          done
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name"* --clobber
+
+  web:
+    name: Build web
     runs-on: ubuntu-latest
     steps:
       - name: Check the ref
@@ -42,8 +88,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    name: Deploy
-    needs: build
+    name: Deploy web
+    needs: web
     permissions:
       id-token: write
       pages: write

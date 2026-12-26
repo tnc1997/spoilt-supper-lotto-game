@@ -36,9 +36,11 @@ The workflow updates [`CHANGELOG.md`](CHANGELOG.md) and the version in
 `app/pubspec.yaml`, commits and tags the release, creates a GitHub release
 with that version's changes as its notes, and runs the
 [Deploy workflow](.github/workflows/deploy.yml) on the release's tag to
-deploy it to GitHub Pages. Release doesn't wait for Deploy, so check
-Deploy's run to see whether the site was deployed; if it failed, run Deploy
-from the **Actions** tab on the release's tag.
+deploy it to GitHub Pages. Deploy also builds the signed
+[Android app bundle and APKs](app/README.md#download-the-android-builds-from-a-release), in a
+separate job. Release doesn't wait for Deploy, so check Deploy's run to see
+which jobs succeeded; if one failed, fix the cause and run Deploy from the
+**Actions** tab on the release's tag.
 
 To redeploy, e.g. after changing the custom domain, or to roll back to an
 earlier version, run the Deploy workflow from the **Actions** tab and choose
@@ -51,3 +53,20 @@ The build number is derived from the version as
 `major * 10000 + minor * 100 + patch`, e.g. `0.5.1+501`, so each release has
 a higher build number than the last. This means the minor and patch versions
 can't go over 99.
+
+### Naming release files
+
+Name each file attached to a GitHub release as
+`spoilt-supper-<version>-<platform>[-<architecture>].<extension>`, so that a
+downloaded file says what it is:
+
+- `<version>` is the release's version without the `v` prefix, e.g. `0.4.0`.
+- `<platform>` is `android`, `ios`, `linux`, `macos` or `windows`.
+- `<architecture>` uses the platform's own name for it: `arm64-v8a`,
+  `armeabi-v7a` or `x86_64` on Android, `x86_64` on Linux and `x64` on Windows.
+  Leave it out where there's only one file for the platform and extension, so
+  there's no choice to make, e.g. the `.aab`.
+- `<extension>` is that of the package format, e.g. `.aab` or `.apk`.
+
+For example, `spoilt-supper-0.4.0-android-arm64-v8a.apk` and
+`spoilt-supper-0.4.0-android.aab`.

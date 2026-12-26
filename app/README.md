@@ -132,7 +132,7 @@ Debug builds don't need it.
 Create the key once, outside the repository:
 
 ```bash
-keytool -genkeypair -v -keystore ~/spoilt-supper-upload.jks \
+keytool -genkeypair -v -keystore ~/upload-keystore.jks \
   -keyalg RSA -keysize 2048 -validity 10000 -alias upload
 ```
 
@@ -144,7 +144,7 @@ as the keystore uses the default PKCS12 format. Then create
 storePassword=<password>
 keyPassword=<password>
 keyAlias=upload
-storeFile=/home/<you>/spoilt-supper-upload.jks
+storeFile=/home/<you>/upload-keystore.jks
 ```
 
 Never commit this file or the keystore; `app/android/.gitignore` excludes
@@ -165,6 +165,33 @@ The build fails if `key.properties` is missing or incomplete.
 The version name and version code come from `version:` in `pubspec.yaml`,
 which the Release workflow sets. Google Play rejects a version code it has
 already received, so uploading again needs a new patch release.
+
+### Download the Android builds from a release
+
+The Deploy workflow, which each release starts, builds a signed bundle and APKs
+from the release tag and attaches them to the
+[GitHub release](https://github.com/tnc1997/spoilt-supper-lotto-game/releases).
+Upload `spoilt-supper-<version>-android.aab` to Google Play, and use the APKs
+to install the app directly or for stores that need them. There's one APK for
+each processor type:
+
+- `spoilt-supper-<version>-android-arm64-v8a.apk`: most phones and tablets.
+- `spoilt-supper-<version>-android-armeabi-v7a.apk`: older 32-bit devices.
+- `spoilt-supper-<version>-android-x86_64.apk`: x86 devices and most emulators.
+
+Running Deploy again on a tag replaces that release's files. On an older tag, it
+also rolls the live web app back to that version, so run it on the latest tag
+afterwards.
+
+It needs two repository secrets, set once from the upload key:
+
+```bash
+base64 ~/upload-keystore.jks | gh secret set ANDROID_KEYSTORE_BASE64
+gh secret set ANDROID_KEYSTORE_PASSWORD
+```
+
+The second command prompts for the password. The key's alias must be `upload`,
+and its password must be the same as the keystore's.
 
 ---
 
