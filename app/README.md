@@ -171,12 +171,12 @@ already received, so uploading again needs a new patch release.
 The Deploy workflow, which each release starts, builds a signed bundle and APKs
 from the release tag and attaches them to the
 [GitHub release](https://github.com/tnc1997/spoilt-supper-lotto-game/releases).
-Upload `app-release.aab` to Google Play, and use the APKs to install the app
+Upload `spoilt-supper-<version>-android.aab` to Google Play, and use the APKs to install the app
 directly or for stores that need them. There's one APK for each processor type:
 
-- `app-arm64-v8a-release.apk`: most phones and tablets.
-- `app-armeabi-v7a-release.apk`: older 32-bit devices.
-- `app-x86_64-release.apk`: x86 devices and most emulators.
+- `spoilt-supper-<version>-android-arm64-v8a.apk`: most phones and tablets.
+- `spoilt-supper-<version>-android-armeabi-v7a.apk`: older 32-bit devices.
+- `spoilt-supper-<version>-android-x86_64.apk`: x86 devices and most emulators.
 
 Running Deploy again on a tag replaces that release's files. On an older tag, it
 also rolls the live web app back to that version, so run it on the latest tag

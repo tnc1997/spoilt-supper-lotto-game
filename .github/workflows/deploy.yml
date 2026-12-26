@@ -49,12 +49,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$GITHUB_REF_NAME" \
-            app/build/app/outputs/bundle/release/app-release.aab \
-            app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
-            app/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk \
-            app/build/app/outputs/flutter-apk/app-x86_64-release.apk \
-            --clobber
+          name="spoilt-supper-${GITHUB_REF_NAME#v}-android"
+          outputs=app/build/app/outputs
+          cp "$outputs/bundle/release/app-release.aab" "$RUNNER_TEMP/$name.aab"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            cp "$outputs/flutter-apk/app-$abi-release.apk" "$RUNNER_TEMP/$name-$abi.apk"
+          done
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name"* --clobber
 
   build:
     name: Build
