@@ -13,6 +13,8 @@ concurrency:
 jobs:
   android:
     name: Build Android app
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - name: Check the ref
@@ -43,14 +45,14 @@ jobs:
       - name: Build APK
         run: flutter build apk
         working-directory: app
-      - name: Upload
-        uses: actions/upload-artifact@v4
-        with:
-          if-no-files-found: error
-          name: spoilt-supper-android
-          path: |
-            app/build/app/outputs/bundle/release/app-release.aab
-            app/build/app/outputs/flutter-apk/app-release.apk
+      - name: Attach to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" \
+            app/build/app/outputs/bundle/release/app-release.aab \
+            app/build/app/outputs/flutter-apk/app-release.apk \
+            --clobber
 
   build:
     name: Build

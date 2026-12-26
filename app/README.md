@@ -166,16 +166,16 @@ The version name and version code come from `version:` in `pubspec.yaml`,
 which the Release workflow sets. Google Play rejects a version code it has
 already received, so uploading again needs a new patch release.
 
-### Download the Android builds from CI
+### Download the Android builds from a release
 
 The Deploy workflow, which each release starts, builds a signed bundle and APK
-from the release tag. Download the `spoilt-supper-android` artifact from the
-workflow run. Upload the `.aab` to Google Play, and use the `.apk` to install
-the app directly or for stores that need one. GitHub deletes it after the repository's retention period, which
-is 90 days by default.
+from the release tag and attaches them to the
+[GitHub release](https://github.com/tnc1997/spoilt-supper-lotto-game/releases)
+as `app-release.aab` and `app-release.apk`. Upload the `.aab` to Google Play,
+and use the `.apk` to install the app directly or for stores that need one.
 
-Running Deploy again on an older tag, e.g. to rebuild an expired bundle, also
-rolls the live web app back to that version, so run it on the latest tag
+Running Deploy again on a tag replaces that release's files. On an older tag, it
+also rolls the live web app back to that version, so run it on the latest tag
 afterwards.
 
 It needs two repository secrets, set once from the upload key:
