@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spoilt_supper_lotto_game/home_screen.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
+
+import 'fake_url_launcher.dart';
 
 void main() {
   group(
@@ -106,6 +109,24 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(find.byType(LicensePage), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'opens the privacy policy when its button is pressed',
+        (tester) async {
+          final original = UrlLauncherPlatform.instance;
+          addTearDown(() => UrlLauncherPlatform.instance = original);
+          final urlLauncher = FakeUrlLauncher();
+          UrlLauncherPlatform.instance = urlLauncher;
+
+          await pumpHomeScreen(tester);
+          await tester.tap(find.widgetWithText(TextButton, 'Privacy policy'));
+
+          expect(
+            urlLauncher.urls,
+            ['https://spoiltsupper.thomasclark.app/privacy.html'],
+          );
         },
       );
     },
