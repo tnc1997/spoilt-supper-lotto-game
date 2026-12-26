@@ -36,9 +36,11 @@ The workflow updates [`CHANGELOG.md`](CHANGELOG.md) and the version in
 `app/pubspec.yaml`, commits and tags the release, creates a GitHub release
 with that version's changes as its notes, and runs the
 [Deploy workflow](.github/workflows/deploy.yml) on the release's tag to
-deploy it to GitHub Pages. Release doesn't wait for Deploy, so check
-Deploy's run to see whether the site was deployed; if it failed, run Deploy
-from the **Actions** tab on the release's tag.
+deploy it to GitHub Pages. Deploy also builds the signed
+[Android app bundle](app/README.md#download-the-app-bundle-from-ci), in a
+separate job. Release doesn't wait for Deploy, so check Deploy's run to see
+which jobs succeeded; if one failed, fix the cause and run Deploy from the
+**Actions** tab on the release's tag.
 
 To redeploy, e.g. after changing the custom domain, or to roll back to an
 earlier version, run the Deploy workflow from the **Actions** tab and choose

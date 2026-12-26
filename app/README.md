@@ -173,6 +173,10 @@ release tag. Download the `spoilt-supper-android` artifact from the
 workflow run; GitHub deletes it after the repository's retention period, which
 is 90 days by default.
 
+Running Deploy again on an older tag, e.g. to rebuild an expired bundle, also
+rolls the live web app back to that version, so run it on the latest tag
+afterwards.
+
 It needs two repository secrets, set once from the upload key:
 
 ```bash
@@ -180,7 +184,8 @@ base64 ~/upload-keystore.jks | gh secret set ANDROID_KEYSTORE_BASE64
 gh secret set ANDROID_KEYSTORE_PASSWORD
 ```
 
-The second command prompts for the password. The key's alias must be `upload`.
+The second command prompts for the password. The key's alias must be `upload`,
+and its password must be the same as the keystore's.
 
 ---
 
