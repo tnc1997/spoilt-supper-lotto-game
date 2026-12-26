@@ -39,7 +39,7 @@ jobs:
             "keyAlias=upload" \
             "storeFile=$RUNNER_TEMP/upload-keystore.jks" \
             > app/android/key.properties
-      - name: Build app bundle
+      - name: Build AAB
         run: flutter build appbundle
         working-directory: app
       - name: Build APK
