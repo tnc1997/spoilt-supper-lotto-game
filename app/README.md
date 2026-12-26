@@ -169,7 +169,7 @@ already received, so uploading again needs a new patch release.
 ### Download the app bundle from CI
 
 The Deploy workflow, which each release starts, builds a signed bundle from the
-release tag. Download the `spoilt-supper-android-v<version>` artifact from the
+release tag. Download the `spoilt-supper-android` artifact from the
 workflow run; GitHub deletes it after the repository's retention period, which
 is 90 days by default.
 

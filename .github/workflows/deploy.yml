@@ -44,7 +44,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           if-no-files-found: error
-          name: spoilt-supper-android-${{ github.ref_name }}
+          name: spoilt-supper-android
           path: app/build/app/outputs/bundle/release/app-release.aab
 
   build:
