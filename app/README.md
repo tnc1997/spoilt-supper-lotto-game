@@ -166,6 +166,22 @@ The version name and version code come from `version:` in `pubspec.yaml`,
 which the Release workflow sets. Google Play rejects a version code it has
 already received, so uploading again needs a new patch release.
 
+### Download the app bundle from CI
+
+The Deploy workflow, which each release starts, builds a signed bundle from the
+release tag. Download the `spoilt-supper-android-v<version>` artifact from the
+workflow run; GitHub deletes it after the repository's retention period, which
+is 90 days by default.
+
+It needs two repository secrets, set once from the upload key:
+
+```bash
+base64 ~/spoilt-supper-upload.jks | gh secret set ANDROID_KEYSTORE_BASE64
+gh secret set ANDROID_KEYSTORE_PASSWORD
+```
+
+The second command prompts for the password. The key's alias must be `upload`.
+
 ---
 
 ## Windows

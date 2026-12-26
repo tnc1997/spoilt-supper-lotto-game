@@ -8,7 +8,8 @@ plugins {
 }
 
 // The upload key's path and passwords, which are only needed for release
-// builds. The file is never committed, so is missing on CI.
+// builds. The file is never committed; the Deploy workflow writes it from
+// secrets to build a release.
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {

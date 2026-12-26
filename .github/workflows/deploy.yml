@@ -11,6 +11,42 @@ concurrency:
   group: pages
 
 jobs:
+  android:
+    name: Build Android app bundle
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the ref
+        run: |
+          if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
+            echo "::error::Only release tags can be built, not $GITHUB_REF_NAME."
+            exit 1
+          fi
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up
+        uses: ./.github/actions/setup
+      - name: Set up the upload key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          base64 --decode <<< "$KEYSTORE_BASE64" > "$RUNNER_TEMP/upload.jks"
+          printf '%s\n' \
+            "storePassword=$KEYSTORE_PASSWORD" \
+            "keyPassword=$KEYSTORE_PASSWORD" \
+            "keyAlias=upload" \
+            "storeFile=$RUNNER_TEMP/upload.jks" \
+            > app/android/key.properties
+      - name: Build
+        run: flutter build appbundle
+        working-directory: app
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: error
+          name: spoilt-supper-android-${{ github.ref_name }}
+          path: app/build/app/outputs/bundle/release/app-release.aab
+
   build:
     name: Build
     runs-on: ubuntu-latest
