@@ -132,7 +132,7 @@ Debug builds don't need it.
 Create the key once, outside the repository:
 
 ```bash
-keytool -genkeypair -v -keystore ~/spoilt-supper-upload.jks \
+keytool -genkeypair -v -keystore ~/upload-keystore.jks \
   -keyalg RSA -keysize 2048 -validity 10000 -alias upload
 ```
 
@@ -144,7 +144,7 @@ as the keystore uses the default PKCS12 format. Then create
 storePassword=<password>
 keyPassword=<password>
 keyAlias=upload
-storeFile=/home/<you>/spoilt-supper-upload.jks
+storeFile=/home/<you>/upload-keystore.jks
 ```
 
 Never commit this file or the keystore; `app/android/.gitignore` excludes
@@ -176,7 +176,7 @@ is 90 days by default.
 It needs two repository secrets, set once from the upload key:
 
 ```bash
-base64 ~/spoilt-supper-upload.jks | gh secret set ANDROID_KEYSTORE_BASE64
+base64 ~/upload-keystore.jks | gh secret set ANDROID_KEYSTORE_BASE64
 gh secret set ANDROID_KEYSTORE_PASSWORD
 ```
 
