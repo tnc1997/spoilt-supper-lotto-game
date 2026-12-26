@@ -49,6 +49,11 @@ tags can be deployed: the `github-pages` environment allows deployments only
 from tags matching `v*`, and Deploy fails on any other ref, so a run on
 `main` or another branch is refused.
 
+The build number is derived from the version as
+`major * 10000 + minor * 100 + patch`, e.g. `0.5.1+501`, so each release has
+a higher build number than the last. This means the minor and patch versions
+can't go over 99.
+
 ### Naming release files
 
 Name each file attached to a GitHub release as
@@ -65,8 +70,3 @@ downloaded file says what it is:
 
 For example, `spoilt-supper-0.4.0-android-arm64-v8a.apk` and
 `spoilt-supper-0.4.0-android.aab`. Only Android files are attached so far.
-
-The build number is derived from the version as
-`major * 10000 + minor * 100 + patch`, e.g. `0.5.1+501`, so each release has
-a higher build number than the last. This means the minor and patch versions
-can't go over 99.
