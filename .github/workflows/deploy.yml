@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   android:
-    name: Build Android app bundle
+    name: Build Android app
     runs-on: ubuntu-latest
     steps:
       - name: Check the ref
@@ -37,15 +37,20 @@ jobs:
             "keyAlias=upload" \
             "storeFile=$RUNNER_TEMP/upload-keystore.jks" \
             > app/android/key.properties
-      - name: Build
+      - name: Build app bundle
         run: flutter build appbundle
+        working-directory: app
+      - name: Build APK
+        run: flutter build apk
         working-directory: app
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
           if-no-files-found: error
           name: spoilt-supper-android
-          path: app/build/app/outputs/bundle/release/app-release.aab
+          path: |
+            app/build/app/outputs/bundle/release/app-release.aab
+            app/build/app/outputs/flutter-apk/app-release.apk
 
   build:
     name: Build

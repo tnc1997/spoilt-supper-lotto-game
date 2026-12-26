@@ -166,11 +166,12 @@ The version name and version code come from `version:` in `pubspec.yaml`,
 which the Release workflow sets. Google Play rejects a version code it has
 already received, so uploading again needs a new patch release.
 
-### Download the app bundle from CI
+### Download the Android builds from CI
 
-The Deploy workflow, which each release starts, builds a signed bundle from the
-release tag. Download the `spoilt-supper-android` artifact from the
-workflow run; GitHub deletes it after the repository's retention period, which
+The Deploy workflow, which each release starts, builds a signed bundle and APK
+from the release tag. Download the `spoilt-supper-android` artifact from the
+workflow run. Upload the `.aab` to Google Play, and use the `.apk` to install
+the app directly or for stores that need one. GitHub deletes it after the repository's retention period, which
 is 90 days by default.
 
 Running Deploy again on an older tag, e.g. to rebuild an expired bundle, also
