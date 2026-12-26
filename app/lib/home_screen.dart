@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'heading.dart';
 
 /// The first screen of the game: its title, a button to start playing,
-/// and a button to see the licences of the software and fonts it uses.
+/// and buttons to see the licences of the software and fonts it uses, and
+/// the privacy policy.
 ///
 /// The title is set in the `displayLarge` text style, which is reserved
 /// for it, and everything else in the theme's other styles.
@@ -36,6 +38,15 @@ class HomeScreen extends StatelessWidget {
                 TextButton(
                   onPressed: () => showLicensePage(context: context),
                   child: const Text('Licences'),
+                ),
+                const SizedBox(height: 16),
+                TextButton(
+                  // The page is web/privacy.html, which is deployed with the
+                  // web app.
+                  onPressed: () => launchUrl(
+                    Uri.https('spoiltsupper.thomasclark.app', 'privacy.html'),
+                  ),
+                  child: const Text('Privacy policy'),
                 ),
               ],
             ),

@@ -57,6 +57,10 @@ the checklist to match.
       server and turning off the network, reloading the page still opens the
       app, with its fonts and icons, and a game can be played. The installed
       app also opens.
+- [ ] **Privacy policy** opens the privacy policy in a new tab. Before the
+      first release with the policy, check
+      `privacy.html` on the local server instead, as the button's link is to
+      the deployed app.
 
 ### Players
 
