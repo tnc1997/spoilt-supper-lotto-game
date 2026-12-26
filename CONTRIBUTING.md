@@ -69,4 +69,4 @@ downloaded file says what it is:
 - `<extension>` is that of the package format, e.g. `.aab` or `.apk`.
 
 For example, `spoilt-supper-0.4.0-android-arm64-v8a.apk` and
-`spoilt-supper-0.4.0-android.aab`. Only Android files are attached so far.
+`spoilt-supper-0.4.0-android.aab`.
