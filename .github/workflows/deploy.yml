@@ -30,12 +30,12 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          base64 --decode <<< "$KEYSTORE_BASE64" > "$RUNNER_TEMP/upload.jks"
+          base64 --decode <<< "$KEYSTORE_BASE64" > "$RUNNER_TEMP/upload-keystore.jks"
           printf '%s\n' \
             "storePassword=$KEYSTORE_PASSWORD" \
             "keyPassword=$KEYSTORE_PASSWORD" \
             "keyAlias=upload" \
-            "storeFile=$RUNNER_TEMP/upload.jks" \
+            "storeFile=$RUNNER_TEMP/upload-keystore.jks" \
             > app/android/key.properties
       - name: Build
         run: flutter build appbundle
