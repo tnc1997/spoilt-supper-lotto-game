@@ -171,8 +171,9 @@ already received, so uploading again needs a new patch release.
 The Deploy workflow, which each release starts, builds a signed bundle and APKs
 from the release tag and attaches them to the
 [GitHub release](https://github.com/tnc1997/spoilt-supper-lotto-game/releases).
-Upload `spoilt-supper-<version>-android.aab` to Google Play, and use the APKs to install the app
-directly or for stores that need them. There's one APK for each processor type:
+Upload `spoilt-supper-<version>-android.aab` to Google Play, and use the APKs
+to install the app directly or for stores that need them. There's one APK for
+each processor type:
 
 - `spoilt-supper-<version>-android-arm64-v8a.apk`: most phones and tablets.
 - `spoilt-supper-<version>-android-armeabi-v7a.apk`: older 32-bit devices.
