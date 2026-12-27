@@ -41,8 +41,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 TextButton(
-                  // The page is web/privacy.html, which is deployed with the
-                  // web app.
+                  // Opens web/privacy.html, as deployed with the web app.
                   onPressed: () => launchUrl(
                     Uri.https('spoiltsupper.thomasclark.app', 'privacy.html'),
                   ),
