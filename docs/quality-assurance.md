@@ -221,30 +221,15 @@ release build where possible, and note the devices and operating system
 versions used. On Android, `flutter run --release` needs the upload key
 described in `app/README.md`; `flutter run` doesn't.
 
-- [ ] **Android:** full games with 2, 3 and 4 players, including computer
-      players, each reach a winner.
-- [ ] **Windows:** full games with 2, 3 and 4 players, including computer
-      players, each reach a winner.
-- [ ] **Linux:** full games with 2, 3 and 4 players, including computer
-      players, each reach a winner.
-- [ ] **Android:** **Choose card images** opens the system file picker.
-      Selecting several files matches names regardless of case, ignoring other
-      files, and cancelling keeps the previous images.
-- [ ] **Windows:** **Choose card images** opens a file dialog. Selecting every
-      file with Ctrl+A matches names regardless of case, ignoring other files,
-      and cancelling keeps the previous images.
-- [ ] **Linux:** **Choose card images** opens a file dialog. Selecting every
-      file with Ctrl+A matches names regardless of case, including a file such
-      as `Fish-Fingers.PNG`, and cancelling keeps the previous images.
-- [ ] **Android:** **Privacy policy** on the home screen opens the privacy
-      policy in the browser.
-- [ ] **Windows:** **Privacy policy** on the home screen opens the privacy
-      policy in the browser.
-- [ ] **Linux:** **Privacy policy** on the home screen opens the privacy
-      policy in the browser.
-
 ### Android
 
+- [ ] Full games with 2, 3 and 4 players, including computer players, each reach
+      a winner.
+- [ ] **Choose card images** opens the system file picker. Selecting several
+      files matches names regardless of case, ignoring other files, and
+      cancelling keeps the previous images.
+- [ ] **Privacy policy** on the home screen opens the privacy policy in the
+      browser.
 - [ ] The app is named "Spoilt Supper", with the app icon, which isn't clipped
       by circle or squircle masks.
 - [ ] On Android 13 or newer, the themed icon shows the knife and fork.
@@ -264,6 +249,13 @@ described in `app/README.md`; `flutter run` doesn't.
 
 ### Windows
 
+- [ ] Full games with 2, 3 and 4 players, including computer players, each reach
+      a winner.
+- [ ] **Choose card images** opens a file dialog. Selecting every file with
+      Ctrl+A matches names regardless of case, ignoring other files, and
+      cancelling keeps the previous images.
+- [ ] **Privacy policy** on the home screen opens the privacy policy in the
+      browser.
 - [ ] The executable, taskbar and title bar show the app icon, and the window
       is titled "Spoilt Supper".
 - [ ] The executable's **Properties** > **Details** show "Spoilt Supper" as
@@ -278,6 +270,13 @@ described in `app/README.md`; `flutter run` doesn't.
 
 ### Linux
 
+- [ ] Full games with 2, 3 and 4 players, including computer players, each reach
+      a winner.
+- [ ] **Choose card images** opens a file dialog. Selecting every file with
+      Ctrl+A matches names regardless of case, including a file such as
+      `Fish-Fingers.PNG`, and cancelling keeps the previous images.
+- [ ] **Privacy policy** on the home screen opens the privacy policy in the
+      browser.
 - [ ] The window is titled "Spoilt Supper", and under X11 it shows the app
       icon. On a Wayland session, run `GDK_BACKEND=x11 flutter run -d linux`
       in `app/` to check this through XWayland. No icon on native Wayland is
