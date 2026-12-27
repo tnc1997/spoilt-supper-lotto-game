@@ -44,6 +44,7 @@ class HomeScreen extends StatelessWidget {
                   // Opens web/privacy.html, as deployed with the web app.
                   onPressed: () => launchUrl(
                     Uri.https('spoiltsupper.thomasclark.app', 'privacy.html'),
+                    mode: LaunchMode.externalApplication,
                   ),
                   child: const Text('Privacy policy'),
                 ),
