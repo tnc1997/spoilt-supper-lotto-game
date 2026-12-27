@@ -236,6 +236,12 @@ described in `app/README.md`; `flutter run` doesn't.
 - [ ] **Linux:** **Choose card images** opens a file dialog. Selecting every
       file with Ctrl+A matches names regardless of case, including a file such
       as `Fish-Fingers.PNG`, and cancelling keeps the previous images.
+- [ ] **Android:** **Privacy policy** on the home screen opens the privacy
+      policy in the browser.
+- [ ] **Windows:** **Privacy policy** on the home screen opens the privacy
+      policy in the browser.
+- [ ] **Linux:** **Privacy policy** on the home screen opens the privacy
+      policy in the browser.
 
 ### Android
 
