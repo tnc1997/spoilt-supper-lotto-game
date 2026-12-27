@@ -57,10 +57,6 @@ the checklist to match.
       server and turning off the network, reloading the page still opens the
       app, with its fonts and icons, and a game can be played. The installed
       app also opens.
-- [ ] **Privacy policy** opens the privacy policy in a new tab. Before the
-      first release with the policy, check
-      `privacy.html` on the local server instead, as the button's link is to
-      the deployed app.
 
 ### Players
 
@@ -240,6 +236,12 @@ described in `app/README.md`; `flutter run` doesn't.
 - [ ] **Linux:** **Choose card images** opens a file dialog. Selecting every
       file with Ctrl+A matches names regardless of case, including a file such
       as `Fish-Fingers.PNG`, and cancelling keeps the previous images.
+- [ ] **Android:** **Privacy policy** on the home screen opens the privacy
+      policy in the browser.
+- [ ] **Windows:** **Privacy policy** on the home screen opens the privacy
+      policy in the browser.
+- [ ] **Linux:** **Privacy policy** on the home screen opens the privacy
+      policy in the browser.
 
 ### Android
 
