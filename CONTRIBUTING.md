@@ -37,8 +37,9 @@ The workflow updates [`CHANGELOG.md`](CHANGELOG.md) and the version in
 with that version's changes as its notes, and runs the
 [Deploy workflow](.github/workflows/deploy.yml) on the release's tag to
 deploy it to GitHub Pages. Deploy also builds the signed
-[Android app bundle and APKs](app/README.md#download-the-android-builds-from-a-release), in a
-separate job. Release doesn't wait for Deploy, so check Deploy's run to see
+[Android app bundle and APKs](app/README.md#download-the-android-builds-from-a-release) and
+the [Windows archive](app/README.md#download-the-windows-build-from-a-release), in
+separate jobs. Release doesn't wait for Deploy, so check Deploy's run to see
 which jobs succeeded; if one failed, fix the cause and run Deploy from the
 **Actions** tab on the release's tag.
 

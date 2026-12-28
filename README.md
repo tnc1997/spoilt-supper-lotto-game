@@ -139,7 +139,13 @@ See [`app/README.md`](app/README.md#android) for each step.
 
 ### Windows and Linux
 
-To run the desktop app, install the toolchain, then in `app/`, on Windows:
+To play without building, download the Windows archive from the
+[latest release](https://github.com/tnc1997/spoilt-supper-lotto-game/releases/latest);
+see [Windows](app/README.md#download-the-windows-build-from-a-release) for how
+to run it.
+
+To run the desktop app from source, install the toolchain, then in `app/`, on
+Windows:
 
 ```bash
 flutter run -d windows
