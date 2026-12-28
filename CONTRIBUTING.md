@@ -65,8 +65,9 @@ downloaded file says what it is:
 - `<platform>` is `android`, `ios`, `linux`, `macos` or `windows`.
 - `<architecture>` uses the platform's own name for it: `arm64-v8a`,
   `armeabi-v7a` or `x86_64` on Android, `x86_64` on Linux and `x64` on Windows.
-  Leave it out where there's only one file for the platform and extension, so
-  there's no choice to make, e.g. the `.aab`.
+  Include it in the name of any file built for one processor type, even if it's
+  the only one, so that players can tell what it runs on. Leave it out of files
+  that aren't, e.g. the `.aab`.
 - `<extension>` is that of the package format, e.g. `.aab` or `.apk`.
 
 For example, `spoilt-supper-0.4.0-android-arm64-v8a.apk` and
