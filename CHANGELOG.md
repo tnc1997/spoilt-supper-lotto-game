@@ -1,3 +1,34 @@
+## [0.4.0] - 2026-12-28
+
+### 🚀 Features
+
+- *(app)* Confirm before leaving an unfinished game (#250)
+- *(app)* Add native app icons and splash screens (#258)
+- *(app)* Add a privacy policy and link to it (#266)
+
+### 🐛 Bug Fixes
+
+- *(app)* Keep the screens clear of system bars and cutouts (#251)
+- *(app)* Delete the file picker's cached copies of card images (#253)
+
+### 📚 Documentation
+
+- *(quality-assurance)* Add checks for the native builds (#259)
+- *(quality-assurance)* Say how to check the icon on Wayland (#260)
+- *(quality-assurance)* Drop checks that automated tests cover (#262)
+- *(quality-assurance)* Give a smallest width for resizing (#264)
+- *(quality-assurance)* Group native build checks by platform (#267)
+
+### ⚙️ Miscellaneous Tasks
+
+- Add a format check and a shared setup action (#257)
+- Upload the built apps from the build workflow (#263)
+- Build a signed Android AAB and APK when deploying (#265)
+
+### 💼 Other
+
+- *(app)* Add the Android platform (#249)
+- *(app)* Add the Windows and Linux platforms (#255)
 ## [0.3.0] - 2026-12-23
 
 ### 🚀 Features
