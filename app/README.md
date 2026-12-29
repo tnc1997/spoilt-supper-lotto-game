@@ -276,6 +276,20 @@ whole folder to move the app.
 
 The Linux app has no version metadata.
 
+### Download the Linux build from a release
+
+The Deploy workflow attaches `spoilt-supper-<version>-linux-x86_64.tar.gz` to
+the [GitHub release](https://github.com/tnc1997/spoilt-supper-lotto-game/releases).
+Extract it, then run the app:
+
+```bash
+tar -xzf spoilt-supper-<version>-linux-x86_64.tar.gz
+./spoilt-supper-<version>-linux-x86_64/spoilt_supper
+```
+
+It needs GTK 3, which most desktop distributions include, and glibc 2.35 or
+later.
+
 ---
 
 ## Icons

@@ -37,8 +37,9 @@ The workflow updates [`CHANGELOG.md`](CHANGELOG.md) and the version in
 with that version's changes as its notes, and runs the
 [Deploy workflow](.github/workflows/deploy.yml) on the release's tag to
 deploy it to GitHub Pages. Deploy also builds the signed
-[Android app bundle and APKs](app/README.md#download-the-android-builds-from-a-release), in a
-separate job. Release doesn't wait for Deploy, so check Deploy's run to see
+[Android app bundle and APKs](app/README.md#download-the-android-builds-from-a-release) and
+the [Linux archive](app/README.md#download-the-linux-build-from-a-release), in
+separate jobs. Release doesn't wait for Deploy, so check Deploy's run to see
 which jobs succeeded; if one failed, fix the cause and run Deploy from the
 **Actions** tab on the release's tag.
 
@@ -64,8 +65,9 @@ downloaded file says what it is:
 - `<platform>` is `android`, `ios`, `linux`, `macos` or `windows`.
 - `<architecture>` uses the platform's own name for it: `arm64-v8a`,
   `armeabi-v7a` or `x86_64` on Android, `x86_64` on Linux and `x64` on Windows.
-  Leave it out where there's only one file for the platform and extension, so
-  there's no choice to make, e.g. the `.aab`.
+  Include it in the name of any file built for one processor type, even if it's
+  the only one, so that players can tell what it runs on. Leave it out of files
+  that aren't, e.g. the `.aab`.
 - `<extension>` is that of the package format, e.g. `.aab` or `.apk`.
 
 For example, `spoilt-supper-0.4.0-android-arm64-v8a.apk` and
