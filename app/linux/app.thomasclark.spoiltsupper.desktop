@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Spoilt Supper
+Comment=Race to build a complete meal while avoiding the spoilt cards
+Exec=/opt/spoilt-supper/spoilt_supper
+Icon=app.thomasclark.spoiltsupper
+Categories=Game;CardGame;
