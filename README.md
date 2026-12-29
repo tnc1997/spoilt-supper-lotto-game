@@ -137,29 +137,39 @@ flutter build appbundle
 
 See [`app/README.md`](app/README.md#android) for each step.
 
-### Windows and Linux
+### Windows
 
 To play without building, download the Windows archive from the
 [latest release](https://github.com/tnc1997/spoilt-supper-lotto-game/releases/latest);
 see [Windows](app/README.md#download-the-windows-build-from-a-release) for how
 to run it.
 
-To run the desktop app from source, install the toolchain, then in `app/`, on
-Windows:
+To run the desktop app from source, install the toolchain, then in `app/`:
 
 ```bash
 flutter run -d windows
 ```
 
-On Linux:
+To build a release, use `flutter build windows`. See
+[Windows](app/README.md#windows) in `app/README.md` for the toolchain and where
+the build is written.
+
+### Linux
+
+To play without building, download the Linux archive from the
+[latest release](https://github.com/tnc1997/spoilt-supper-lotto-game/releases/latest);
+see [Linux](app/README.md#download-the-linux-build-from-a-release) for how to
+run it.
+
+To run the desktop app from source, install the toolchain, then in `app/`:
 
 ```bash
 flutter run -d linux
 ```
 
-To build a release, use `flutter build windows` or `flutter build linux`. See
-[Windows](app/README.md#windows) or [Linux](app/README.md#linux) in
-`app/README.md` for the toolchain and where the build is written.
+To build a release, use `flutter build linux`. See
+[Linux](app/README.md#linux) in `app/README.md` for the toolchain and where the
+build is written.
 
 ---
 

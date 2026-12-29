@@ -38,7 +38,8 @@ with that version's changes as its notes, and runs the
 [Deploy workflow](.github/workflows/deploy.yml) on the release's tag to
 deploy it to GitHub Pages. Deploy also builds the signed
 [Android app bundle and APKs](app/README.md#download-the-android-builds-from-a-release) and
-the [Windows archive](app/README.md#download-the-windows-build-from-a-release), in
+the [Linux](app/README.md#download-the-linux-build-from-a-release) and
+[Windows](app/README.md#download-the-windows-build-from-a-release) archives, in
 separate jobs. Release doesn't wait for Deploy, so check Deploy's run to see
 which jobs succeeded; if one failed, fix the cause and run Deploy from the
 **Actions** tab on the release's tag.
