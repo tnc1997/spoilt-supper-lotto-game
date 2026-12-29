@@ -61,8 +61,8 @@ jobs:
     name: Build linux
     permissions:
       contents: write
-    # The build needs at least the glibc of the system it's built on, so use the
-    # oldest Ubuntu runner rather than ubuntu-latest.
+    # Pinned, because the app needs at least the glibc of the system it's built
+    # on, so a newer runner would drop support for older distributions.
     runs-on: ubuntu-22.04
     steps:
       - name: Check the ref
