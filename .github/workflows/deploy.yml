@@ -89,6 +89,7 @@ jobs:
           name="spoilt-supper-${GITHUB_REF_NAME#v}-linux-x86_64"
           cp -r app/build/linux/x64/release/bundle "$RUNNER_TEMP/$name"
           tar -czf "$RUNNER_TEMP/$name.tar.gz" -C "$RUNNER_TEMP" "$name"
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name.tar.gz" --clobber
           package="$RUNNER_TEMP/deb"
           install -D -m 644 -t "$package/usr/share/applications" app/linux/app.thomasclark.spoiltsupper.desktop
           install -D -m 644 app/linux/runner/resources/app_icon.png "$package/usr/share/icons/hicolor/256x256/apps/app.thomasclark.spoiltsupper.png"
@@ -99,6 +100,7 @@ jobs:
             "Package: spoilt-supper" \
             "Version: ${GITHUB_REF_NAME#v}" \
             "Architecture: amd64" \
+            "Installed-Size: $(du -sk --exclude=DEBIAN "$package" | cut -f1)" \
             "Maintainer: Spoilt Supper <spoiltsupper@thomasclark.app>" \
             "Depends: libc6 (>= 2.35), libgtk-3-0" \
             "Section: games" \
@@ -106,7 +108,7 @@ jobs:
             "Description: Race to build a complete meal while avoiding the spoilt cards" \
             > "$package/DEBIAN/control"
           dpkg-deb --build --root-owner-group "$package" "$RUNNER_TEMP/$name.deb"
-          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name.tar.gz" "$RUNNER_TEMP/$name.deb" --clobber
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name.deb" --clobber
 
   windows:
     name: Build windows
