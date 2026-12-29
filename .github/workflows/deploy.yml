@@ -120,7 +120,10 @@ jobs:
           # Include the Visual C++ runtime, which not every PC has installed.
           cp /c/Windows/System32/{msvcp140,vcruntime140,vcruntime140_1}.dll "$RUNNER_TEMP/$name"
           (cd "$RUNNER_TEMP" && 7z a "$name.zip" "$name")
-          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name.zip" --clobber
+          # Options start with - as Git Bash would rewrite /D etc. as paths.
+          iscc "-DBundleDir=$RUNNER_TEMP\\$name" "-DVersion=${GITHUB_REF_NAME#v}" \
+            "-F$name" "-O$RUNNER_TEMP" app/windows/installer.iss
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name".{exe,zip} --clobber
         shell: bash
 
   web:

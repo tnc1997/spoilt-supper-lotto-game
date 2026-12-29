@@ -236,11 +236,26 @@ workflow sets.
 
 ### Download the Windows build from a release
 
-The Deploy workflow attaches `spoilt-supper-<version>-windows-x64.zip` to the
+The Deploy workflow attaches a setup program,
+`spoilt-supper-<version>-windows-x64.exe`, and an archive,
+`spoilt-supper-<version>-windows-x64.zip`, to the
 [GitHub release](https://github.com/tnc1997/spoilt-supper-lotto-game/releases).
-Extract it, then run `spoilt_supper.exe` from the extracted folder. The app
-isn't code-signed, so Windows may warn that it's from an unknown publisher; to
-run it anyway, choose **More info** > **Run anyway**.
+Neither is code-signed, so Windows may warn that it's from an unknown
+publisher; to run it anyway, choose **More info** > **Run anyway**.
+
+To install the app, run the setup program. It asks whether to install for you
+only, which is the default and needs no administrator rights, or for all
+users, which does. Then open **Spoilt Supper** from the Start menu. To update
+it, run a newer version's setup program.
+
+To uninstall it, open **Settings** > **Apps** > **Installed apps** (**Apps &
+features** on Windows 10), then choose **Uninstall** for **Spoilt Supper**.
+
+To play without installing, extract the archive, then run `spoilt_supper.exe`
+from the extracted folder.
+
+The setup program is built with [Inno Setup](https://jrsoftware.org/isinfo.php)
+from [`windows/installer.iss`](windows/installer.iss).
 
 ---
 
