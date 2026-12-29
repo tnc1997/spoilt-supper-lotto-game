@@ -91,6 +91,38 @@ jobs:
           tar -czf "$RUNNER_TEMP/$name.tar.gz" -C "$RUNNER_TEMP" "$name"
           gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name.tar.gz" --clobber
 
+  windows:
+    name: Build windows
+    permissions:
+      contents: write
+    runs-on: windows-latest
+    steps:
+      - name: Check the ref
+        run: |
+          if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
+            echo "::error::Only release tags can be built, not $GITHUB_REF_NAME."
+            exit 1
+          fi
+        shell: bash
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up
+        uses: ./.github/actions/setup
+      - name: Build
+        run: flutter build windows
+        working-directory: app
+      - name: Upload to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="spoilt-supper-${GITHUB_REF_NAME#v}-windows-x64"
+          cp -r app/build/windows/x64/runner/Release "$RUNNER_TEMP/$name"
+          # Include the Visual C++ runtime, which not every PC has installed.
+          cp /c/Windows/System32/{msvcp140,vcruntime140,vcruntime140_1}.dll "$RUNNER_TEMP/$name"
+          (cd "$RUNNER_TEMP" && 7z a "$name.zip" "$name")
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name.zip" --clobber
+        shell: bash
+
   web:
     name: Build web
     runs-on: ubuntu-latest

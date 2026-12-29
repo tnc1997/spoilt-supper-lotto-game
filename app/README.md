@@ -234,6 +234,14 @@ whole folder to move the app.
 The version comes from `version:` in `pubspec.yaml`, which the Release
 workflow sets.
 
+### Download the Windows build from a release
+
+The Deploy workflow attaches `spoilt-supper-<version>-windows-x64.zip` to the
+[GitHub release](https://github.com/tnc1997/spoilt-supper-lotto-game/releases).
+Extract it, then run `spoilt_supper.exe` from the extracted folder. The app
+isn't code-signed, so Windows may warn that it's from an unknown publisher; to
+run it anyway, choose **More info** > **Run anyway**.
+
 ---
 
 ## Linux
