@@ -287,8 +287,8 @@ tar -xzf spoilt-supper-<version>-linux-x86_64.tar.gz
 ./spoilt-supper-<version>-linux-x86_64/spoilt_supper
 ```
 
-It needs GTK 3, which most desktop distributions include, and Ubuntu 22.04 or
-another distribution with at least its version of glibc (2.35).
+It needs GTK 3, which most desktop distributions include, and glibc 2.35 or
+later.
 
 ---
 
