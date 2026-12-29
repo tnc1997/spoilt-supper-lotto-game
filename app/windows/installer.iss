@@ -1,5 +1,5 @@
-; Inno Setup script for the Windows setup program. The Deploy workflow passes
-; BundleDir, the folder holding the built app, and Version.
+; Inno Setup script for the Windows setup program. The Build and Deploy
+; workflows pass BundleDir, the folder holding the built app, and Version.
 
 [Setup]
 ; Identifies the installed app to later versions, so never change it.

@@ -25,12 +25,29 @@ jobs:
       - name: Build
         run: flutter build ${{ matrix.args }}
         working-directory: app
+      - name: Build the setup program
+        if: matrix.target == 'windows'
+        run: |
+          # Include the Visual C++ runtime, as the Deploy workflow does.
+          cp /c/Windows/System32/{msvcp140,vcruntime140,vcruntime140_1}.dll app/build/windows/x64/runner/Release
+          version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
+          # Options start with - as Git Bash would rewrite /D etc. as paths.
+          iscc "-DBundleDir=$GITHUB_WORKSPACE\\app\\build\\windows\\x64\\runner\\Release" "-DVersion=$version" \
+            -Fspoilt-supper-windows-setup "-O$RUNNER_TEMP" app/windows/installer.iss
+        shell: bash
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
           if-no-files-found: error
           name: spoilt-supper-${{ matrix.target }}
           path: ${{ matrix.artifact }}
+      - name: Upload the setup program
+        if: matrix.target == 'windows'
+        uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: error
+          name: spoilt-supper-windows-setup
+          path: ${{ runner.temp }}/spoilt-supper-windows-setup.exe
     strategy:
       fail-fast: false
       matrix:

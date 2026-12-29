@@ -267,11 +267,12 @@ described in `app/README.md`; `flutter run` doesn't.
       readable and every control reachable, down to a window 300px wide.
 - [ ] A whole game can be played with the keyboard alone, with visible focus.
 - [ ] Closing the window during a game quits without asking.
-- [ ] The release's setup program installs for the current user without an
-      administrator prompt and, when chosen, for all users with one.
+- [ ] The setup program, `spoilt-supper-windows-setup` from a Build workflow
+      run on `main`, installs for the current user without an administrator
+      prompt and, when chosen, for all users with one.
 - [ ] After installing, **Spoilt Supper** opens from the Start menu.
-- [ ] Running a newer version's setup program updates the game, leaving one
-      **Spoilt Supper** entry in the installed apps.
+- [ ] Running it over an earlier install, such as the last release's, updates
+      the game, leaving one **Spoilt Supper** entry in the installed apps.
 - [ ] Uninstalling removes the game and its Start menu entry.
 
 ### Linux
