@@ -286,6 +286,7 @@ described in `app/README.md`; `flutter run` doesn't.
       readable and every control reachable, down to a window 300px wide.
 - [ ] A whole game can be played with the keyboard alone, with visible focus.
 - [ ] Closing the window during a game quits without asking.
-- [ ] Installing the release's `.deb` package adds **Spoilt Supper**, with the
-      app icon, to the app launcher, and the game starts from there.
+- [ ] Installing the `.deb` package, `spoilt-supper-linux-deb` from a Build
+      workflow run on `main`, adds **Spoilt Supper**, with the app icon, to the
+      app launcher, and the game starts from there.
 - [ ] `sudo apt remove spoilt-supper` removes the game and its launcher entry.
