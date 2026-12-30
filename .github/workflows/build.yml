@@ -25,7 +25,7 @@ jobs:
       - name: Build
         run: flutter build ${{ matrix.args }}
         working-directory: app
-      - name: Build the setup program
+      - name: Package the setup program
         if: matrix.target == 'windows'
         run: |
           # Include the Visual C++ runtime, as the Deploy workflow does.
