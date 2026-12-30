@@ -20,11 +20,11 @@ jobs:
       - name: Build APKs
         run: flutter build apk --debug --split-per-abi
         working-directory: app
-      - name: Name the files
+      - name: Work out the artifact name
         run: |
           version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
           echo "NAME=spoilt-supper-$version-android" >> "$GITHUB_ENV"
-      - name: Name the APKs
+      - name: Package
         run: |
           for abi in arm64-v8a armeabi-v7a x86_64; do
             cp "app/build/app/outputs/flutter-apk/app-$abi-debug.apk" "$RUNNER_TEMP/$NAME-$abi.apk"
@@ -64,7 +64,7 @@ jobs:
       - name: Build
         run: flutter build linux
         working-directory: app
-      - name: Name the files
+      - name: Work out the artifact name
         run: |
           version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
           echo "VERSION=$version" >> "$GITHUB_ENV"
@@ -95,11 +95,11 @@ jobs:
       - name: Build
         run: flutter build web --wasm
         working-directory: app
-      - name: Name the files
+      - name: Work out the artifact name
         run: |
           version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
           echo "NAME=spoilt-supper-$version-web" >> "$GITHUB_ENV"
-      - name: Upload
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           if-no-files-found: error
@@ -117,7 +117,7 @@ jobs:
       - name: Build
         run: flutter build windows
         working-directory: app
-      - name: Name the files
+      - name: Work out the artifact name
         run: |
           version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
           echo "VERSION=$version" >> "$GITHUB_ENV"

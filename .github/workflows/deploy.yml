@@ -45,17 +45,19 @@ jobs:
       - name: Build APKs
         run: flutter build apk --split-per-abi
         working-directory: app
+      - name: Work out the artifact name
+        run: echo "NAME=spoilt-supper-${GITHUB_REF_NAME#v}-android" >> "$GITHUB_ENV"
+      - name: Package
+        run: |
+          outputs=app/build/app/outputs
+          cp "$outputs/bundle/release/app-release.aab" "$RUNNER_TEMP/$NAME.aab"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            cp "$outputs/flutter-apk/app-$abi-release.apk" "$RUNNER_TEMP/$NAME-$abi.apk"
+          done
       - name: Upload to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          name="spoilt-supper-${GITHUB_REF_NAME#v}-android"
-          outputs=app/build/app/outputs
-          cp "$outputs/bundle/release/app-release.aab" "$RUNNER_TEMP/$name.aab"
-          for abi in arm64-v8a armeabi-v7a x86_64; do
-            cp "$outputs/flutter-apk/app-$abi-release.apk" "$RUNNER_TEMP/$name-$abi.apk"
-          done
-          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name"* --clobber
+        run: gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$NAME"* --clobber
 
   linux:
     name: Build linux
@@ -82,13 +84,14 @@ jobs:
       - name: Build
         run: flutter build linux
         working-directory: app
+      - name: Work out the artifact name
+        run: echo "NAME=spoilt-supper-${GITHUB_REF_NAME#v}-linux-x86_64" >> "$GITHUB_ENV"
+      - name: Package
+        run: app/linux/package.sh "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP"
       - name: Upload to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          app/linux/package.sh "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP"
-          name="spoilt-supper-${GITHUB_REF_NAME#v}-linux-x86_64"
-          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name".{tar.gz,deb} --clobber
+        run: gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$NAME".{tar.gz,deb} --clobber
 
   windows:
     name: Build windows
@@ -110,24 +113,27 @@ jobs:
       - name: Build
         run: flutter build windows
         working-directory: app
+      - name: Work out the artifact name
+        run: echo "NAME=spoilt-supper-${GITHUB_REF_NAME#v}-windows-x64" >> "$GITHUB_ENV"
+        shell: bash
+      - name: Package
+        run: |
+          cp -r app/build/windows/x64/runner/Release "$RUNNER_TEMP/$NAME"
+          # Include the Visual C++ runtime, which not every PC has installed.
+          cp /c/Windows/System32/{msvcp140,vcruntime140,vcruntime140_1}.dll "$RUNNER_TEMP/$NAME"
+          (cd "$RUNNER_TEMP" && 7z a "$NAME.zip" "$NAME")
+          # Options start with - as Git Bash would rewrite /D etc. as paths.
+          iscc \
+            "-DBundleDir=$RUNNER_TEMP\\$NAME" \
+            "-DVersion=${GITHUB_REF_NAME#v}" \
+            "-F$NAME" \
+            "-O$RUNNER_TEMP" \
+            app/windows/setup.iss
+        shell: bash
       - name: Upload to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          name="spoilt-supper-${GITHUB_REF_NAME#v}-windows-x64"
-          cp -r app/build/windows/x64/runner/Release "$RUNNER_TEMP/$name"
-          # Include the Visual C++ runtime, which not every PC has installed.
-          cp /c/Windows/System32/{msvcp140,vcruntime140,vcruntime140_1}.dll "$RUNNER_TEMP/$name"
-          (cd "$RUNNER_TEMP" && 7z a "$name.zip" "$name")
-          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name.zip" --clobber
-          # Options start with - as Git Bash would rewrite /D etc. as paths.
-          iscc \
-            "-DBundleDir=$RUNNER_TEMP\\$name" \
-            "-DVersion=${GITHUB_REF_NAME#v}" \
-            "-F$name" \
-            "-O$RUNNER_TEMP" \
-            app/windows/setup.iss
-          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name.exe" --clobber
+        run: gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$NAME".{zip,exe} --clobber
         shell: bash
 
   web:
