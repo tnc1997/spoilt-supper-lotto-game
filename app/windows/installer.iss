@@ -7,7 +7,6 @@ AppId=app.thomasclark.spoiltsupper
 AppName=Spoilt Supper
 AppPublisher=Thomas Clark
 AppVersion={#Version}
-VersionInfoVersion={#Version}
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 DefaultDirName={autopf}\Spoilt Supper
@@ -17,6 +16,7 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 UninstallDisplayIcon={app}\spoilt_supper.exe
 UninstallDisplayName=Spoilt Supper
+VersionInfoVersion={#Version}
 
 [Files]
 Source: "{#BundleDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
