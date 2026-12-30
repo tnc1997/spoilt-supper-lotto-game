@@ -37,8 +37,12 @@ jobs:
           cp /c/Windows/System32/{msvcp140,vcruntime140,vcruntime140_1}.dll app/build/windows/x64/runner/Release
           version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
           # Options start with - as Git Bash would rewrite /D etc. as paths.
-          iscc "-DBundleDir=$GITHUB_WORKSPACE\\app\\build\\windows\\x64\\runner\\Release" "-DVersion=$version" \
-            -Fspoilt-supper-windows-setup "-O$RUNNER_TEMP" app/windows/installer.iss
+          iscc \
+            "-DBundleDir=$GITHUB_WORKSPACE\\app\\build\\windows\\x64\\runner\\Release" \
+            "-DVersion=$version" \
+            -Fspoilt-supper-windows-setup \
+            "-O$RUNNER_TEMP" \
+            app/windows/installer.iss
         shell: bash
       - name: Upload
         uses: actions/upload-artifact@v4
