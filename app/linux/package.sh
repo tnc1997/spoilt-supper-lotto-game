@@ -20,7 +20,7 @@ printf '%s\n' \
   "Version: $version" \
   "Architecture: amd64" \
   "Installed-Size: $(du -sk --exclude=DEBIAN "$package" | cut -f1)" \
-  "Maintainer: Spoilt Supper <spoiltsupper@thomasclark.app>" \
+  "Maintainer: Thomas Clark <spoiltsupper@thomasclark.app>" \
   "Depends: libc6 (>= 2.35), libgtk-3-0" \
   "Section: games" \
   "Priority: optional" \
