@@ -36,7 +36,7 @@ jobs:
           if-no-files-found: error
           name: spoilt-supper-${{ matrix.target }}
           path: ${{ matrix.artifact }}
-      - name: Upload the .deb package
+      - name: Upload the .deb
         if: matrix.target == 'linux'
         uses: actions/upload-artifact@v4
         with:
