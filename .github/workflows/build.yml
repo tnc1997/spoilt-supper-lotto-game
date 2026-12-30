@@ -25,7 +25,7 @@ jobs:
       - name: Build
         run: flutter build ${{ matrix.args }}
         working-directory: app
-      - name: Build the .deb package
+      - name: Package the .deb
         if: matrix.target == 'linux'
         run: |
           version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
