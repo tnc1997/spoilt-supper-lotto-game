@@ -13,17 +13,28 @@ and assistive technology.
    ([find it here](https://github.com/tnc1997/spoilt-supper-lotto-game/issues?q=is%3Aissue+in%3Atitle+%22Quality+assurance%22)),
    and paste in everything from [Setup](#setup) to the end of this file,
    below its description.
-2. Work through it against local release builds of `main`, ticking each item
-   as it passes. Everything before [Native Builds](#native-builds) is for the
-   web app (`flutter build web --wasm` in `app/`, then serve
-   `app/build/web`). Don't use the deployed app at
+2. Work through it against builds of `main`, ticking each item as it passes.
+   Download them from a run of the
+   [Build workflow](https://github.com/tnc1997/spoilt-supper-lotto-game/actions/workflows/build.yml)
+   on `main`. Note the Build run's ID on the issue, as its builds have the
+   same names as the last release's until the version changes. Download
+   everything with `gh run download <run id>`, or only some of it with a
+   pattern, e.g. `gh run download <run id> -p '*.deb'`. If more than one
+   artifact is downloaded, each goes in a folder of the same name:
+   - `spoilt-supper-<version>-web`, the web build's folder.
+   - `spoilt-supper-<version>-android-<abi>.apk`, where `<abi>` is
+     `arm64-v8a` for most phones, `armeabi-v7a` or `x86_64`. These are debug
+     builds, so you may need to uninstall an earlier one before installing.
+     If you have the upload key, prefer a local release build on Android.
+   - `spoilt-supper-<version>-linux-x86_64.tar.gz` and `.deb`.
+   - `spoilt-supper-<version>-windows-x64.zip` and `.exe`.
+
+   Alternatively, make local release builds of `main`. Everything before
+   [Native Builds](#native-builds) is for the web app (the downloaded folder,
+   or `flutter build web --wasm` in `app/` and `app/build/web`), which needs
+   serving. Don't use the deployed app at
    [spoiltsupper.thomasclark.app](https://spoiltsupper.thomasclark.app): it
    runs the last release, not what's about to be released.
-   Instead of building them yourself, you can download them from a run of the
-   [Build workflow](https://github.com/tnc1997/spoilt-supper-lotto-game/actions/workflows/build.yml)
-   on `main`, with `gh run download <run id>`.
-   The Android one is a debug build, so you may need to uninstall an earlier
-   one before installing it.
 3. For each item that fails, open an issue describing what you did and what
    you saw, and link it from the run's issue.
 4. Close the run's issue once every item has passed or has a linked issue.
@@ -267,9 +278,9 @@ described in `app/README.md`; `flutter run` doesn't.
       readable and every control reachable, down to a window 300px wide.
 - [ ] A whole game can be played with the keyboard alone, with visible focus.
 - [ ] Closing the window during a game quits without asking.
-- [ ] The setup program, `spoilt-supper-windows-setup` from a Build workflow
-      run on `main`, installs for the current user without an administrator
-      prompt and, when chosen, for all users with one.
+- [ ] The setup program, `spoilt-supper-<version>-windows-x64.exe` from a Build
+      workflow run on `main`, installs for the current user without an
+      administrator prompt and, when chosen, for all users with one.
 - [ ] After installing, **Spoilt Supper** opens from the Start menu.
 - [ ] Running it over an earlier install, such as the last release's, updates
       the game, leaving one **Spoilt Supper** entry in the installed apps.
@@ -293,7 +304,8 @@ described in `app/README.md`; `flutter run` doesn't.
       readable and every control reachable, down to a window 300px wide.
 - [ ] A whole game can be played with the keyboard alone, with visible focus.
 - [ ] Closing the window during a game quits without asking.
-- [ ] Installing the `.deb` package, `spoilt-supper-linux-deb` from a Build
-      workflow run on `main`, adds **Spoilt Supper**, with the app icon, to the
-      app launcher, and the game starts from there.
+- [ ] Installing the `.deb` package,
+      `spoilt-supper-<version>-linux-x86_64.deb` from a Build workflow run on
+      `main`, adds **Spoilt Supper**, with the app icon, to the app launcher,
+      and the game starts from there.
 - [ ] `sudo apt remove spoilt-supper` removes the game and its launcher entry.

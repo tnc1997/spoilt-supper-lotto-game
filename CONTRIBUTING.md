@@ -61,10 +61,15 @@ can't go over 99.
 
 Name each file attached to a GitHub release as
 `spoilt-supper-<version>-<platform>[-<architecture>].<extension>`, so that a
-downloaded file says what it is:
+downloaded file says what it is. The
+[Build workflow](.github/workflows/build.yml)'s artifacts, and the files inside
+them, follow the same names:
 
-- `<version>` is the release's version without the `v` prefix, e.g. `0.4.0`.
-- `<platform>` is `android`, `ios`, `linux`, `macos` or `windows`.
+- `<version>` is the release's version without the `v` prefix, e.g. `0.4.0`,
+  or for Build, the version in `app/pubspec.yaml` without the build number.
+- `<platform>` is `android`, `ios`, `linux`, `macos`, `web` or `windows`. Only
+  Build has a `web` artifact, a folder without an extension, as releases deploy
+  the web app to GitHub Pages instead.
 - `<architecture>` uses the platform's own name for it: `arm64-v8a`,
   `armeabi-v7a` or `x86_64` on Android, `x86_64` on Linux and `x64` on Windows.
   Include it in the name of any file built for one processor type, even if it's

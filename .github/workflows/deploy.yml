@@ -39,23 +39,39 @@ jobs:
             "keyAlias=upload" \
             "storeFile=$RUNNER_TEMP/upload-keystore.jks" \
             > app/android/key.properties
-      - name: Build AAB
-        run: flutter build appbundle
+      - name: Build
+        run: |
+          flutter build appbundle
+          flutter build apk --split-per-abi
         working-directory: app
-      - name: Build APKs
-        run: flutter build apk --split-per-abi
-        working-directory: app
+      - name: Work out the artifact name
+        run: echo "NAME=spoilt-supper-${GITHUB_REF_NAME#v}-android" >> "$GITHUB_ENV"
+      - name: Package
+        run: |
+          outputs=app/build/app/outputs
+          cp "$outputs/bundle/release/app-release.aab" "$RUNNER_TEMP/$NAME.aab"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            cp "$outputs/flutter-apk/app-$abi-release.apk" "$RUNNER_TEMP/$NAME-$abi.apk"
+          done
       - name: Upload to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          name="spoilt-supper-${GITHUB_REF_NAME#v}-android"
-          outputs=app/build/app/outputs
-          cp "$outputs/bundle/release/app-release.aab" "$RUNNER_TEMP/$name.aab"
-          for abi in arm64-v8a armeabi-v7a x86_64; do
-            cp "$outputs/flutter-apk/app-$abi-release.apk" "$RUNNER_TEMP/$name-$abi.apk"
-          done
-          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name"* --clobber
+        run: gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$NAME"* --clobber
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    name: Deploy web
+    needs: web
+    permissions:
+      id-token: write
+      pages: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
 
   linux:
     name: Build linux
@@ -82,56 +98,14 @@ jobs:
       - name: Build
         run: flutter build linux
         working-directory: app
+      - name: Work out the artifact name
+        run: echo "NAME=spoilt-supper-${GITHUB_REF_NAME#v}-linux-x86_64" >> "$GITHUB_ENV"
+      - name: Package
+        run: app/linux/package.sh "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP"
       - name: Upload to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          name="spoilt-supper-${GITHUB_REF_NAME#v}-linux-x86_64"
-          cp -r app/build/linux/x64/release/bundle "$RUNNER_TEMP/$name"
-          tar -czf "$RUNNER_TEMP/$name.tar.gz" -C "$RUNNER_TEMP" "$name"
-          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name.tar.gz" --clobber
-          app/linux/package.sh "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP/$name.deb"
-          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name.deb" --clobber
-
-  windows:
-    name: Build windows
-    permissions:
-      contents: write
-    runs-on: windows-latest
-    steps:
-      - name: Check the ref
-        run: |
-          if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
-            echo "::error::Only release tags can be built, not $GITHUB_REF_NAME."
-            exit 1
-          fi
-        shell: bash
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up
-        uses: ./.github/actions/setup
-      - name: Build
-        run: flutter build windows
-        working-directory: app
-      - name: Upload to the GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          name="spoilt-supper-${GITHUB_REF_NAME#v}-windows-x64"
-          cp -r app/build/windows/x64/runner/Release "$RUNNER_TEMP/$name"
-          # Include the Visual C++ runtime, which not every PC has installed.
-          cp /c/Windows/System32/{msvcp140,vcruntime140,vcruntime140_1}.dll "$RUNNER_TEMP/$name"
-          (cd "$RUNNER_TEMP" && 7z a "$name.zip" "$name")
-          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name.zip" --clobber
-          # Options start with - as Git Bash would rewrite /D etc. as paths.
-          iscc \
-            "-DBundleDir=$RUNNER_TEMP\\$name" \
-            "-DVersion=${GITHUB_REF_NAME#v}" \
-            "-F$name" \
-            "-O$RUNNER_TEMP" \
-            app/windows/setup.iss
-          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name.exe" --clobber
-        shell: bash
+        run: gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$NAME".{tar.gz,deb} --clobber
 
   web:
     name: Build web
@@ -160,17 +134,45 @@ jobs:
         with:
           path: app/build/web
 
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    name: Deploy web
-    needs: web
+  windows:
+    name: Build windows
     permissions:
-      id-token: write
-      pages: write
-    runs-on: ubuntu-latest
+      contents: write
+    runs-on: windows-latest
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Check the ref
+        run: |
+          if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
+            echo "::error::Only release tags can be built, not $GITHUB_REF_NAME."
+            exit 1
+          fi
+        shell: bash
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up
+        uses: ./.github/actions/setup
+      - name: Build
+        run: flutter build windows
+        working-directory: app
+      - name: Work out the artifact name
+        run: echo "NAME=spoilt-supper-${GITHUB_REF_NAME#v}-windows-x64" >> "$GITHUB_ENV"
+        shell: bash
+      - name: Package
+        run: |
+          cp -r app/build/windows/x64/runner/Release "$RUNNER_TEMP/$NAME"
+          # Include the Visual C++ runtime, which not every PC has installed.
+          cp /c/Windows/System32/{msvcp140,vcruntime140,vcruntime140_1}.dll "$RUNNER_TEMP/$NAME"
+          (cd "$RUNNER_TEMP" && 7z a "$NAME.zip" "$NAME")
+          # Options start with - as Git Bash would rewrite /D etc. as paths.
+          iscc \
+            "-DBundleDir=$RUNNER_TEMP\\$NAME" \
+            "-DVersion=${GITHUB_REF_NAME#v}" \
+            "-F$NAME" \
+            "-O$RUNNER_TEMP" \
+            app/windows/setup.iss
+        shell: bash
+      - name: Upload to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$NAME".{zip,exe} --clobber
+        shell: bash

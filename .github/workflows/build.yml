@@ -9,79 +9,143 @@ on:
       - main
 
 jobs:
-  build:
-    name: Build ${{ matrix.target }}
-    runs-on: ${{ matrix.os }}
+  android:
+    name: Build android
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up
+        uses: ./.github/actions/setup
+      - name: Build
+        run: flutter build apk --debug --split-per-abi
+        working-directory: app
+      - name: Work out the artifact name
+        run: |
+          version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
+          echo "NAME=spoilt-supper-$version-android" >> "$GITHUB_ENV"
+      - name: Package
+        run: |
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            cp "app/build/app/outputs/flutter-apk/app-$abi-debug.apk" "$RUNNER_TEMP/$NAME-$abi.apk"
+          done
+      - name: Upload the arm64-v8a APK
+        uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: error
+          name: ${{ env.NAME }}-arm64-v8a.apk
+          path: ${{ runner.temp }}/${{ env.NAME }}-arm64-v8a.apk
+      - name: Upload the armeabi-v7a APK
+        uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: error
+          name: ${{ env.NAME }}-armeabi-v7a.apk
+          path: ${{ runner.temp }}/${{ env.NAME }}-armeabi-v7a.apk
+      - name: Upload the x86_64 APK
+        uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: error
+          name: ${{ env.NAME }}-x86_64.apk
+          path: ${{ runner.temp }}/${{ env.NAME }}-x86_64.apk
+
+  linux:
+    name: Build linux
+    # The same as Deploy, which explains why.
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Install Linux build dependencies
-        if: matrix.target == 'linux'
         run: |
           sudo apt-get update
           sudo apt-get install --yes clang cmake libgtk-3-dev libstdc++-12-dev ninja-build pkg-config
       - name: Set up
         uses: ./.github/actions/setup
       - name: Build
-        run: flutter build ${{ matrix.args }}
+        run: flutter build linux
         working-directory: app
-      - name: Package the .deb
-        if: matrix.target == 'linux'
+      - name: Work out the artifact name
         run: |
           version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
-          app/linux/package.sh "$version" "$RUNNER_TEMP/spoilt-supper-linux-deb.deb"
-      - name: Package the setup program
-        if: matrix.target == 'windows'
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "NAME=spoilt-supper-$version-linux-x86_64" >> "$GITHUB_ENV"
+      - name: Package
+        run: app/linux/package.sh "$VERSION" "$RUNNER_TEMP"
+      - name: Upload the archive
+        uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: error
+          name: ${{ env.NAME }}.tar.gz
+          path: ${{ runner.temp }}/${{ env.NAME }}.tar.gz
+      - name: Upload the .deb
+        uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: error
+          name: ${{ env.NAME }}.deb
+          path: ${{ runner.temp }}/${{ env.NAME }}.deb
+
+  web:
+    name: Build web
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up
+        uses: ./.github/actions/setup
+      - name: Build
+        run: flutter build web --wasm
+        working-directory: app
+      - name: Work out the artifact name
         run: |
+          version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
+          echo "NAME=spoilt-supper-$version-web" >> "$GITHUB_ENV"
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: error
+          name: ${{ env.NAME }}
+          path: app/build/web
+
+  windows:
+    name: Build windows
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up
+        uses: ./.github/actions/setup
+      - name: Build
+        run: flutter build windows
+        working-directory: app
+      - name: Work out the artifact name
+        run: |
+          version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "NAME=spoilt-supper-$version-windows-x64" >> "$GITHUB_ENV"
+        shell: bash
+      - name: Package
+        run: |
+          cp -r app/build/windows/x64/runner/Release "$RUNNER_TEMP/$NAME"
           # Include the Visual C++ runtime, as the Deploy workflow does.
-          cp /c/Windows/System32/{msvcp140,vcruntime140,vcruntime140_1}.dll app/build/windows/x64/runner/Release
-          version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
+          cp /c/Windows/System32/{msvcp140,vcruntime140,vcruntime140_1}.dll "$RUNNER_TEMP/$NAME"
+          (cd "$RUNNER_TEMP" && 7z a "$NAME.zip" "$NAME")
           # Options start with - as Git Bash would rewrite /D etc. as paths.
           iscc \
-            "-DBundleDir=$GITHUB_WORKSPACE\\app\\build\\windows\\x64\\runner\\Release" \
-            "-DVersion=$version" \
-            -Fspoilt-supper-windows-setup \
+            "-DBundleDir=$RUNNER_TEMP\\$NAME" \
+            "-DVersion=$VERSION" \
+            "-F$NAME" \
             "-O$RUNNER_TEMP" \
             app/windows/setup.iss
         shell: bash
-      - name: Upload
+      - name: Upload the archive
         uses: actions/upload-artifact@v4
         with:
           if-no-files-found: error
-          name: spoilt-supper-${{ matrix.target }}
-          path: ${{ matrix.artifact }}
-      - name: Upload the .deb
-        if: matrix.target == 'linux'
-        uses: actions/upload-artifact@v4
-        with:
-          if-no-files-found: error
-          name: spoilt-supper-linux-deb
-          path: ${{ runner.temp }}/spoilt-supper-linux-deb.deb
+          name: ${{ env.NAME }}.zip
+          path: ${{ runner.temp }}/${{ env.NAME }}.zip
       - name: Upload the setup program
-        if: matrix.target == 'windows'
         uses: actions/upload-artifact@v4
         with:
           if-no-files-found: error
-          name: spoilt-supper-windows-setup
-          path: ${{ runner.temp }}/spoilt-supper-windows-setup.exe
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - args: apk --debug
-            artifact: app/build/app/outputs/flutter-apk/app-debug.apk
-            os: ubuntu-latest
-            target: android
-          - args: linux
-            artifact: app/build/linux/x64/release/bundle
-            # The same as Deploy, which explains why.
-            os: ubuntu-22.04
-            target: linux
-          - args: web --wasm
-            artifact: app/build/web
-            os: ubuntu-latest
-            target: web
-          - args: windows
-            artifact: app/build/windows/x64/runner/Release
-            os: windows-latest
-            target: windows
+          name: ${{ env.NAME }}.exe
+          path: ${{ runner.temp }}/${{ env.NAME }}.exe
