@@ -129,7 +129,7 @@ jobs:
             "-DVersion=${GITHUB_REF_NAME#v}" \
             "-F$name" \
             "-O$RUNNER_TEMP" \
-            app/windows/installer.iss
+            app/windows/setup.iss
           gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name.exe" --clobber
         shell: bash
 

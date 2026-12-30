@@ -255,7 +255,7 @@ To play without installing, extract the archive, then run `spoilt_supper.exe`
 from the extracted folder.
 
 The setup program is built with [Inno Setup](https://jrsoftware.org/isinfo.php)
-from [`windows/installer.iss`](windows/installer.iss).
+from [`windows/setup.iss`](windows/setup.iss).
 
 ---
 

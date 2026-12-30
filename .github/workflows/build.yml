@@ -42,7 +42,7 @@ jobs:
             "-DVersion=$version" \
             -Fspoilt-supper-windows-setup \
             "-O$RUNNER_TEMP" \
-            app/windows/installer.iss
+            app/windows/setup.iss
         shell: bash
       - name: Upload
         uses: actions/upload-artifact@v4
