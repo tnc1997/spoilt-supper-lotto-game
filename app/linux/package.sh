@@ -26,7 +26,7 @@ printf '%s\n' \
   "Architecture: amd64" \
   "Installed-Size: $(du -sk --exclude=DEBIAN "$package" | cut -f1)" \
   "Maintainer: Thomas Clark <spoiltsupper@thomasclark.app>" \
-  "Depends: libc6 (>= 2.35), libgtk-3-0" \
+  "Depends: libc6 (>= 2.35), libegl1, libgles2, libgtk-3-0" \
   "Section: games" \
   "Priority: optional" \
   "Description: Race to build a complete meal while avoiding the spoilt cards" \
