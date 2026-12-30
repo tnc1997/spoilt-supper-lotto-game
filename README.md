@@ -156,10 +156,10 @@ the build is written.
 
 ### Linux
 
-To play without building, download the Linux archive from the
+To play without building, download the Linux `.deb` package or archive from the
 [latest release](https://github.com/tnc1997/spoilt-supper-lotto-game/releases/latest);
 see [Linux](app/README.md#download-the-linux-build-from-a-release) for how to
-run it.
+install or run it.
 
 To run the desktop app from source, install the toolchain, then in `app/`:
 

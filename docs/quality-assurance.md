@@ -280,9 +280,13 @@ described in `app/README.md`; `flutter run` doesn't.
 - [ ] The window is titled "Spoilt Supper", and under X11 it shows the app
       icon. On a Wayland session, run `GDK_BACKEND=x11 flutter run -d linux`
       in `app/` to check this through XWayland. No icon on native Wayland is
-      expected.
+      expected unless the `.deb` package is installed.
 - [ ] The text uses the Caprasimo and Fredoka fonts.
 - [ ] Resizing and maximising the window during a game keeps the table
       readable and every control reachable, down to a window 300px wide.
 - [ ] A whole game can be played with the keyboard alone, with visible focus.
 - [ ] Closing the window during a game quits without asking.
+- [ ] Installing the `.deb` package, `spoilt-supper-linux-deb` from a Build
+      workflow run on `main`, adds **Spoilt Supper**, with the app icon, to the
+      app launcher, and the game starts from there.
+- [ ] `sudo apt remove spoilt-supper` removes the game and its launcher entry.

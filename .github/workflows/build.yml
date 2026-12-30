@@ -25,12 +25,24 @@ jobs:
       - name: Build
         run: flutter build ${{ matrix.args }}
         working-directory: app
+      - name: Package the .deb
+        if: matrix.target == 'linux'
+        run: |
+          version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
+          app/linux/package.sh "$version" "$RUNNER_TEMP/spoilt-supper-linux-deb.deb"
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
           if-no-files-found: error
           name: spoilt-supper-${{ matrix.target }}
           path: ${{ matrix.artifact }}
+      - name: Upload the .deb
+        if: matrix.target == 'linux'
+        uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: error
+          name: spoilt-supper-linux-deb
+          path: ${{ runner.temp }}/spoilt-supper-linux-deb.deb
     strategy:
       fail-fast: false
       matrix:
@@ -41,7 +53,8 @@ jobs:
             target: android
           - args: linux
             artifact: app/build/linux/x64/release/bundle
-            os: ubuntu-latest
+            # The same as Deploy, which explains why.
+            os: ubuntu-22.04
             target: linux
           - args: web --wasm
             artifact: app/build/web
