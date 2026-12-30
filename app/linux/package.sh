@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
-# Packages the built Linux app, for the Build and Deploy workflows. It only makes
-# the .deb for now.
+# Packages the built Linux app as a .tar.gz and a .deb, for the Build and Deploy
+# workflows.
 # Run from the repository root, after `flutter build linux`.
 #
-# Usage: app/linux/package.sh <version> <output.deb>
+# Usage: app/linux/package.sh <version> <output directory>
 set -euo pipefail
 
 version=$1
+name="spoilt-supper-$version-linux-x86_64"
 output=$2
-package="$(mktemp -d)/deb"
+staging="$(mktemp -d)"
+package="$staging/deb"
+
+cp -r app/build/linux/x64/release/bundle "$staging/$name"
+tar -czf "$output/$name.tar.gz" -C "$staging" "$name"
 
 install -D -m 644 -t "$package/usr/share/applications" app/linux/app.thomasclark.spoiltsupper.desktop
 install -D -m 644 app/linux/runner/resources/app_icon.png "$package/usr/share/icons/hicolor/256x256/apps/app.thomasclark.spoiltsupper.png"
@@ -26,4 +31,4 @@ printf '%s\n' \
   "Priority: optional" \
   "Description: Race to build a complete meal while avoiding the spoilt cards" \
   > "$package/DEBIAN/control"
-dpkg-deb --build --root-owner-group "$package" "$output"
+dpkg-deb --build --root-owner-group "$package" "$output/$name.deb"

@@ -86,12 +86,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          app/linux/package.sh "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP"
           name="spoilt-supper-${GITHUB_REF_NAME#v}-linux-x86_64"
-          cp -r app/build/linux/x64/release/bundle "$RUNNER_TEMP/$name"
-          tar -czf "$RUNNER_TEMP/$name.tar.gz" -C "$RUNNER_TEMP" "$name"
-          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name.tar.gz" --clobber
-          app/linux/package.sh "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP/$name.deb"
-          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name.deb" --clobber
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$name".{tar.gz,deb} --clobber
 
   windows:
     name: Build windows
