@@ -39,11 +39,10 @@ jobs:
             "keyAlias=upload" \
             "storeFile=$RUNNER_TEMP/upload-keystore.jks" \
             > app/android/key.properties
-      - name: Build AAB
-        run: flutter build appbundle
-        working-directory: app
-      - name: Build APKs
-        run: flutter build apk --split-per-abi
+      - name: Build
+        run: |
+          flutter build appbundle
+          flutter build apk --split-per-abi
         working-directory: app
       - name: Work out the artifact name
         run: echo "NAME=spoilt-supper-${GITHUB_REF_NAME#v}-android" >> "$GITHUB_ENV"
