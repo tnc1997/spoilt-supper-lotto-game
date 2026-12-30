@@ -16,14 +16,16 @@ and assistive technology.
 2. Work through it against builds of `main`, ticking each item as it passes.
    Download them from a run of the
    [Build workflow](https://github.com/tnc1997/spoilt-supper-lotto-game/actions/workflows/build.yml)
-   on `main`, and note the run's ID on the run's issue, as its builds have the
+   on `main`. Note the Build run's ID on the issue, as its builds have the
    same names as the last release's until the version changes. Download
    everything with `gh run download <run id>`, or only some of it with a
-   pattern, e.g. `gh run download <run id> -p '*.deb'`:
+   pattern, e.g. `gh run download <run id> -p '*.deb'`. If more than one
+   artifact is downloaded, each goes in a folder of the same name:
    - `spoilt-supper-<version>-web`, the web build's folder.
    - `spoilt-supper-<version>-android-<abi>.apk`, where `<abi>` is
      `arm64-v8a` for most phones, `armeabi-v7a` or `x86_64`. These are debug
      builds, so you may need to uninstall an earlier one before installing.
+     If you have the upload key, prefer a local release build on Android.
    - `spoilt-supper-<version>-linux-x86_64.tar.gz` and `.deb`.
    - `spoilt-supper-<version>-windows-x64.zip` and `.exe`.
 
