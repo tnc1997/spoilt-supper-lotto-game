@@ -1,3 +1,9 @@
+## [0.4.1] - 2026-12-29
+
+### ⚙️ Miscellaneous Tasks
+
+- Attach a Linux archive to each release (#270)
+- Attach a Windows archive to each release (#271)
 ## [0.4.0] - 2026-12-28
 
 ### 🚀 Features

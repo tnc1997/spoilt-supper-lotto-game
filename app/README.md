@@ -301,17 +301,32 @@ The Linux app has no version metadata.
 
 ### Download the Linux build from a release
 
-The Deploy workflow attaches `spoilt-supper-<version>-linux-x86_64.tar.gz` to
-the [GitHub release](https://github.com/tnc1997/spoilt-supper-lotto-game/releases).
-Extract it, then run the app:
+The Deploy workflow attaches `spoilt-supper-<version>-linux-x86_64.deb` and
+`spoilt-supper-<version>-linux-x86_64.tar.gz` to the
+[GitHub release](https://github.com/tnc1997/spoilt-supper-lotto-game/releases).
+
+On Debian, Ubuntu and distributions based on them, install the `.deb` package,
+then open Spoilt Supper from the app launcher:
+
+```bash
+sudo apt install ./spoilt-supper-<version>-linux-x86_64.deb
+```
+
+To update, download and install the newer version the same way. To uninstall:
+
+```bash
+sudo apt remove spoilt-supper
+```
+
+On other distributions, extract the archive, then run the app:
 
 ```bash
 tar -xzf spoilt-supper-<version>-linux-x86_64.tar.gz
 ./spoilt-supper-<version>-linux-x86_64/spoilt_supper
 ```
 
-It needs GTK 3, which most desktop distributions include, and glibc 2.35 or
-later.
+Both need glibc 2.35 or later and GTK 3. The package installs GTK 3 if it's
+missing; most desktop distributions already include it.
 
 ---
 
