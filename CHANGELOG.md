@@ -1,3 +1,11 @@
+## [0.4.2] - 2026-12-30
+
+### ⚙️ Miscellaneous Tasks
+
+- Attach a Linux .deb package to each release (#274)
+- Attach a Windows setup program to each release (#275)
+- Name Build workflow artifacts like release files (#277)
+- *(app)* Depend on the graphics libraries in the .deb (#279)
 ## [0.4.1] - 2026-12-29
 
 ### ⚙️ Miscellaneous Tasks
