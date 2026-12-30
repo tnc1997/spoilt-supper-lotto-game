@@ -29,7 +29,7 @@ jobs:
         if: matrix.target == 'linux'
         run: |
           version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
-          app/linux/package_deb.sh "$version" "$RUNNER_TEMP/spoilt-supper-linux-deb.deb"
+          app/linux/package.sh "$version" "$RUNNER_TEMP/spoilt-supper-linux-deb.deb"
       - name: Upload
         uses: actions/upload-artifact@v4
         with:

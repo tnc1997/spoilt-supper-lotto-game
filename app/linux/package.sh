@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Packages the built Linux app as a .deb, for the Build and Deploy workflows.
+# Packages the built Linux app, for the Build and Deploy workflows. It only makes
+# the .deb for now.
 # Run from the repository root, after `flutter build linux`.
 #
-# Usage: app/linux/package_deb.sh <version> <output.deb>
+# Usage: app/linux/package.sh <version> <output.deb>
 set -euo pipefail
 
 version=$1
