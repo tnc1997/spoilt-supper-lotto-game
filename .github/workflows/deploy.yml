@@ -58,6 +58,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$NAME"* --clobber
 
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    name: Deploy web
+    needs: web
+    permissions:
+      id-token: write
+      pages: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
   linux:
     name: Build linux
     permissions:
@@ -91,6 +106,33 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$NAME".{tar.gz,deb} --clobber
+
+  web:
+    name: Build web
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the ref
+        run: |
+          if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
+            echo "::error::Only release tags can be deployed, not $GITHUB_REF_NAME."
+            exit 1
+          fi
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up
+        uses: ./.github/actions/setup
+      - name: Set up GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+      - name: Build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: flutter build web --base-href "$BASE_PATH/" --wasm
+        working-directory: app
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/build/web
 
   windows:
     name: Build windows
@@ -134,45 +176,3 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$NAME".{zip,exe} --clobber
         shell: bash
-
-  web:
-    name: Build web
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check the ref
-        run: |
-          if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
-            echo "::error::Only release tags can be deployed, not $GITHUB_REF_NAME."
-            exit 1
-          fi
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up
-        uses: ./.github/actions/setup
-      - name: Set up GitHub Pages
-        id: pages
-        uses: actions/configure-pages@v5
-      - name: Build
-        env:
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}
-        run: flutter build web --base-href "$BASE_PATH/" --wasm
-        working-directory: app
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: app/build/web
-
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    name: Deploy web
-    needs: web
-    permissions:
-      id-token: write
-      pages: write
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
