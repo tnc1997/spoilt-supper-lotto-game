@@ -170,7 +170,7 @@ class GameController implements Game {
   factory GameController.fromJson(Map<String, Object?> json) {
     if (json
         case {
-          'players': final List<Object?> entries,
+          'seats': final List<Object?> entries,
           'discardPile': final List<Object?> discards,
           'drawPileCount': final int drawPileCount,
           'currentPlayerIndex': final int currentPlayerIndex,
@@ -322,7 +322,7 @@ class GameController implements Game {
 
   @override
   Map<String, Object?> toJson() => {
-        'players': [for (final seat in _seats) seat.toJson()],
+        'seats': [for (final seat in _seats) seat.toJson()],
         'discardPile': [for (final card in _discardPile) card.toJson()],
         'drawPileCount': _drawPile.length,
         'currentPlayerIndex': _currentPlayerIndex,
@@ -586,14 +586,19 @@ class _Seat {
   /// Throws a [FormatException] if [json] isn't valid.
   factory _Seat.fromJson(Object? json) {
     if (json
-        case final Map<String, Object?> map && {'plate': final Object? plate}) {
-      return _Seat(Player.fromJson(map), Plate.fromJson(plate));
+        case {
+          'player': final Map<String, Object?> player,
+          'plate': final Object? plate,
+        }) {
+      return _Seat(Player.fromJson(player), Plate.fromJson(plate));
     }
 
-    throw FormatException('Could not deserialize player, json=$json');
+    throw FormatException('Could not deserialize seat, json=$json');
   }
 
-  /// The [player] and their [plate] as a single JSON object.
-  Map<String, Object?> toJson() =>
-      {...player.toJson(), 'plate': plate.toJson()};
+  /// This seat as a JSON object.
+  Map<String, Object?> toJson() => {
+        'player': player.toJson(),
+        'plate': plate.toJson(),
+      };
 }
