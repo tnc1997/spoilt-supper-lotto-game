@@ -17,6 +17,21 @@ class Plate {
   /// slot holds one card.
   Plate([Iterable<Card> cards = const []]) : _slots = _slotsOf(cards);
 
+  /// Reads the list that [toJson] returns.
+  ///
+  /// Throws a [FormatException] if [json] isn't valid.
+  factory Plate.fromJson(Object? json) {
+    if (json case final List<Object?> cards) {
+      try {
+        return Plate([for (final card in cards) Card.fromJson(card)]);
+      } on ArgumentError catch (error) {
+        throw FormatException('Could not deserialize Plate: $error');
+      }
+    }
+
+    throw FormatException('Could not deserialize Plate, json=$json');
+  }
+
   /// The cards on this plate, in no particular order.
   Iterable<Card> get cards => _slots.values;
 
@@ -30,6 +45,9 @@ class Plate {
 
   /// Whether every slot is filled, i.e. the meal is complete.
   bool get isFull => Category.values.every(isFilled);
+
+  /// The [cards] on this plate as a JSON array.
+  List<Object?> toJson() => [for (final card in cards) card.toJson()];
 
   /// Whether [other] is a plate with the same card in every slot.
   @override

@@ -236,6 +236,40 @@ void main() {
           );
         },
       );
+
+      group(
+        'toJson and fromJson',
+        () {
+          final deck = buildDeck();
+
+          test(
+            'keep the cards',
+            () {
+              final plate = Plate([deck[0], deck[4]]);
+
+              expect(Plate.fromJson(plate.toJson()), plate);
+            },
+          );
+
+          final invalid = <String, Object?>{
+            'a value that is not a list': 'nope',
+            'two cards of the same category': [
+              deck[0].toJson(),
+              deck[0].toJson(),
+            ],
+          };
+
+          for (final MapEntry(key: description, value: json)
+              in invalid.entries) {
+            test(
+              'throw a FormatException for $description',
+              () {
+                expect(() => Plate.fromJson(json), throwsFormatException);
+              },
+            );
+          }
+        },
+      );
     },
   );
 }
