@@ -264,7 +264,7 @@ void main() {
 
           await tester.pump(const Duration(milliseconds: 2));
 
-          expect(notifier.drawnCardPlay, DrawnCardPlay.place);
+          expect(notifier.drawnCardPlay, engine.DrawnCardPlay.place);
         },
       );
 
@@ -306,7 +306,7 @@ void main() {
 
           await tester.pump(const Duration(milliseconds: 2));
 
-          expect(notifier.drawnCardPlay, DrawnCardPlay.place);
+          expect(notifier.drawnCardPlay, engine.DrawnCardPlay.place);
 
           await tester.pump(DrawnCard.moveDuration);
           await tester.pump(const Duration(milliseconds: 1));
@@ -331,7 +331,7 @@ void main() {
           await tester.pump(DrawnCard.flipDuration + DrawnCard.holdDuration);
           await tester.pump(const Duration(milliseconds: 1));
 
-          expect(notifier.drawnCardPlay, DrawnCardPlay.discard);
+          expect(notifier.drawnCardPlay, engine.DrawnCardPlay.discard);
 
           await tester.pumpAndSettle();
 
@@ -456,7 +456,7 @@ void main() {
 
           notifier.drawFromDrawPile();
           await tester.pumpAndSettle();
-          notifier.startPlayingDrawnCard(DrawnCardPlay.place);
+          notifier.startPlayingDrawnCard(engine.DrawnCardPlay.place);
           await tester.pump();
 
           final movingCard = tester.widget<MovingCard>(
@@ -501,7 +501,7 @@ void main() {
 
           notifier.drawFromDrawPile();
           await tester.pumpAndSettle();
-          notifier.startPlayingDrawnCard(DrawnCardPlay.discard);
+          notifier.startPlayingDrawnCard(engine.DrawnCardPlay.discard);
           await tester.pump();
 
           final movingCard = tester.widget<MovingCard>(
@@ -537,7 +537,7 @@ void main() {
           notifier.drawFromDrawPile();
           await tester.pump();
           await tester.pump(DrawnCard.flipDuration ~/ 4);
-          notifier.startPlayingDrawnCard(DrawnCardPlay.discard);
+          notifier.startPlayingDrawnCard(engine.DrawnCardPlay.discard);
           await tester.pump();
 
           double progress() =>
@@ -568,7 +568,7 @@ void main() {
 
           notifier.drawFromDrawPile();
           await tester.pumpAndSettle();
-          notifier.startPlayingDrawnCard(DrawnCardPlay.place);
+          notifier.startPlayingDrawnCard(engine.DrawnCardPlay.place);
           await tester.pump();
 
           expect(
@@ -591,7 +591,7 @@ void main() {
           await tester.pump(DrawnCard.flipDuration + DrawnCard.holdDuration);
           await tester.pump(const Duration(milliseconds: 1));
 
-          expect(notifier.drawnCardPlay, DrawnCardPlay.place);
+          expect(notifier.drawnCardPlay, engine.DrawnCardPlay.place);
           expect(
             find.descendant(
               of: find.byType(MovingCard),

@@ -20,8 +20,8 @@
 /// missing, because an older sender won't include it.
 ///
 /// **Values.** An unrecognised [ErrorCode] is read as `null`. Any other new
-/// value in an existing field, such as another [CardPlay], fails to decode, so
-/// needs a new [subprotocol] name.
+/// value in an existing field, such as another `DrawnCardPlay`, fails to decode,
+/// so needs a new [subprotocol] name.
 ///
 /// **Message types.** An unrecognised `type` decodes to
 /// [UnknownClientMessage] or [UnknownServerMessage], rather than failing like
@@ -34,7 +34,6 @@
 /// incompatible change.
 library;
 
-export 'src/card_play.dart';
 export 'src/client_message.dart';
 export 'src/error_code.dart';
 export 'src/game_state.dart';

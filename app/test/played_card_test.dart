@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_engine/game_engine.dart' as engine;
-import 'package:spoilt_supper_lotto_game/game_notifier.dart';
 import 'package:spoilt_supper_lotto_game/played_card.dart';
 
 void main() {
@@ -22,7 +21,7 @@ void main() {
           final playedCard = PlayedCard(
             player: alice,
             card: fishBone,
-            play: DrawnCardPlay.place,
+            play: engine.DrawnCardPlay.place,
           );
 
           expect(playedCard.description, 'Alice placed Fish Bone');
@@ -35,7 +34,7 @@ void main() {
           final playedCard = PlayedCard(
             player: alice,
             card: fishBone,
-            play: DrawnCardPlay.discard,
+            play: engine.DrawnCardPlay.discard,
           );
 
           expect(playedCard.description, 'Alice discarded Fish Bone');

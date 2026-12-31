@@ -108,7 +108,7 @@ class DrawnCard extends StatelessWidget {
                 final play = notifier.drawnCardPlay;
 
                 if (play != null) {
-                  final isPlacing = play == DrawnCardPlay.place;
+                  final isPlacing = play == engine.DrawnCardPlay.place;
                   final plate = plateKey?.currentWidget;
                   final flippingCard =
                       FlippingCard(card: card, progress: progress);
@@ -193,9 +193,9 @@ class DrawnCard extends StatelessWidget {
         );
       }
 
-      notifier.startPlayingDrawnCard(DrawnCardPlay.place);
+      notifier.startPlayingDrawnCard(engine.DrawnCardPlay.place);
     } else if (game.canDiscardDrawnCard && !game.canPlaceDrawnCard) {
-      notifier.startPlayingDrawnCard(DrawnCardPlay.discard);
+      notifier.startPlayingDrawnCard(engine.DrawnCardPlay.discard);
     }
   }
 }

@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:game_engine/game_engine.dart';
 
-import 'card_play.dart';
 import 'error_code.dart';
 import 'game_state.dart';
 import 'json.dart';
@@ -33,7 +32,7 @@ sealed class ServerMessage {
           state: state(),
           playerIndex: read<int>(json, 'playerIndex'),
           card: readCard(json['card']),
-          play: readEnum(CardPlay.values, json['play']),
+          play: readEnum(DrawnCardPlay.values, json['play']),
         ),
       'error' => ErrorMessage(
           // A newer server may send a code that this version doesn't have.
@@ -99,7 +98,7 @@ final class CardPlayed extends ServerMessage {
   final Card card;
 
   /// Whether it was placed or discarded.
-  final CardPlay play;
+  final DrawnCardPlay play;
 
   const CardPlayed({
     required this.state,

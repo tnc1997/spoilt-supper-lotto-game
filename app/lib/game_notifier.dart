@@ -5,17 +5,6 @@ import 'package:game_engine/game_engine.dart' as engine;
 
 import 'played_card.dart';
 
-/// A way of playing the drawn card, chosen with
-/// [GameNotifier.startPlayingDrawnCard].
-enum DrawnCardPlay {
-  /// Places the card in its slot on the current player's plate, replacing
-  /// the card in it, if any.
-  place,
-
-  /// Discards the card onto the discard pile.
-  discard,
-}
-
 /// Wraps a [engine.GameController] so the UI is told whenever a move is made.
 ///
 /// Read the game through [game], and make moves through this notifier's
@@ -30,7 +19,7 @@ class GameNotifier extends ChangeNotifier {
 
   bool _isDisposed = false;
 
-  DrawnCardPlay? _drawnCardPlay;
+  engine.DrawnCardPlay? _drawnCardPlay;
 
   final _playedCards = <PlayedCard>[];
 
@@ -52,7 +41,7 @@ class GameNotifier extends ChangeNotifier {
   /// being played.
   ///
   /// It goes back to `null` once the next move is made.
-  DrawnCardPlay? get drawnCardPlay => _drawnCardPlay;
+  engine.DrawnCardPlay? get drawnCardPlay => _drawnCardPlay;
 
   /// Each drawn card that has been placed or discarded through this
   /// notifier, oldest first.
@@ -82,7 +71,7 @@ class GameNotifier extends ChangeNotifier {
   ///
   /// Throws a [StateError] without notifying the listeners if the drawn
   /// card can't be played as [play], or if the notifier has been disposed.
-  void startPlayingDrawnCard(DrawnCardPlay play) {
+  void startPlayingDrawnCard(engine.DrawnCardPlay play) {
     _requireNotDisposed();
 
     // Ignores a second choice made before the actions hide, e.g. Place and
@@ -92,8 +81,8 @@ class GameNotifier extends ChangeNotifier {
     }
 
     final canPlay = switch (play) {
-      DrawnCardPlay.place => _controller.canPlaceDrawnCard,
-      DrawnCardPlay.discard => _controller.canDiscardDrawnCard,
+      engine.DrawnCardPlay.place => _controller.canPlaceDrawnCard,
+      engine.DrawnCardPlay.discard => _controller.canDiscardDrawnCard,
     };
 
     if (!canPlay) {
@@ -107,11 +96,11 @@ class GameNotifier extends ChangeNotifier {
   /// Places the drawn card on the current player's plate, as
   /// [engine.GameController.placeDrawnCard] does, adding it to
   /// [playedCards].
-  void placeDrawnCard() => _playDrawnCard(DrawnCardPlay.place);
+  void placeDrawnCard() => _playDrawnCard(engine.DrawnCardPlay.place);
 
   /// Discards the drawn card, as [engine.GameController.discardDrawnCard]
   /// does, adding it to [playedCards].
-  void discardDrawnCard() => _playDrawnCard(DrawnCardPlay.discard);
+  void discardDrawnCard() => _playDrawnCard(engine.DrawnCardPlay.discard);
 
   @override
   void dispose() {
@@ -133,16 +122,16 @@ class GameNotifier extends ChangeNotifier {
 
   /// Plays the drawn card as [play] and, once it has succeeded, adds it to
   /// [playedCards] and notifies the listeners, as [_play] does for a move.
-  void _playDrawnCard(DrawnCardPlay play) {
+  void _playDrawnCard(engine.DrawnCardPlay play) {
     _requireNotDisposed();
 
     final player = _controller.currentPlayer;
     final card = _controller.drawnCard;
 
     switch (play) {
-      case DrawnCardPlay.place:
+      case engine.DrawnCardPlay.place:
         _controller.placeDrawnCard();
-      case DrawnCardPlay.discard:
+      case engine.DrawnCardPlay.discard:
         _controller.discardDrawnCard();
     }
 

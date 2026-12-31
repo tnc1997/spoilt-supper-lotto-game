@@ -12,7 +12,7 @@ class PlayedCard {
   final engine.Card card;
 
   /// How the card was played.
-  final DrawnCardPlay play;
+  final engine.DrawnCardPlay play;
 
   /// Records that [player] played [card] as [play].
   const PlayedCard({
@@ -25,8 +25,8 @@ class PlayedCard {
   /// `Alice discarded Fish Bone`.
   String get description {
     final verb = switch (play) {
-      DrawnCardPlay.place => 'placed',
-      DrawnCardPlay.discard => 'discarded',
+      engine.DrawnCardPlay.place => 'placed',
+      engine.DrawnCardPlay.discard => 'discarded',
     };
 
     return '${player.name} $verb ${card.name}';

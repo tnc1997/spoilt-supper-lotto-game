@@ -55,7 +55,7 @@ void main() {
       state: state,
       playerIndex: 0,
       card: deck[3],
-      play: CardPlay.discard,
+      play: DrawnCardPlay.discard,
     ): {
       'type': 'cardPlayed',
       'state': stateJson,

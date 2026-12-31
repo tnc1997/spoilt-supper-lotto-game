@@ -364,8 +364,9 @@ void main() {
       }
 
       for (final isDrawnNeeded in [true, false]) {
-        final play =
-            isDrawnNeeded ? DrawnCardPlay.place : DrawnCardPlay.discard;
+        final play = isDrawnNeeded
+            ? engine.DrawnCardPlay.place
+            : engine.DrawnCardPlay.discard;
 
         testWidgets(
           'waits, then chooses to ${play.name} a card that a computer player '
@@ -770,7 +771,7 @@ void main() {
                   DrawnCard.holdDuration +
                   const Duration(milliseconds: 1),
             );
-            expect(notifier.drawnCardPlay, DrawnCardPlay.place);
+            expect(notifier.drawnCardPlay, engine.DrawnCardPlay.place);
 
             // Stops just before the card lands, which ends the turn.
             await tester.pump();
