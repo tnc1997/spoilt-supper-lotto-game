@@ -252,11 +252,11 @@ void main() {
           );
 
           final invalid = <String, Object?>{
-            'a value that is not a list': 'nope',
-            'two cards of the same category': [
-              deck[0].toJson(),
-              deck[0].toJson(),
-            ],
+            'a value that is not an object': <Object?>[],
+            'cards that are not a list': {'cards': 'nope'},
+            'two cards of the same category': {
+              'cards': [deck[0].toJson(), deck[0].toJson()],
+            },
           };
 
           for (final MapEntry(key: description, value: json)

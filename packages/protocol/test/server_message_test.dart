@@ -24,9 +24,15 @@ void main() {
       {
         'name': 'Alice',
         'isAi': false,
-        'plate': [deck[0].toJson(), deck[4].toJson()],
+        'plate': {
+          'cards': [deck[0].toJson(), deck[4].toJson()],
+        },
       },
-      {'name': 'Bob', 'isAi': false, 'plate': <String>[]},
+      {
+        'name': 'Bob',
+        'isAi': false,
+        'plate': {'cards': <String>[]}
+      },
     ],
     'discardPile': [deck[5].toJson(), deck[1].toJson()],
     'drawPileCount': 24,
@@ -77,8 +83,17 @@ void main() {
       'game': {
         ...gameJson,
         'players': [
-          {'name': 'Carol', 'isAi': false, 'plate': <String>[], 'extra': 1},
-          {'name': 'Dan', 'isAi': false, 'plate': <String>[]},
+          {
+            'name': 'Carol',
+            'isAi': false,
+            'plate': {'cards': <String>[]},
+            'extra': 1
+          },
+          {
+            'name': 'Dan',
+            'isAi': false,
+            'plate': {'cards': <String>[]}
+          },
         ],
         'extra': 1,
       },
