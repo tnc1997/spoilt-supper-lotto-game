@@ -14,4 +14,18 @@ class Player {
     required this.name,
     this.isAi = false,
   });
+
+  /// Reads the object that [toJson] returns.
+  ///
+  /// Throws a [FormatException] if [json] isn't valid.
+  factory Player.fromJson(Map<String, Object?> json) {
+    if (json case {'name': final String name, 'isAi': final bool isAi}) {
+      return Player(name: name, isAi: isAi);
+    }
+
+    throw FormatException('Could not deserialize Player, json=$json');
+  }
+
+  /// This player as a JSON object.
+  Map<String, Object?> toJson() => {'name': name, 'isAi': isAi};
 }

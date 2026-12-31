@@ -107,4 +107,8 @@ abstract interface class Game {
   /// Whether a card can be drawn from the discard pile, i.e. the game isn't
   /// over, no card has been drawn yet and the discard pile has cards in it.
   bool get canDrawFromDiscardPile;
+
+  /// This game as a JSON object, as its players may see it, so without the
+  /// order of the [drawPile].
+  Map<String, Object?> toJson();
 }

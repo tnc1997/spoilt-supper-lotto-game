@@ -3431,6 +3431,101 @@ void main() {
           }
         },
       );
+
+      group(
+        'toJson and fromJson',
+        () {
+          final deck = buildDeck();
+          final alice = Player(name: 'Alice');
+          final computer = Player(name: 'Computer', isAi: true);
+
+          GameController build(List<Card> drawPile) => GameController(
+                players: [alice, computer],
+                plates: {
+                  alice: [deck[0]],
+                },
+                drawPile: drawPile,
+                discardPile: [deck[1], deck[2]],
+                currentPlayerIndex: 1,
+                lastPlayerIndex: 0,
+                drawnCard: deck[3],
+                drawnFrom: Pile.draw,
+              );
+
+          test(
+            'keep everything but the order of the draw pile',
+            () {
+              final original = build(deck.sublist(4));
+
+              final copy = GameController.fromJson(original.toJson());
+
+              expect(copy.toJson(), original.toJson());
+              expect(copy.players.map((p) => p.name), ['Alice', 'Computer']);
+              expect(copy.players.map((p) => p.isAi), [false, true]);
+              expect(copy.plateOf(copy.players[0]), Plate([deck[0]]));
+              expect(copy.discardPile, [deck[1], deck[2]]);
+              expect(copy.drawPile, unorderedEquals(deck.sublist(4)));
+              expect(copy.lastPlayer, same(copy.players[0]));
+              expect(copy.drawnCard, deck[3]);
+              expect(copy.drawnFrom, Pile.draw);
+            },
+          );
+
+          test(
+            'do not reveal the order of the draw pile',
+            () {
+              expect(
+                build(deck.sublist(4).reversed.toList()).toJson(),
+                build(deck.sublist(4)).toJson(),
+              );
+            },
+          );
+
+          test(
+            'keep the winner',
+            () {
+              final original = GameController(
+                players: [alice, computer],
+                plates: {
+                  computer: [for (var i = 0; i < 20; i += 4) deck[i]],
+                },
+                drawPile: [],
+              );
+
+              expect(
+                GameController.fromJson(original.toJson()).winnerIndex,
+                1,
+              );
+            },
+          );
+
+          final valid = build(deck.sublist(4)).toJson();
+          final invalid = <String, Map<String, Object?>>{
+            'a missing field': {...valid}..remove('lastPlayerIndex'),
+            'too few players': {...valid, 'players': <Object?>[]},
+            'a player that is not an object': {
+              ...valid,
+              'players': [1, 2],
+            },
+            'an unknown card': {...valid, 'drawnCard': 'nope'},
+            'too many cards to draw': {...valid, 'drawPileCount': 31},
+            'a last player out of range': {...valid, 'lastPlayerIndex': 2},
+          };
+
+          for (final MapEntry(key: description, value: json)
+              in invalid.entries) {
+            test(
+              'throw a FormatException for $description',
+              () {
+                expect(
+                  () => GameController.fromJson(json),
+                  throwsFormatException,
+                );
+              },
+            );
+          }
+        },
+      );
     },
   );
 }

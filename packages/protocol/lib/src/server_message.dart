@@ -1,7 +1,6 @@
 import 'package:game_engine/game_engine.dart';
 
 import 'error_code.dart';
-import 'game_state.dart';
 
 /// A message from the server to the app.
 sealed class ServerMessage {
@@ -37,12 +36,12 @@ sealed class ServerMessage {
 /// The game has started.
 final class GameStarted extends ServerMessage {
   /// The game as it starts.
-  final GameState state;
+  final Game game;
 
-  /// The index into [GameState.players] of the player receiving this message.
+  /// The index into [Game.players] of the player receiving this message.
   final int playerIndex;
 
-  const GameStarted({required this.state, required this.playerIndex});
+  const GameStarted({required this.game, required this.playerIndex});
 
   /// Reads the object that [toJson] returns.
   ///
@@ -50,11 +49,11 @@ final class GameStarted extends ServerMessage {
   factory GameStarted.fromJson(Map<String, Object?> json) {
     if (json
         case {
-          'state': final Map<String, Object?> state,
+          'game': final Map<String, Object?> game,
           'playerIndex': final int playerIndex,
         }) {
       return GameStarted(
-        state: GameState.fromJson(state),
+        game: GameController.fromJson(game),
         playerIndex: playerIndex,
       );
     }
@@ -68,7 +67,7 @@ final class GameStarted extends ServerMessage {
   @override
   Map<String, Object?> toJson() => {
         ...super.toJson(),
-        'state': state.toJson(),
+        'game': game.toJson(),
         'playerIndex': playerIndex,
       };
 }
@@ -76,9 +75,9 @@ final class GameStarted extends ServerMessage {
 /// The current player has drawn a card.
 final class CardDrawn extends ServerMessage {
   /// The game with the card drawn.
-  final GameState state;
+  final Game game;
 
-  const CardDrawn({required this.state});
+  const CardDrawn({required this.game});
 
   /// Reads the object that [toJson] returns.
   ///
@@ -86,9 +85,9 @@ final class CardDrawn extends ServerMessage {
   factory CardDrawn.fromJson(Map<String, Object?> json) {
     if (json
         case {
-          'state': final Map<String, Object?> state,
+          'game': final Map<String, Object?> game,
         }) {
-      return CardDrawn(state: GameState.fromJson(state));
+      return CardDrawn(game: GameController.fromJson(game));
     }
 
     throw FormatException('Could not deserialize CardDrawn, json=$json');
@@ -100,17 +99,17 @@ final class CardDrawn extends ServerMessage {
   @override
   Map<String, Object?> toJson() => {
         ...super.toJson(),
-        'state': state.toJson(),
+        'game': game.toJson(),
       };
 }
 
 /// A player has placed or discarded their drawn card. If this won the game,
-/// [state] has a [GameState.winnerIndex].
+/// [game] has a [Game.winnerIndex].
 final class CardPlayed extends ServerMessage {
   /// The game after the play.
-  final GameState state;
+  final Game game;
 
-  /// The index into [GameState.players] of the player who played the card.
+  /// The index into [Game.players] of the player who played the card.
   final int playerIndex;
 
   /// The card that was played.
@@ -120,7 +119,7 @@ final class CardPlayed extends ServerMessage {
   final DrawnCardPlay play;
 
   const CardPlayed({
-    required this.state,
+    required this.game,
     required this.playerIndex,
     required this.card,
     required this.play,
@@ -132,13 +131,13 @@ final class CardPlayed extends ServerMessage {
   factory CardPlayed.fromJson(Map<String, Object?> json) {
     if (json
         case {
-          'state': final Map<String, Object?> state,
+          'game': final Map<String, Object?> game,
           'playerIndex': final int playerIndex,
           'card': final String card,
           'play': final String play,
         }) {
       return CardPlayed(
-        state: GameState.fromJson(state),
+        game: GameController.fromJson(game),
         playerIndex: playerIndex,
         card: Card.fromJson(card),
         play: DrawnCardPlay.fromJson(play),
@@ -154,7 +153,7 @@ final class CardPlayed extends ServerMessage {
   @override
   Map<String, Object?> toJson() => {
         ...super.toJson(),
-        'state': state.toJson(),
+        'game': game.toJson(),
         'playerIndex': playerIndex,
         'card': card.toJson(),
         'play': play.toJson(),

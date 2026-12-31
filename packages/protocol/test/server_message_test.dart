@@ -6,59 +6,51 @@ import 'package:test/test.dart';
 
 void main() {
   final deck = buildDeck();
-  final state = GameState(
-    players: [
-      PlayerState(name: 'Alice', plate: [deck[0], deck[4]]),
-      const PlayerState(name: 'Bob', plate: []),
-    ],
+  final alice = Player(name: 'Alice');
+  final game = GameController(
+    players: [alice, Player(name: 'Bob')],
+    plates: {
+      alice: [deck[0], deck[4]],
+    },
+    drawPile: deck.sublist(6),
+    discardPile: [deck[5], deck[1]],
     currentPlayerIndex: 1,
-    winnerIndex: null,
-    drawPileCount: 25,
-    discardPileCount: 2,
-    discardPileTop: deck[1],
+    lastPlayerIndex: 0,
     drawnCard: deck[2],
     drawnFrom: Pile.draw,
-    canDrawFromDrawPile: false,
-    canDrawFromDiscardPile: false,
-    canPlaceDrawnCard: true,
-    canDiscardDrawnCard: false,
   );
-  final stateJson = {
+  final gameJson = {
     'players': [
       {
         'name': 'Alice',
+        'isAi': false,
         'plate': [deck[0].id, deck[4].id],
       },
-      {'name': 'Bob', 'plate': <String>[]},
+      {'name': 'Bob', 'isAi': false, 'plate': <String>[]},
     ],
+    'discardPile': [deck[5].id, deck[1].id],
+    'drawPileCount': 24,
     'currentPlayerIndex': 1,
-    'winnerIndex': null,
-    'drawPileCount': 25,
-    'discardPileCount': 2,
-    'discardPileTop': deck[1].id,
+    'lastPlayerIndex': 0,
     'drawnCard': deck[2].id,
     'drawnFrom': 'draw',
-    'canDrawFromDrawPile': false,
-    'canDrawFromDiscardPile': false,
-    'canPlaceDrawnCard': true,
-    'canDiscardDrawnCard': false,
   };
 
   final messages = <ServerMessage, Map<String, Object?>>{
-    GameStarted(state: state, playerIndex: 1): {
+    GameStarted(game: game, playerIndex: 1): {
       'type': 'gameStarted',
-      'state': stateJson,
+      'game': gameJson,
       'playerIndex': 1,
     },
-    CardDrawn(state: state): {'type': 'cardDrawn', 'state': stateJson},
+    CardDrawn(game: game): {'type': 'cardDrawn', 'game': gameJson},
     CardPlayed(
-      state: state,
+      game: game,
       playerIndex: 0,
       card: deck[3],
       play: DrawnCardPlay.discard,
     ): {
       'type': 'cardPlayed',
-      'state': stateJson,
+      'game': gameJson,
       'playerIndex': 0,
       'card': deck[3].id,
       'play': 'discard',
@@ -84,10 +76,11 @@ void main() {
   test('ignores unrecognised fields, including nested ones', () {
     final source = jsonEncode({
       'type': 'cardDrawn',
-      'state': {
-        ...stateJson,
+      'game': {
+        ...gameJson,
         'players': [
-          {'name': 'Carol', 'plate': <String>[], 'isAi': true},
+          {'name': 'Carol', 'isAi': false, 'plate': <String>[], 'extra': 1},
+          {'name': 'Dan', 'isAi': false, 'plate': <String>[]},
         ],
         'extra': 1,
       },
@@ -97,7 +90,7 @@ void main() {
     expect(
       ServerMessage.fromJson(jsonDecode(source)),
       isA<CardDrawn>()
-          .having((m) => m.state.players.single.name, 'name', 'Carol'),
+          .having((m) => m.game.players.first.name, 'name', 'Carol'),
     );
   });
 
@@ -131,23 +124,23 @@ void main() {
     'text that is not JSON': 'nonsense',
     'a value that is not an object': '[1]',
     'a missing type': '{}',
-    'a missing state': '{"type":"cardDrawn"}',
+    'a missing game': '{"type":"cardDrawn"}',
     'a missing nullable field': jsonEncode({
       'type': 'cardDrawn',
-      'state': {...stateJson}..remove('winnerIndex'),
+      'game': {...gameJson}..remove('lastPlayerIndex'),
     }),
     'an unknown card': jsonEncode({
       'type': 'cardDrawn',
-      'state': {...stateJson, 'drawnCard': 'nope'},
+      'game': {...gameJson, 'drawnCard': 'nope'},
     }),
     'an unknown pile': jsonEncode({
       'type': 'cardDrawn',
-      'state': {...stateJson, 'drawnFrom': 'nope'},
+      'game': {...gameJson, 'drawnFrom': 'nope'},
     }),
     'a player that is not an object': jsonEncode({
       'type': 'cardDrawn',
-      'state': {
-        ...stateJson,
+      'game': {
+        ...gameJson,
         'players': [1],
       },
     }),

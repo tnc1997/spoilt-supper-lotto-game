@@ -38,7 +38,9 @@ class GameController implements Game {
   /// by player, and a player without an entry starts with an empty plate.
   /// [currentPlayerIndex] is the index into [players] of the player
   /// whose turn it is, and [drawnCard] is a card they have already drawn
-  /// and not yet played, from the pile given by [drawnFrom]. A player
+  /// and not yet played, from the pile given by [drawnFrom].
+  /// [lastPlayerIndex] is the index into [players] of the player who most
+  /// recently played a drawn card, if any. A player
   /// whose plate is already full is the [winner], so the game is over and
   /// [currentPlayerIndex] defaults to theirs; otherwise it defaults to the
   /// first player's. Pass a seeded [random] for reproducible reshuffles of
@@ -52,7 +54,8 @@ class GameController implements Game {
   /// a key of [plates] isn't one of [players], if two of a player's cards
   /// share a category, if more than one player's plate is full, since a
   /// game can only have one winner, if [currentPlayerIndex] is out of
-  /// range, if it isn't the winner's index once the game is over, or if
+  /// range, if it isn't the winner's index once the game is over, if
+  /// [lastPlayerIndex] is out of range, or if
   /// only one of [drawnCard] and [drawnFrom] is given.
   GameController({
     required List<Player> players,
@@ -60,6 +63,7 @@ class GameController implements Game {
     required List<Card> drawPile,
     List<Card> discardPile = const [],
     int? currentPlayerIndex,
+    int? lastPlayerIndex,
     Card? drawnCard,
     Pile? drawnFrom,
     Random? random,
@@ -68,6 +72,7 @@ class GameController implements Game {
           drawPile: drawPile,
           discardPile: discardPile,
           currentPlayerIndex: currentPlayerIndex,
+          lastPlayerIndex: lastPlayerIndex,
           drawnCard: drawnCard,
           drawnFrom: drawnFrom,
           random: random,
@@ -78,6 +83,7 @@ class GameController implements Game {
     required List<Card> drawPile,
     required List<Card> discardPile,
     required int? currentPlayerIndex,
+    required int? lastPlayerIndex,
     required Card? drawnCard,
     required Pile? drawnFrom,
     required Random? random,
@@ -86,6 +92,7 @@ class GameController implements Game {
         _drawPile = List.of(drawPile),
         _discardPile = List.of(discardPile),
         _currentPlayerIndex = currentPlayerIndex ?? 0,
+        _lastPlayerIndex = lastPlayerIndex,
         _winnerIndex = _findWinnerIndex(seats),
         _drawnCard = drawnCard,
         _drawnFrom = drawnFrom,
@@ -111,6 +118,10 @@ class GameController implements Game {
       _seats,
       'currentPlayerIndex',
     );
+
+    if (lastPlayerIndex != null) {
+      RangeError.checkValidIndex(lastPlayerIndex, _seats, 'lastPlayerIndex');
+    }
 
     final winnerIndex = _winnerIndex;
 
@@ -146,6 +157,75 @@ class GameController implements Game {
     shuffle(deck, random);
 
     return GameController(players: players, drawPile: deck, random: random);
+  }
+
+  /// Reads the object that [toJson] returns.
+  ///
+  /// The order of the draw pile isn't in [json], so the pile is filled with
+  /// as many of the cards that aren't anywhere else, in no meaningful
+  /// order. Only read such a game: a move made on it may differ from the
+  /// same move made on the original.
+  ///
+  /// Throws a [FormatException] if [json] isn't valid.
+  factory GameController.fromJson(Map<String, Object?> json) {
+    if (json
+        case {
+          'players': final List<Object?> entries,
+          'discardPile': final List<Object?> discardIds,
+          'drawPileCount': final int drawPileCount,
+          'currentPlayerIndex': final int currentPlayerIndex,
+          'lastPlayerIndex': final int? lastPlayerIndex,
+          'drawnCard': final String? drawnId,
+          'drawnFrom': final String? drawnFrom,
+        }) {
+      final players = <Player>[];
+      final plates = <Player, List<Card>>{};
+
+      for (final entry in entries) {
+        if (entry
+            case final Map<String, Object?> map &&
+                {'plate': final List<Object?> plate}) {
+          final player = Player.fromJson(map);
+          players.add(player);
+          plates[player] = [for (final id in plate) Card.fromJson(id)];
+        } else {
+          throw FormatException('Could not deserialize Player, json=$entry');
+        }
+      }
+
+      final discardPile = [for (final id in discardIds) Card.fromJson(id)];
+      final drawnCard = drawnId == null ? null : Card.fromJson(drawnId);
+      final seen = {
+        ...discardPile,
+        ...plates.values.expand((cards) => cards),
+        if (drawnCard != null) drawnCard,
+      };
+      final unseen = [
+        for (final card in buildDeck())
+          if (!seen.contains(card)) card,
+      ];
+
+      if (drawPileCount < 0 || drawPileCount > unseen.length) {
+        throw FormatException('Invalid drawPileCount', drawPileCount);
+      }
+
+      try {
+        return GameController(
+          players: players,
+          plates: plates,
+          drawPile: unseen.sublist(0, drawPileCount),
+          discardPile: discardPile,
+          currentPlayerIndex: currentPlayerIndex,
+          lastPlayerIndex: lastPlayerIndex,
+          drawnCard: drawnCard,
+          drawnFrom: drawnFrom == null ? null : Pile.fromJson(drawnFrom),
+        );
+      } on ArgumentError catch (error) {
+        throw FormatException('Could not deserialize GameController: $error');
+      }
+    }
+
+    throw FormatException('Could not deserialize GameController, json=$json');
   }
 
   /// The players in turn order, taken from the seats once, since they
@@ -248,6 +328,23 @@ class GameController implements Game {
   @override
   bool get canDrawFromDiscardPile =>
       !isGameOver && _drawnCard == null && _discardPile.isNotEmpty;
+
+  @override
+  Map<String, Object?> toJson() => {
+        'players': [
+          for (final seat in _seats)
+            {
+              ...seat.player.toJson(),
+              'plate': [for (final card in seat.plate.cards) card.toJson()],
+            },
+        ],
+        'discardPile': [for (final card in _discardPile) card.toJson()],
+        'drawPileCount': _drawPile.length,
+        'currentPlayerIndex': _currentPlayerIndex,
+        'lastPlayerIndex': _lastPlayerIndex,
+        'drawnCard': _drawnCard?.toJson(),
+        'drawnFrom': _drawnFrom?.toJson(),
+      };
 
   /// Removes the top card from the draw pile and holds it as the
   /// [drawnCard] until the current player plays it, with [drawnFrom] set to

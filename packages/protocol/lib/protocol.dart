@@ -15,6 +15,10 @@
 /// Additions mustn't need a new [subprotocol] name, since a newer app may
 /// connect to an older server, and an older app to a newer server.
 ///
+/// **Rules.** The app works out the allowed moves from the game it's sent,
+/// with its own copy of `game_engine`, so a change to the rules needs a new
+/// [subprotocol] name. The server still checks every move.
+///
 /// **Fields.** Decoding ignores any field it doesn't recognise. A field added
 /// after the first release must be optional, with a default for when it's
 /// missing, because an older sender won't include it.
@@ -36,7 +40,5 @@ library;
 
 export 'src/client_message.dart';
 export 'src/error_code.dart';
-export 'src/game_state.dart';
-export 'src/player_state.dart';
 export 'src/server_message.dart';
 export 'src/subprotocol.dart';
