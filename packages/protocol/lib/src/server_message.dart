@@ -165,10 +165,11 @@ final class MessageRejected extends ServerMessage {
   /// code that was sent.
   final ErrorCode? code;
 
-  /// Details for logs and debugging.
-  final String message;
+  /// What was wrong, for a person to read. Use [code] to decide what to do,
+  /// and don't parse this.
+  final String detail;
 
-  const MessageRejected({required this.code, required this.message});
+  const MessageRejected({required this.code, required this.detail});
 
   /// Reads the object that [toJson] returns.
   ///
@@ -177,11 +178,11 @@ final class MessageRejected extends ServerMessage {
     if (json
         case {
           'code': final String? code,
-          'message': final String message,
+          'detail': final String detail,
         }) {
       return MessageRejected(
         code: ErrorCode.fromJson(code),
-        message: message,
+        detail: detail,
       );
     }
 
@@ -195,7 +196,7 @@ final class MessageRejected extends ServerMessage {
   Map<String, Object?> toJson() => {
         ...super.toJson(),
         'code': code?.toJson(),
-        'message': message,
+        'detail': detail,
       };
 }
 

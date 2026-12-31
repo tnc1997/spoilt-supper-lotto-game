@@ -174,15 +174,15 @@
           ],
           "description": "Why it was rejected, or null if the sender doesn't know the code."
         },
-        "message": {
+        "detail": {
           "type": "string",
-          "description": "Details for logs and debugging."
+          "description": "What was wrong, for a person to read. Don't parse it."
         }
       },
       "required": [
         "type",
         "code",
-        "message"
+        "detail"
       ]
     },
     "game": {

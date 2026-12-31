@@ -59,10 +59,10 @@ void main() {
       'card': deck[3].toJson(),
       'play': 'discard',
     },
-    const MessageRejected(code: ErrorCode.notYourTurn, message: 'Wait'): {
+    const MessageRejected(code: ErrorCode.notYourTurn, detail: 'Wait'): {
       'type': 'messageRejected',
       'code': 'notYourTurn',
-      'message': 'Wait',
+      'detail': 'Wait',
     },
   };
 
@@ -103,7 +103,7 @@ void main() {
   });
 
   test('decodes its own encoding of an error without a code', () {
-    const message = MessageRejected(code: null, message: 'Full');
+    const message = MessageRejected(code: null, detail: 'Full');
 
     expect(
       ServerMessage.fromJson(jsonDecode(jsonEncode(message))),
@@ -111,13 +111,13 @@ void main() {
     );
   });
 
-  test('keeps the message of an unrecognised error code', () {
+  test('keeps the detail of an unrecognised error code', () {
     expect(
       ServerMessage.fromJson(jsonDecode(
-          '{"type":"messageRejected","code":"roomFull","message":"Full"}')),
+          '{"type":"messageRejected","code":"roomFull","detail":"Full"}')),
       isA<MessageRejected>()
           .having((m) => m.code, 'code', isNull)
-          .having((m) => m.message, 'message', 'Full'),
+          .having((m) => m.detail, 'detail', 'Full'),
     );
   });
 
