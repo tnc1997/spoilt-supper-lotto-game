@@ -13,5 +13,15 @@ enum Category {
   carbohydrate,
 
   /// Grape Soda, Milk, Orange Soda, Water.
-  drink,
+  drink;
+
+  /// The value that [toJson] returns.
+  ///
+  /// Throws a [FormatException] if there isn't one.
+  factory Category.fromJson(String json) =>
+      values.asNameMap()[json] ??
+      (throw FormatException('Unknown Category', json));
+
+  /// This value as JSON, which is its name.
+  String toJson() => name;
 }

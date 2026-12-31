@@ -211,6 +211,43 @@ void main() {
           );
         },
       );
+
+      group(
+        'fromJson',
+        () {
+          test(
+            'reads what toJson returns',
+            () {
+              for (final card in buildDeck()) {
+                expect(Card.fromJson(card.toJson()), card);
+              }
+            },
+          );
+
+          test(
+            'reads a card that is not in the deck',
+            () {
+              expect(Card.fromJson(card.toJson()), card);
+            },
+          );
+
+          final invalid = <String, Map<String, Object?>>{
+            'a missing field': {...card.toJson()}..remove('name'),
+            'an unknown type': {...card.toJson(), 'type': 'nope'},
+            'an unknown category': {...card.toJson(), 'category': 'nope'},
+          };
+
+          for (final MapEntry(key: description, value: json)
+              in invalid.entries) {
+            test(
+              'throws a FormatException for $description',
+              () {
+                expect(() => Card.fromJson(json), throwsFormatException);
+              },
+            );
+          }
+        },
+      );
     },
   );
 }

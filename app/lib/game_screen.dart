@@ -203,8 +203,8 @@ class _GameScreenState extends State<GameScreen> {
     } else if (game.canPlaceDrawnCard && game.canDiscardDrawnCard) {
       _notifier.startPlayingDrawnCard(
         strategy.shouldPlaceDrawnCard(game)
-            ? DrawnCardPlay.place
-            : DrawnCardPlay.discard,
+            ? engine.DrawnCardPlay.place
+            : engine.DrawnCardPlay.discard,
       );
     }
   }

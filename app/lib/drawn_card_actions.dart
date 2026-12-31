@@ -1,6 +1,6 @@
+import 'package:game_engine/game_engine.dart' as engine;
 import 'package:material_ui/material_ui.dart';
 
-import 'game_notifier.dart';
 import 'game_scope.dart';
 
 /// Offers the current player, from the closest [GameScope], a choice of how
@@ -56,13 +56,15 @@ class DrawnCardActions extends StatelessWidget {
           // Disabled while hidden, so that they can't be focused.
           FilledButton(
             onPressed: hasChoice
-                ? () => notifier.startPlayingDrawnCard(DrawnCardPlay.place)
+                ? () =>
+                    notifier.startPlayingDrawnCard(engine.DrawnCardPlay.place)
                 : null,
             child: const Text('Place'),
           ),
           OutlinedButton(
             onPressed: hasChoice
-                ? () => notifier.startPlayingDrawnCard(DrawnCardPlay.discard)
+                ? () =>
+                    notifier.startPlayingDrawnCard(engine.DrawnCardPlay.discard)
                 : null,
             child: const Text('Discard'),
           ),

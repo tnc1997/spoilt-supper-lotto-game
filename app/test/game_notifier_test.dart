@@ -104,9 +104,9 @@ void main() {
               notifier.drawFromDrawPile();
               notifications.clear();
 
-              notifier.startPlayingDrawnCard(DrawnCardPlay.place);
+              notifier.startPlayingDrawnCard(engine.DrawnCardPlay.place);
 
-              expect(notifier.drawnCardPlay, DrawnCardPlay.place);
+              expect(notifier.drawnCardPlay, engine.DrawnCardPlay.place);
               expect(controller.drawnCard, sausages);
               expect(controller.plateOf(alice)[engine.Category.main], isNull);
               expect(notifications, ['Alice: Sausages']);
@@ -121,9 +121,9 @@ void main() {
               notifier.drawFromDrawPile();
               notifications.clear();
 
-              notifier.startPlayingDrawnCard(DrawnCardPlay.discard);
+              notifier.startPlayingDrawnCard(engine.DrawnCardPlay.discard);
 
-              expect(notifier.drawnCardPlay, DrawnCardPlay.discard);
+              expect(notifier.drawnCardPlay, engine.DrawnCardPlay.discard);
               expect(controller.drawnCard, sausages);
               expect(controller.discardPile, [fishFingers]);
               expect(notifications, ['Alice: Sausages']);
@@ -136,12 +136,12 @@ void main() {
               setUpGame(alicesCards: [pie]);
               notifier
                 ..drawFromDrawPile()
-                ..startPlayingDrawnCard(DrawnCardPlay.place);
+                ..startPlayingDrawnCard(engine.DrawnCardPlay.place);
               notifications.clear();
 
-              notifier.startPlayingDrawnCard(DrawnCardPlay.discard);
+              notifier.startPlayingDrawnCard(engine.DrawnCardPlay.discard);
 
-              expect(notifier.drawnCardPlay, DrawnCardPlay.place);
+              expect(notifier.drawnCardPlay, engine.DrawnCardPlay.place);
               expect(notifications, isEmpty);
             },
           );
@@ -151,7 +151,7 @@ void main() {
             () {
               notifier
                 ..drawFromDrawPile()
-                ..startPlayingDrawnCard(DrawnCardPlay.place)
+                ..startPlayingDrawnCard(engine.DrawnCardPlay.place)
                 ..placeDrawnCard();
 
               expect(notifier.drawnCardPlay, isNull);
@@ -163,7 +163,8 @@ void main() {
             'placed',
             () {
               expect(
-                () => notifier.startPlayingDrawnCard(DrawnCardPlay.place),
+                () =>
+                    notifier.startPlayingDrawnCard(engine.DrawnCardPlay.place),
                 throwsStateError,
               );
               expect(notifier.drawnCardPlay, isNull);
@@ -179,7 +180,8 @@ void main() {
               notifications.clear();
 
               expect(
-                () => notifier.startPlayingDrawnCard(DrawnCardPlay.discard),
+                () => notifier
+                    .startPlayingDrawnCard(engine.DrawnCardPlay.discard),
                 throwsStateError,
               );
               expect(notifier.drawnCardPlay, isNull);
@@ -217,7 +219,7 @@ void main() {
                   for (final playedCard in notifier.playedCards)
                     (playedCard.player, playedCard.card, playedCard.play),
                 ],
-                [(alice, sausages, DrawnCardPlay.place)],
+                [(alice, sausages, engine.DrawnCardPlay.place)],
               );
             },
           );
@@ -254,7 +256,7 @@ void main() {
                   for (final playedCard in notifier.playedCards)
                     (playedCard.player, playedCard.card, playedCard.play),
                 ],
-                [(alice, sausages, DrawnCardPlay.discard)],
+                [(alice, sausages, engine.DrawnCardPlay.discard)],
               );
             },
           );

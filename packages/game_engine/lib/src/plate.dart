@@ -1,6 +1,7 @@
 import 'card.dart';
 import 'card_type.dart';
 import 'category.dart';
+import 'list_from_json.dart';
 
 /// A player's place-setting board, with one slot per [Category].
 ///
@@ -17,6 +18,21 @@ class Plate {
   /// slot holds one card.
   Plate([Iterable<Card> cards = const []]) : _slots = _slotsOf(cards);
 
+  /// Reads the object that [toJson] returns.
+  ///
+  /// Throws a [FormatException] if [json] isn't valid.
+  factory Plate.fromJson(Map<String, Object?> json) {
+    if (json case {'cards': final List<Object?> cards}) {
+      try {
+        return Plate(listFromJson(cards, Card.fromJson));
+      } on ArgumentError catch (error) {
+        throw FormatException('Could not deserialize Plate: $error');
+      }
+    }
+
+    throw FormatException('Could not deserialize Plate, json=$json');
+  }
+
   /// The cards on this plate, in no particular order.
   Iterable<Card> get cards => _slots.values;
 
@@ -30,6 +46,11 @@ class Plate {
 
   /// Whether every slot is filled, i.e. the meal is complete.
   bool get isFull => Category.values.every(isFilled);
+
+  /// This plate as a JSON object.
+  Map<String, Object?> toJson() => {
+        'cards': [for (final card in cards) card.toJson()],
+      };
 
   /// Whether [other] is a plate with the same card in every slot.
   @override

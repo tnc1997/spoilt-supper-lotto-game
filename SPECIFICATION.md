@@ -66,7 +66,8 @@ code and can be reused by the server later without a rewrite.
 ```
 spoilt-supper-lotto-game/
 ├── packages/
-│   └── game_engine/     # pure Dart: Card, Category, Player, GameController, rules
+│   ├── game_engine/     # pure Dart: Card, Category, Player, GameController, rules
+│   └── protocol/        # pure Dart: the messages between the app and server
 ├── app/                 # Flutter client
 ├── server/              # Dart WebSocket server (added in v0.5.0)
 └── README.md

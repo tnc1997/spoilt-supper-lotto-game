@@ -5,6 +5,7 @@ import 'card.dart';
 import 'card_type.dart';
 import 'deck.dart';
 import 'game.dart';
+import 'list_from_json.dart';
 import 'pile.dart';
 import 'plate.dart';
 import 'player.dart';
@@ -38,7 +39,9 @@ class GameController implements Game {
   /// by player, and a player without an entry starts with an empty plate.
   /// [currentPlayerIndex] is the index into [players] of the player
   /// whose turn it is, and [drawnCard] is a card they have already drawn
-  /// and not yet played, from the pile given by [drawnFrom]. A player
+  /// and not yet played, from the pile given by [drawnFrom].
+  /// [lastPlayerIndex] is the index into [players] of the player who most
+  /// recently played a drawn card, if any. A player
   /// whose plate is already full is the [winner], so the game is over and
   /// [currentPlayerIndex] defaults to theirs; otherwise it defaults to the
   /// first player's. Pass a seeded [random] for reproducible reshuffles of
@@ -52,7 +55,8 @@ class GameController implements Game {
   /// a key of [plates] isn't one of [players], if two of a player's cards
   /// share a category, if more than one player's plate is full, since a
   /// game can only have one winner, if [currentPlayerIndex] is out of
-  /// range, if it isn't the winner's index once the game is over, or if
+  /// range, if it isn't the winner's index once the game is over, if
+  /// [lastPlayerIndex] is out of range, or if
   /// only one of [drawnCard] and [drawnFrom] is given.
   GameController({
     required List<Player> players,
@@ -60,6 +64,7 @@ class GameController implements Game {
     required List<Card> drawPile,
     List<Card> discardPile = const [],
     int? currentPlayerIndex,
+    int? lastPlayerIndex,
     Card? drawnCard,
     Pile? drawnFrom,
     Random? random,
@@ -68,6 +73,7 @@ class GameController implements Game {
           drawPile: drawPile,
           discardPile: discardPile,
           currentPlayerIndex: currentPlayerIndex,
+          lastPlayerIndex: lastPlayerIndex,
           drawnCard: drawnCard,
           drawnFrom: drawnFrom,
           random: random,
@@ -78,6 +84,7 @@ class GameController implements Game {
     required List<Card> drawPile,
     required List<Card> discardPile,
     required int? currentPlayerIndex,
+    required int? lastPlayerIndex,
     required Card? drawnCard,
     required Pile? drawnFrom,
     required Random? random,
@@ -86,6 +93,7 @@ class GameController implements Game {
         _drawPile = List.of(drawPile),
         _discardPile = List.of(discardPile),
         _currentPlayerIndex = currentPlayerIndex ?? 0,
+        _lastPlayerIndex = lastPlayerIndex,
         _winnerIndex = _findWinnerIndex(seats),
         _drawnCard = drawnCard,
         _drawnFrom = drawnFrom,
@@ -111,6 +119,10 @@ class GameController implements Game {
       _seats,
       'currentPlayerIndex',
     );
+
+    if (lastPlayerIndex != null) {
+      RangeError.checkValidIndex(lastPlayerIndex, _seats, 'lastPlayerIndex');
+    }
 
     final winnerIndex = _winnerIndex;
 
@@ -146,6 +158,52 @@ class GameController implements Game {
     shuffle(deck, random);
 
     return GameController(players: players, drawPile: deck, random: random);
+  }
+
+  /// Reads the object that [toJson] returns.
+  ///
+  /// The draw pile in [json] isn't in its real order, so only read such a
+  /// game: a move made on it may differ from the same move made on the
+  /// original.
+  ///
+  /// Throws a [FormatException] if [json] isn't valid.
+  factory GameController.fromJson(Map<String, Object?> json) {
+    if (json
+        case {
+          'players': final List<Object?> playerEntries,
+          'plates': final List<Object?> plateEntries,
+          'discardPile': final List<Object?> discards,
+          'drawPile': final List<Object?> draws,
+          'currentPlayerIndex': final int currentPlayerIndex,
+          'lastPlayerIndex': final int? lastPlayerIndex,
+          'drawnCard': final Map<String, Object?>? drawnCard,
+          'drawnFrom': final String? drawnFrom,
+        }) {
+      final players = listFromJson(playerEntries, Player.fromJson);
+      final plates = listFromJson(plateEntries, Plate.fromJson);
+      final discardPile = listFromJson(discards, Card.fromJson);
+      final drawPile = listFromJson(draws, Card.fromJson);
+
+      try {
+        return GameController(
+          players: players,
+          plates: Map.fromIterables(
+            players,
+            [for (final plate in plates) plate.cards.toList()],
+          ),
+          drawPile: drawPile,
+          discardPile: discardPile,
+          currentPlayerIndex: currentPlayerIndex,
+          lastPlayerIndex: lastPlayerIndex,
+          drawnCard: drawnCard == null ? null : Card.fromJson(drawnCard),
+          drawnFrom: drawnFrom == null ? null : Pile.fromJson(drawnFrom),
+        );
+      } on ArgumentError catch (error) {
+        throw FormatException('Could not deserialize GameController: $error');
+      }
+    }
+
+    throw FormatException('Could not deserialize GameController, json=$json');
   }
 
   /// The players in turn order, taken from the seats once, since they
@@ -248,6 +306,23 @@ class GameController implements Game {
   @override
   bool get canDrawFromDiscardPile =>
       !isGameOver && _drawnCard == null && _discardPile.isNotEmpty;
+
+  @override
+  Map<String, Object?> toJson() {
+    // Sorted so that the order the cards will be drawn in isn't revealed.
+    final drawPile = _drawPile.toList()..sort((a, b) => a.id.compareTo(b.id));
+
+    return {
+      'players': [for (final player in players) player.toJson()],
+      'plates': [for (final seat in _seats) seat.plate.toJson()],
+      'discardPile': [for (final card in _discardPile) card.toJson()],
+      'drawPile': [for (final card in drawPile) card.toJson()],
+      'currentPlayerIndex': _currentPlayerIndex,
+      'lastPlayerIndex': _lastPlayerIndex,
+      'drawnCard': _drawnCard?.toJson(),
+      'drawnFrom': _drawnFrom?.toJson(),
+    };
+  }
 
   /// Removes the top card from the draw pile and holds it as the
   /// [drawnCard] until the current player plays it, with [drawnFrom] set to

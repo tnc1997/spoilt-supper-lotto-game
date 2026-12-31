@@ -23,6 +23,9 @@ jobs:
       - name: Analyze game_engine
         run: dart analyze
         working-directory: packages/game_engine
+      - name: Analyze protocol
+        run: dart analyze
+        working-directory: packages/protocol
       - name: Analyze server
         run: dart analyze
         working-directory: server

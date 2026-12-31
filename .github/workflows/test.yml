@@ -23,6 +23,9 @@ jobs:
       - name: Test game_engine
         run: dart test
         working-directory: packages/game_engine
+      - name: Test protocol
+        run: dart test
+        working-directory: packages/protocol
       - name: Test server
         run: dart test
         working-directory: server

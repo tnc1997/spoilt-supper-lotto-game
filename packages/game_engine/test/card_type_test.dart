@@ -22,6 +22,15 @@ void main() {
           );
         },
       );
+
+      test(
+        'survives converting to and from JSON',
+        () {
+          for (final value in CardType.values) {
+            expect(CardType.fromJson(value.toJson()), value);
+          }
+        },
+      );
     },
   );
 }

@@ -25,6 +25,37 @@ class Card {
     required this.name,
   });
 
+  /// Reads the object that [toJson] returns. The card needn't be one in the
+  /// deck.
+  ///
+  /// Throws a [FormatException] if [json] isn't valid.
+  factory Card.fromJson(Map<String, Object?> json) {
+    if (json
+        case {
+          'id': final String id,
+          'type': final String type,
+          'category': final String category,
+          'name': final String name,
+        }) {
+      return Card(
+        id: id,
+        type: CardType.fromJson(type),
+        category: Category.fromJson(category),
+        name: name,
+      );
+    }
+
+    throw FormatException('Could not deserialize Card, json=$json');
+  }
+
+  /// This card as a JSON object.
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'type': type.toJson(),
+        'category': category.toJson(),
+        'name': name,
+      };
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
