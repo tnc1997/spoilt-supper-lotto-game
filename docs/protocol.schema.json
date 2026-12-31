@@ -89,7 +89,7 @@
           "$ref": "#/$defs/cardPlayed"
         },
         {
-          "$ref": "#/$defs/error"
+          "$ref": "#/$defs/messageRejected"
         }
       ]
     },
@@ -156,12 +156,12 @@
         "play"
       ]
     },
-    "error": {
+    "messageRejected": {
       "description": "The server rejected a message.",
       "type": "object",
       "properties": {
         "type": {
-          "const": "error"
+          "const": "messageRejected"
         },
         "code": {
           "anyOf": [

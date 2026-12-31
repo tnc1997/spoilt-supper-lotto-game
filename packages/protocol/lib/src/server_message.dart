@@ -24,7 +24,7 @@ sealed class ServerMessage {
         'gameStarted' => GameStarted.fromJson(json),
         'cardDrawn' => CardDrawn.fromJson(json),
         'cardPlayed' => CardPlayed.fromJson(json),
-        'error' => ErrorMessage.fromJson(json),
+        'messageRejected' => MessageRejected.fromJson(json),
         _ => UnknownServerMessage(type),
       };
     }
@@ -160,7 +160,7 @@ final class CardPlayed extends ServerMessage {
 }
 
 /// The server rejected a message.
-final class ErrorMessage extends ServerMessage {
+final class MessageRejected extends ServerMessage {
   /// Why it was rejected, or `null` if this version doesn't recognise the
   /// code that was sent.
   final ErrorCode? code;
@@ -168,28 +168,28 @@ final class ErrorMessage extends ServerMessage {
   /// Details for logs and debugging.
   final String message;
 
-  const ErrorMessage({required this.code, required this.message});
+  const MessageRejected({required this.code, required this.message});
 
   /// Reads the object that [toJson] returns.
   ///
   /// Throws a [FormatException] if [json] isn't valid.
-  factory ErrorMessage.fromJson(Map<String, Object?> json) {
+  factory MessageRejected.fromJson(Map<String, Object?> json) {
     if (json
         case {
           'code': final String? code,
           'message': final String message,
         }) {
-      return ErrorMessage(
+      return MessageRejected(
         code: ErrorCode.fromJson(code),
         message: message,
       );
     }
 
-    throw FormatException('Could not deserialize ErrorMessage, json=$json');
+    throw FormatException('Could not deserialize MessageRejected, json=$json');
   }
 
   @override
-  String get type => 'error';
+  String get type => 'messageRejected';
 
   @override
   Map<String, Object?> toJson() => {
