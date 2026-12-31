@@ -176,14 +176,13 @@ class GameController implements Game {
           'drawPile': final List<Object?> draws,
           'currentPlayerIndex': final int currentPlayerIndex,
           'lastPlayerIndex': final int? lastPlayerIndex,
-          'drawnCard': final Map<String, Object?>? drawn,
+          'drawnCard': final Map<String, Object?>? drawnCard,
           'drawnFrom': final String? drawnFrom,
         }) {
       final players = listFromJson(playerEntries, Player.fromJson);
       final plates = listFromJson(plateEntries, Plate.fromJson);
       final discardPile = listFromJson(discards, Card.fromJson);
       final drawPile = listFromJson(draws, Card.fromJson);
-      final drawnCard = drawn == null ? null : Card.fromJson(drawn);
 
       try {
         return GameController(
@@ -196,7 +195,7 @@ class GameController implements Game {
           discardPile: discardPile,
           currentPlayerIndex: currentPlayerIndex,
           lastPlayerIndex: lastPlayerIndex,
-          drawnCard: drawnCard,
+          drawnCard: drawnCard == null ? null : Card.fromJson(drawnCard),
           drawnFrom: drawnFrom == null ? null : Pile.fromJson(drawnFrom),
         );
       } on ArgumentError catch (error) {
