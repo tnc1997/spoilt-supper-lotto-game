@@ -37,7 +37,7 @@ sealed class ServerMessage {
         ),
       'error' => ErrorMessage(
           // A newer server may send a code that this version doesn't have.
-          code: ErrorCode.values.asNameMap()[read<String>(json, 'code')],
+          code: ErrorCode.values.asNameMap()[read<String?>(json, 'code')],
           message: read<String>(json, 'message'),
         ),
       _ => UnknownServerMessage(type),

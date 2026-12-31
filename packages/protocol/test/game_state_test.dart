@@ -29,6 +29,36 @@ void main() {
     expect(state.canDrawFromDiscardPile, isTrue);
   });
 
+  test('takes the drawn card, and survives encoding and decoding', () {
+    final game = GameController(
+      players: players,
+      drawPile: deck.sublist(1),
+      drawnCard: deck[0],
+      drawnFrom: Pile.draw,
+    );
+
+    final state = GameState.fromJson(GameState.fromGame(game).toJson());
+
+    expect(state.drawnCard, deck[0]);
+    expect(state.drawnFrom, Pile.draw);
+    expect(state.canPlaceDrawnCard, isTrue);
+    expect(state.canDiscardDrawnCard, isFalse);
+    expect(state.discardPileTop, isNull);
+    expect(state.winnerIndex, isNull);
+  });
+
+  test('takes the winner of a game', () {
+    final game = GameController(
+      players: players,
+      plates: {
+        players[1]: [for (var i = 0; i < 20; i += 4) deck[i]],
+      },
+      drawPile: [],
+    );
+
+    expect(GameState.fromGame(game).winnerIndex, 1);
+  });
+
   test('does not reveal the order of the draw pile', () {
     String encode(List<Card> drawPile) => jsonEncode(
           GameState.fromGame(

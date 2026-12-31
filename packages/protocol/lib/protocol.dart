@@ -19,6 +19,10 @@
 /// after the first release must be optional, with a default for when it's
 /// missing, because an older sender won't include it.
 ///
+/// **Values.** An unrecognised [ErrorCode] is read as `null`. Any other new
+/// value in an existing field, such as another [CardPlay], fails to decode, so
+/// needs a new [subprotocol] name.
+///
 /// **Message types.** An unrecognised `type` decodes to
 /// [UnknownClientMessage] or [UnknownServerMessage], rather than failing like
 /// an invalid message. The app ignores an [UnknownServerMessage], so a new

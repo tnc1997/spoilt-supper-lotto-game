@@ -101,6 +101,15 @@ void main() {
     );
   });
 
+  test('decodes its own encoding of an error without a code', () {
+    const message = ErrorMessage(code: null, message: 'Full');
+
+    expect(
+      ServerMessage.decode(message.encode()),
+      isA<ErrorMessage>().having((m) => m.code, 'code', isNull),
+    );
+  });
+
   test('keeps the message of an unrecognised error code', () {
     expect(
       ServerMessage.decode(
