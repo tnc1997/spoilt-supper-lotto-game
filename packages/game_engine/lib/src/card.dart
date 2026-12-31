@@ -1,12 +1,8 @@
 import 'card_type.dart';
 import 'category.dart';
-import 'deck.dart';
 
 /// A single card from the draw or discard pile.
 class Card {
-  /// Every card in the deck, keyed by [id].
-  static final _deck = {for (final card in buildDeck()) card.id: card};
-
   /// Uniquely identifies this card among all cards in play.
   final String id;
 
@@ -29,14 +25,36 @@ class Card {
     required this.name,
   });
 
-  /// The card in the deck with the ID that [toJson] returns.
+  /// Reads the object that [toJson] returns. The card needn't be one in the
+  /// deck.
   ///
-  /// Throws a [FormatException] if there isn't one.
-  factory Card.fromJson(Object? json) =>
-      _deck[json] ?? (throw FormatException('Unknown card ID', json));
+  /// Throws a [FormatException] if [json] isn't valid.
+  factory Card.fromJson(Object? json) {
+    if (json
+        case {
+          'id': final String id,
+          'type': final String type,
+          'category': final String category,
+          'name': final String name,
+        }) {
+      return Card(
+        id: id,
+        type: CardType.fromJson(type),
+        category: Category.fromJson(category),
+        name: name,
+      );
+    }
 
-  /// This card as JSON, which is its [id].
-  String toJson() => id;
+    throw FormatException('Could not deserialize Card, json=$json');
+  }
+
+  /// This card as a JSON object.
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'type': type.toJson(),
+        'category': category.toJson(),
+        'name': name,
+      };
 
   @override
   bool operator ==(Object other) =>

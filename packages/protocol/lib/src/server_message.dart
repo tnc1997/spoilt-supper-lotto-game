@@ -128,7 +128,7 @@ final class CardPlayed extends ServerMessage {
     if (json
         case {
           'game': final Map<String, Object?> game,
-          'card': final String card,
+          'card': final Object? card,
           'play': final String play,
         }) {
       return CardPlayed(

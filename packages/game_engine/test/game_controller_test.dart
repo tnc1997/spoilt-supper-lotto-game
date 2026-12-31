@@ -3482,6 +3482,20 @@ void main() {
           );
 
           test(
+            'do not put a reworded card back in the draw pile',
+            () {
+              final json = build(deck.sublist(4)).toJson();
+              final drawn = {...deck[3].toJson(), 'name': 'Reworded'};
+
+              final copy =
+                  GameController.fromJson({...json, 'drawnCard': drawn});
+
+              expect(
+                  copy.drawPile.map((c) => c.id), isNot(contains(deck[3].id)));
+            },
+          );
+
+          test(
             'keep the winner',
             () {
               final original = GameController(

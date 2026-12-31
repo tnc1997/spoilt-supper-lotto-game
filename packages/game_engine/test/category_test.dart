@@ -25,6 +25,15 @@ void main() {
           );
         },
       );
+
+      test(
+        'survives converting to and from JSON',
+        () {
+          for (final value in Category.values) {
+            expect(Category.fromJson(value.toJson()), value);
+          }
+        },
+      );
     },
   );
 }

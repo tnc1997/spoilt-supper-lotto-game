@@ -216,7 +216,7 @@ void main() {
         'fromJson',
         () {
           test(
-            'reads the card in the deck that toJson was called on',
+            'reads what toJson returns',
             () {
               for (final card in buildDeck()) {
                 expect(Card.fromJson(card.toJson()), card);
@@ -225,11 +225,28 @@ void main() {
           );
 
           test(
-            'throws a FormatException for an unknown ID',
+            'reads a card that is not in the deck',
             () {
-              expect(() => Card.fromJson('nope'), throwsFormatException);
+              expect(Card.fromJson(card.toJson()), card);
             },
           );
+
+          final invalid = <String, Object?>{
+            'a value that is not an object': 'nope',
+            'a missing field': {...card.toJson()}..remove('name'),
+            'an unknown type': {...card.toJson(), 'type': 'nope'},
+            'an unknown category': {...card.toJson(), 'category': 'nope'},
+          };
+
+          for (final MapEntry(key: description, value: json)
+              in invalid.entries) {
+            test(
+              'throws a FormatException for $description',
+              () {
+                expect(() => Card.fromJson(json), throwsFormatException);
+              },
+            );
+          }
         },
       );
     },

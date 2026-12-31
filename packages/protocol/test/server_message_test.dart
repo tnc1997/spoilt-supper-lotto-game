@@ -24,15 +24,15 @@ void main() {
       {
         'name': 'Alice',
         'isAi': false,
-        'plate': [deck[0].id, deck[4].id],
+        'plate': [deck[0].toJson(), deck[4].toJson()],
       },
       {'name': 'Bob', 'isAi': false, 'plate': <String>[]},
     ],
-    'discardPile': [deck[5].id, deck[1].id],
+    'discardPile': [deck[5].toJson(), deck[1].toJson()],
     'drawPileCount': 24,
     'currentPlayerIndex': 1,
     'lastPlayerIndex': 0,
-    'drawnCard': deck[2].id,
+    'drawnCard': deck[2].toJson(),
     'drawnFrom': 'draw',
   };
 
@@ -50,7 +50,7 @@ void main() {
     ): {
       'type': 'cardPlayed',
       'game': gameJson,
-      'card': deck[3].id,
+      'card': deck[3].toJson(),
       'play': 'discard',
     },
     const ErrorMessage(code: ErrorCode.notYourTurn, message: 'Wait'): {

@@ -171,11 +171,11 @@ class GameController implements Game {
     if (json
         case {
           'players': final List<Object?> entries,
-          'discardPile': final List<Object?> discardIds,
+          'discardPile': final List<Object?> discards,
           'drawPileCount': final int drawPileCount,
           'currentPlayerIndex': final int currentPlayerIndex,
           'lastPlayerIndex': final int? lastPlayerIndex,
-          'drawnCard': final String? drawnId,
+          'drawnCard': final Object? drawn,
           'drawnFrom': final String? drawnFrom,
         }) {
       final players = <Player>[];
@@ -187,22 +187,25 @@ class GameController implements Game {
                 {'plate': final List<Object?> plate}) {
           final player = Player.fromJson(map);
           players.add(player);
-          plates[player] = [for (final id in plate) Card.fromJson(id)];
+          plates[player] = [for (final card in plate) Card.fromJson(card)];
         } else {
           throw FormatException('Could not deserialize Player, json=$entry');
         }
       }
 
-      final discardPile = [for (final id in discardIds) Card.fromJson(id)];
-      final drawnCard = drawnId == null ? null : Card.fromJson(drawnId);
-      final seen = {
-        ...discardPile,
-        ...plates.values.expand((cards) => cards),
-        if (drawnCard != null) drawnCard,
+      final discardPile = [for (final card in discards) Card.fromJson(card)];
+      final drawnCard = drawn == null ? null : Card.fromJson(drawn);
+      // Compared by ID, so that a card that has since been reworded isn't
+      // also put in the draw pile.
+      final seenIds = {
+        for (final card in discardPile) card.id,
+        for (final cards in plates.values)
+          for (final card in cards) card.id,
+        drawnCard?.id,
       };
       final unseen = [
         for (final card in buildDeck())
-          if (!seen.contains(card)) card,
+          if (!seenIds.contains(card.id)) card,
       ];
 
       if (drawPileCount < 0 || drawPileCount > unseen.length) {
