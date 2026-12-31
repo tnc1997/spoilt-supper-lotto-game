@@ -45,13 +45,11 @@ void main() {
     CardDrawn(game: game): {'type': 'cardDrawn', 'game': gameJson},
     CardPlayed(
       game: game,
-      playerIndex: 0,
       card: deck[3],
       play: DrawnCardPlay.discard,
     ): {
       'type': 'cardPlayed',
       'game': gameJson,
-      'playerIndex': 0,
       'card': deck[3].id,
       'play': 'discard',
     },

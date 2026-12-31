@@ -103,14 +103,11 @@ final class CardDrawn extends ServerMessage {
       };
 }
 
-/// A player has placed or discarded their drawn card. If this won the game,
-/// [game] has a [Game.winnerIndex].
+/// A player, [Game.lastPlayer], has placed or discarded their drawn card. If
+/// this won the game, [game] has a [Game.winnerIndex].
 final class CardPlayed extends ServerMessage {
   /// The game after the play.
   final Game game;
-
-  /// The index into [Game.players] of the player who played the card.
-  final int playerIndex;
 
   /// The card that was played.
   final Card card;
@@ -120,7 +117,6 @@ final class CardPlayed extends ServerMessage {
 
   const CardPlayed({
     required this.game,
-    required this.playerIndex,
     required this.card,
     required this.play,
   });
@@ -132,13 +128,11 @@ final class CardPlayed extends ServerMessage {
     if (json
         case {
           'game': final Map<String, Object?> game,
-          'playerIndex': final int playerIndex,
           'card': final String card,
           'play': final String play,
         }) {
       return CardPlayed(
         game: GameController.fromJson(game),
-        playerIndex: playerIndex,
         card: Card.fromJson(card),
         play: DrawnCardPlay.fromJson(play),
       );
@@ -154,7 +148,6 @@ final class CardPlayed extends ServerMessage {
   Map<String, Object?> toJson() => {
         ...super.toJson(),
         'game': game.toJson(),
-        'playerIndex': playerIndex,
         'card': card.toJson(),
         'play': play.toJson(),
       };
