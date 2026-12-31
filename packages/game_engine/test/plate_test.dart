@@ -251,9 +251,11 @@ void main() {
             },
           );
 
-          final invalid = <String, Object?>{
-            'a value that is not an object': <Object?>[],
+          final invalid = <String, Map<String, Object?>>{
             'cards that are not a list': {'cards': 'nope'},
+            'a card that is not an object': {
+              'cards': ['nope'],
+            },
             'two cards of the same category': {
               'cards': [deck[0].toJson(), deck[0].toJson()],
             },

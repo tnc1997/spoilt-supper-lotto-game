@@ -10,7 +10,7 @@ enum DrawnCardPlay {
   /// The value that [toJson] returns.
   ///
   /// Throws a [FormatException] if there isn't one.
-  factory DrawnCardPlay.fromJson(Object? json) =>
+  factory DrawnCardPlay.fromJson(String json) =>
       values.asNameMap()[json] ??
       (throw FormatException('Unknown DrawnCardPlay', json));
 

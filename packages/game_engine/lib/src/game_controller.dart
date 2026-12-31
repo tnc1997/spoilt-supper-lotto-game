@@ -175,11 +175,23 @@ class GameController implements Game {
           'drawPileCount': final int drawPileCount,
           'currentPlayerIndex': final int currentPlayerIndex,
           'lastPlayerIndex': final int? lastPlayerIndex,
-          'drawnCard': final Object? drawn,
+          'drawnCard': final Map<String, Object?>? drawn,
           'drawnFrom': final String? drawnFrom,
         }) {
-      final seats = [for (final entry in entries) _Seat.fromJson(entry)];
-      final discardPile = [for (final card in discards) Card.fromJson(card)];
+      final seats = [
+        for (final seat in entries)
+          if (seat case final Map<String, Object?> map)
+            _Seat.fromJson(map)
+          else
+            throw FormatException('Could not deserialize seat, json=$seat'),
+      ];
+      final discardPile = [
+        for (final card in discards)
+          if (card case final Map<String, Object?> map)
+            Card.fromJson(map)
+          else
+            throw FormatException('Could not deserialize Card, json=$card'),
+      ];
       final drawnCard = drawn == null ? null : Card.fromJson(drawn);
       // Compared by ID, so that a card that has since been reworded isn't
       // also put in the draw pile.
@@ -584,11 +596,11 @@ class _Seat {
   /// Reads the object that [toJson] returns.
   ///
   /// Throws a [FormatException] if [json] isn't valid.
-  factory _Seat.fromJson(Object? json) {
+  factory _Seat.fromJson(Map<String, Object?> json) {
     if (json
         case {
           'player': final Map<String, Object?> player,
-          'plate': final Object? plate,
+          'plate': final Map<String, Object?> plate,
         }) {
       return _Seat(Player.fromJson(player), Plate.fromJson(plate));
     }

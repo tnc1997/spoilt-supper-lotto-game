@@ -11,14 +11,17 @@ sealed class ServerMessage {
   /// Returns an [UnknownServerMessage] if its type isn't recognised.
   ///
   /// Throws a [FormatException] if [json] isn't a valid message.
-  factory ServerMessage.fromJson(Object? json) {
-    if (json
-        case final Map<String, Object?> map && {'type': final String type}) {
+  ///
+  /// Check that what the server sent is a JSON object before passing it on,
+  /// as `jsonDecode` returns `dynamic`, so anything else would compile and
+  /// then throw a [TypeError].
+  factory ServerMessage.fromJson(Map<String, Object?> json) {
+    if (json case {'type': final String type}) {
       return switch (type) {
-        'gameStarted' => GameStarted.fromJson(map),
-        'cardDrawn' => CardDrawn.fromJson(map),
-        'cardPlayed' => CardPlayed.fromJson(map),
-        'error' => ErrorMessage.fromJson(map),
+        'gameStarted' => GameStarted.fromJson(json),
+        'cardDrawn' => CardDrawn.fromJson(json),
+        'cardPlayed' => CardPlayed.fromJson(json),
+        'error' => ErrorMessage.fromJson(json),
         _ => UnknownServerMessage(type),
       };
     }
@@ -128,7 +131,7 @@ final class CardPlayed extends ServerMessage {
     if (json
         case {
           'game': final Map<String, Object?> game,
-          'card': final Object? card,
+          'card': final Map<String, Object?> card,
           'play': final String play,
         }) {
       return CardPlayed(

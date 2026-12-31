@@ -10,7 +10,7 @@ enum CardType {
   /// The value that [toJson] returns.
   ///
   /// Throws a [FormatException] if there isn't one.
-  factory CardType.fromJson(Object? json) =>
+  factory CardType.fromJson(String json) =>
       values.asNameMap()[json] ??
       (throw FormatException('Unknown CardType', json));
 

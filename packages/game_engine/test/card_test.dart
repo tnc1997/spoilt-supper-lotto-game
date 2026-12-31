@@ -231,8 +231,7 @@ void main() {
             },
           );
 
-          final invalid = <String, Object?>{
-            'a value that is not an object': 'nope',
+          final invalid = <String, Map<String, Object?>>{
             'a missing field': {...card.toJson()}..remove('name'),
             'an unknown type': {...card.toJson(), 'type': 'nope'},
             'an unknown category': {...card.toJson(), 'category': 'nope'},

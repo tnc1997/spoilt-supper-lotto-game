@@ -130,8 +130,6 @@ void main() {
   });
 
   final invalid = {
-    'text that is not JSON': 'nonsense',
-    'a value that is not an object': '[1]',
     'a missing type': '{}',
     'a missing game': '{"type":"cardDrawn"}',
     'a missing nullable field': jsonEncode({

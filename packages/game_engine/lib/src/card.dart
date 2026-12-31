@@ -29,7 +29,7 @@ class Card {
   /// deck.
   ///
   /// Throws a [FormatException] if [json] isn't valid.
-  factory Card.fromJson(Object? json) {
+  factory Card.fromJson(Map<String, Object?> json) {
     if (json
         case {
           'id': final String id,

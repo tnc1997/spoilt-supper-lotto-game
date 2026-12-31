@@ -10,7 +10,11 @@ sealed class ClientMessage {
   /// Returns an [UnknownClientMessage] if its type isn't recognised.
   ///
   /// Throws a [FormatException] if [json] isn't a valid message.
-  factory ClientMessage.fromJson(Object? json) {
+  ///
+  /// Check that what the app sent is a JSON object before passing it on,
+  /// as `jsonDecode` returns `dynamic`, so anything else would compile and
+  /// then throw a [TypeError].
+  factory ClientMessage.fromJson(Map<String, Object?> json) {
     if (json case {'type': final String type}) {
       return switch (type) {
         'startGame' => const StartGame(),

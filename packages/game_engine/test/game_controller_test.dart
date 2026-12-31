@@ -3521,7 +3521,11 @@ void main() {
               ...valid,
               'seats': [1, 2],
             },
-            'an unknown card': {...valid, 'drawnCard': 'nope'},
+            'a card that is not an object': {...valid, 'drawnCard': 'nope'},
+            'a discarded card that is not an object': {
+              ...valid,
+              'discardPile': ['nope'],
+            },
             'too many cards to draw': {...valid, 'drawPileCount': 31},
             'a last player out of range': {...valid, 'lastPlayerIndex': 2},
           };

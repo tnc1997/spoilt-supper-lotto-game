@@ -36,7 +36,7 @@ void main() {
     );
   });
 
-  for (final source in ['nonsense', '[]', '{}', '{"type":1}']) {
+  for (final source in ['{}', '{"type":1}']) {
     test('throws a FormatException for $source', () {
       expect(() => ClientMessage.fromJson(jsonDecode(source)),
           throwsFormatException);

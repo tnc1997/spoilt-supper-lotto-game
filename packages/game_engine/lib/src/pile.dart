@@ -9,7 +9,7 @@ enum Pile {
   /// The value that [toJson] returns.
   ///
   /// Throws a [FormatException] if there isn't one.
-  factory Pile.fromJson(Object? json) =>
+  factory Pile.fromJson(String json) =>
       values.asNameMap()[json] ?? (throw FormatException('Unknown Pile', json));
 
   /// This value as JSON, which is its name.

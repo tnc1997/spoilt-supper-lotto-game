@@ -20,10 +20,16 @@ class Plate {
   /// Reads the object that [toJson] returns.
   ///
   /// Throws a [FormatException] if [json] isn't valid.
-  factory Plate.fromJson(Object? json) {
+  factory Plate.fromJson(Map<String, Object?> json) {
     if (json case {'cards': final List<Object?> cards}) {
       try {
-        return Plate([for (final card in cards) Card.fromJson(card)]);
+        return Plate([
+          for (final card in cards)
+            if (card case final Map<String, Object?> map)
+              Card.fromJson(map)
+            else
+              throw FormatException('Could not deserialize Card, json=$card'),
+        ]);
       } on ArgumentError catch (error) {
         throw FormatException('Could not deserialize Plate: $error');
       }
