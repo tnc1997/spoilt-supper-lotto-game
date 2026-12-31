@@ -1,5 +1,5 @@
 /// Why the server rejected a message.
-enum ErrorCode {
+enum RejectionCode {
   /// A player acted during someone else's turn.
   notYourTurn,
 
@@ -11,7 +11,7 @@ enum ErrorCode {
 
   /// The code that [toJson] returns, or `null` if this version doesn't
   /// recognise it, e.g. a code from a newer server.
-  static ErrorCode? fromJson(String? json) => values.asNameMap()[json];
+  static RejectionCode? fromJson(String? json) => values.asNameMap()[json];
 
   /// This code as JSON, which is its name.
   String toJson() => name;

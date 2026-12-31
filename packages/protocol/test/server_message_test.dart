@@ -59,7 +59,7 @@ void main() {
       'card': deck[3].toJson(),
       'play': 'discard',
     },
-    const MessageRejected(code: ErrorCode.notYourTurn, detail: 'Wait'): {
+    const MessageRejected(code: RejectionCode.notYourTurn, detail: 'Wait'): {
       'type': 'messageRejected',
       'code': 'notYourTurn',
       'detail': 'Wait',

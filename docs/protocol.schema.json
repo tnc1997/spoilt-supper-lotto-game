@@ -166,7 +166,7 @@
         "code": {
           "anyOf": [
             {
-              "$ref": "#/$defs/errorCode"
+              "$ref": "#/$defs/rejectionCode"
             },
             {
               "type": "null"
@@ -382,7 +382,7 @@
         "discard"
       ]
     },
-    "errorCode": {
+    "rejectionCode": {
       "description": "notYourTurn: a player acted during someone else's turn. moveNotAllowed: the rules or the game's status don't allow the action. invalidMessage: the server couldn't decode the message, or doesn't recognise its type.",
       "enum": [
         "notYourTurn",

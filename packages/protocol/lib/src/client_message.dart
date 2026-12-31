@@ -78,7 +78,7 @@ final class DiscardDrawnCard extends ClientMessage {
 
 /// A message of a type this version doesn't recognise, e.g. from a newer app.
 ///
-/// The server answers it with `ErrorCode.invalidMessage`.
+/// The server answers it with `RejectionCode.invalidMessage`.
 final class UnknownClientMessage extends ClientMessage {
   @override
   final String type;

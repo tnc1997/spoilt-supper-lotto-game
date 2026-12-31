@@ -1,6 +1,6 @@
 import 'package:game_engine/game_engine.dart';
 
-import 'error_code.dart';
+import 'rejection_code.dart';
 
 /// A message from the server to the app.
 ///
@@ -163,7 +163,7 @@ final class CardPlayed extends ServerMessage {
 final class MessageRejected extends ServerMessage {
   /// Why it was rejected, or `null` if this version doesn't recognise the
   /// code that was sent.
-  final ErrorCode? code;
+  final RejectionCode? code;
 
   /// What was wrong, for a person to read. Use [code] to decide what to do,
   /// and don't parse this.
@@ -181,7 +181,7 @@ final class MessageRejected extends ServerMessage {
           'detail': final String detail,
         }) {
       return MessageRejected(
-        code: ErrorCode.fromJson(code),
+        code: RejectionCode.fromJson(code),
         detail: detail,
       );
     }

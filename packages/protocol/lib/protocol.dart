@@ -23,7 +23,7 @@
 /// after the first release must be optional, with a default for when it's
 /// missing, because an older sender won't include it.
 ///
-/// **Values.** An unrecognised [ErrorCode] is read as `null`. Any other new
+/// **Values.** An unrecognised [RejectionCode] is read as `null`. Any other new
 /// value in an existing field, such as another `DrawnCardPlay`, fails to decode,
 /// so needs a new [subprotocol] name.
 ///
@@ -32,13 +32,13 @@
 /// an invalid message. The app ignores an [UnknownServerMessage], so a new
 /// server message must only carry something that an older app can safely
 /// miss. The server answers an [UnknownClientMessage] with
-/// [ErrorCode.invalidMessage], leaving the connection and game as they were,
-/// so a new app message is only compatible if the app can carry on after that
-/// reply. A new message that either side depends on to continue the game is an
-/// incompatible change.
+/// [RejectionCode.invalidMessage], leaving the connection and game as they
+/// were, so a new app message is only compatible if the app can carry on after
+/// that reply. A new message that either side depends on to continue the game
+/// is an incompatible change.
 library;
 
 export 'src/client_message.dart';
-export 'src/error_code.dart';
+export 'src/rejection_code.dart';
 export 'src/server_message.dart';
 export 'src/subprotocol.dart';
