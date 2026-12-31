@@ -211,6 +211,27 @@ void main() {
           );
         },
       );
+
+      group(
+        'fromJson',
+        () {
+          test(
+            'reads the card in the deck that toJson was called on',
+            () {
+              for (final card in buildDeck()) {
+                expect(Card.fromJson(card.toJson()), card);
+              }
+            },
+          );
+
+          test(
+            'throws a FormatException for an unknown ID',
+            () {
+              expect(() => Card.fromJson('nope'), throwsFormatException);
+            },
+          );
+        },
+      );
     },
   );
 }

@@ -19,26 +19,11 @@ sealed class ServerMessage {
     final json = decodeObject(source);
     final type = read<String>(json, 'type');
 
-    GameState state() =>
-        GameState.fromJson(read<Map<String, Object?>>(json, 'state'));
-
     return switch (type) {
-      'gameStarted' => GameStarted(
-          state: state(),
-          playerIndex: read<int>(json, 'playerIndex'),
-        ),
-      'cardDrawn' => CardDrawn(state: state()),
-      'cardPlayed' => CardPlayed(
-          state: state(),
-          playerIndex: read<int>(json, 'playerIndex'),
-          card: readCard(json['card']),
-          play: readEnum(DrawnCardPlay.values, json['play']),
-        ),
-      'error' => ErrorMessage(
-          // A newer server may send a code that this version doesn't have.
-          code: ErrorCode.values.asNameMap()[read<String?>(json, 'code')],
-          message: read<String>(json, 'message'),
-        ),
+      'gameStarted' => GameStarted.fromJson(json),
+      'cardDrawn' => CardDrawn.fromJson(json),
+      'cardPlayed' => CardPlayed.fromJson(json),
+      'error' => ErrorMessage.fromJson(json),
       _ => UnknownServerMessage(type),
     };
   }
@@ -46,12 +31,16 @@ sealed class ServerMessage {
   /// Which message this is.
   String get type;
 
-  /// The fields of this message besides its [type].
-  Map<String, Object?> get _fields;
+  /// This message as a JSON object.
+  Map<String, Object?> toJson() => {'type': type};
 
   /// This message as JSON.
-  String encode() => jsonEncode({'type': type, ..._fields});
+  String encode() => jsonEncode(toJson());
 }
+
+/// The [GameState] of the message [json].
+GameState _readState(Map<String, Object?> json) =>
+    GameState.fromJson(read<Map<String, Object?>>(json, 'state'));
 
 /// The game has started.
 final class GameStarted extends ServerMessage {
@@ -63,12 +52,23 @@ final class GameStarted extends ServerMessage {
 
   const GameStarted({required this.state, required this.playerIndex});
 
+  /// Reads the object that [toJson] returns.
+  ///
+  /// Throws a [FormatException] if [json] isn't valid.
+  factory GameStarted.fromJson(Map<String, Object?> json) => GameStarted(
+        state: _readState(json),
+        playerIndex: read<int>(json, 'playerIndex'),
+      );
+
   @override
   String get type => 'gameStarted';
 
   @override
-  Map<String, Object?> get _fields =>
-      {'state': state.toJson(), 'playerIndex': playerIndex};
+  Map<String, Object?> toJson() => {
+        ...super.toJson(),
+        'state': state.toJson(),
+        'playerIndex': playerIndex,
+      };
 }
 
 /// The current player has drawn a card.
@@ -78,11 +78,20 @@ final class CardDrawn extends ServerMessage {
 
   const CardDrawn({required this.state});
 
+  /// Reads the object that [toJson] returns.
+  ///
+  /// Throws a [FormatException] if [json] isn't valid.
+  factory CardDrawn.fromJson(Map<String, Object?> json) =>
+      CardDrawn(state: _readState(json));
+
   @override
   String get type => 'cardDrawn';
 
   @override
-  Map<String, Object?> get _fields => {'state': state.toJson()};
+  Map<String, Object?> toJson() => {
+        ...super.toJson(),
+        'state': state.toJson(),
+      };
 }
 
 /// A player has placed or discarded their drawn card. If this won the game,
@@ -107,15 +116,26 @@ final class CardPlayed extends ServerMessage {
     required this.play,
   });
 
+  /// Reads the object that [toJson] returns.
+  ///
+  /// Throws a [FormatException] if [json] isn't valid.
+  factory CardPlayed.fromJson(Map<String, Object?> json) => CardPlayed(
+        state: _readState(json),
+        playerIndex: read<int>(json, 'playerIndex'),
+        card: Card.fromJson(json['card']),
+        play: DrawnCardPlay.fromJson(json['play']),
+      );
+
   @override
   String get type => 'cardPlayed';
 
   @override
-  Map<String, Object?> get _fields => {
+  Map<String, Object?> toJson() => {
+        ...super.toJson(),
         'state': state.toJson(),
         'playerIndex': playerIndex,
-        'card': card.id,
-        'play': play.name,
+        'card': card.toJson(),
+        'play': play.toJson(),
       };
 }
 
@@ -130,11 +150,23 @@ final class ErrorMessage extends ServerMessage {
 
   const ErrorMessage({required this.code, required this.message});
 
+  /// Reads the object that [toJson] returns.
+  ///
+  /// Throws a [FormatException] if [json] isn't valid.
+  factory ErrorMessage.fromJson(Map<String, Object?> json) => ErrorMessage(
+        code: ErrorCode.fromJson(read<String?>(json, 'code')),
+        message: read<String>(json, 'message'),
+      );
+
   @override
   String get type => 'error';
 
   @override
-  Map<String, Object?> get _fields => {'code': code?.name, 'message': message};
+  Map<String, Object?> toJson() => {
+        ...super.toJson(),
+        'code': code?.toJson(),
+        'message': message,
+      };
 }
 
 /// A message of a type this version doesn't recognise, e.g. from a newer
@@ -146,7 +178,4 @@ final class UnknownServerMessage extends ServerMessage {
   final String type;
 
   const UnknownServerMessage(this.type);
-
-  @override
-  Map<String, Object?> get _fields => const {};
 }

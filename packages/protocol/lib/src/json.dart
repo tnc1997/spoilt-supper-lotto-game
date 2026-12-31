@@ -1,10 +1,5 @@
 import 'dart:convert';
 
-import 'package:game_engine/game_engine.dart';
-
-/// Every card in the deck, keyed by [Card.id].
-final _cards = {for (final card in buildDeck()) card.id: card};
-
 /// Decodes [source], which must hold a JSON object.
 ///
 /// Throws a [FormatException] if it doesn't.
@@ -31,15 +26,3 @@ T read<T>(Map<String, Object?> json, String key) {
 
   throw FormatException('"$key" must be of type $T', value);
 }
-
-/// The card in the deck with the ID [id].
-///
-/// Throws a [FormatException] if there isn't one.
-Card readCard(Object? id) =>
-    _cards[id] ?? (throw FormatException('Unknown card ID', id));
-
-/// The one of [values] named [name].
-///
-/// Throws a [FormatException] if there isn't one.
-T readEnum<T extends Enum>(List<T> values, Object? name) =>
-    values.asNameMap()[name] ?? (throw FormatException('Unknown $T', name));

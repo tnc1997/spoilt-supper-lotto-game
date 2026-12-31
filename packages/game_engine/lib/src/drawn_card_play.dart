@@ -5,5 +5,15 @@ enum DrawnCardPlay {
   place,
 
   /// Discards the card onto the discard pile.
-  discard,
+  discard;
+
+  /// The value that [toJson] returns.
+  ///
+  /// Throws a [FormatException] if there isn't one.
+  factory DrawnCardPlay.fromJson(Object? json) =>
+      values.asNameMap()[json] ??
+      (throw FormatException('Unknown DrawnCardPlay', json));
+
+  /// This value as JSON, which is its name.
+  String toJson() => name;
 }

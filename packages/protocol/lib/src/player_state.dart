@@ -17,12 +17,12 @@ class PlayerState {
   /// Throws a [FormatException] if [json] isn't valid.
   factory PlayerState.fromJson(Map<String, Object?> json) => PlayerState(
         name: read<String>(json, 'name'),
-        plate: [for (final id in read<List>(json, 'plate')) readCard(id)],
+        plate: [for (final id in read<List>(json, 'plate')) Card.fromJson(id)],
       );
 
   /// This player as a JSON object.
   Map<String, Object?> toJson() => {
         'name': name,
-        'plate': [for (final card in plate) card.id],
+        'plate': [for (final card in plate) card.toJson()],
       };
 }

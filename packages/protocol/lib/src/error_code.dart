@@ -7,5 +7,12 @@ enum ErrorCode {
   moveNotAllowed,
 
   /// The server couldn't decode the message, or doesn't recognise its type.
-  invalidMessage,
+  invalidMessage;
+
+  /// The code that [toJson] returns, or `null` if this version doesn't
+  /// recognise it, e.g. a code from a newer server.
+  static ErrorCode? fromJson(String? json) => values.asNameMap()[json];
+
+  /// This code as JSON, which is its name.
+  String toJson() => name;
 }

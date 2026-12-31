@@ -4,5 +4,14 @@ enum Pile {
   draw,
 
   /// The face-up pile of discarded cards.
-  discard,
+  discard;
+
+  /// The value that [toJson] returns.
+  ///
+  /// Throws a [FormatException] if there isn't one.
+  factory Pile.fromJson(Object? json) =>
+      values.asNameMap()[json] ?? (throw FormatException('Unknown Pile', json));
+
+  /// This value as JSON, which is its name.
+  String toJson() => name;
 }
