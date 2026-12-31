@@ -135,9 +135,12 @@ void main() {
       'type': 'cardDrawn',
       'game': {...gameJson}..remove('lastPlayerIndex'),
     }),
-    'an unknown card': jsonEncode({
+    'a card of an unknown category': jsonEncode({
       'type': 'cardDrawn',
-      'game': {...gameJson, 'drawnCard': 'nope'},
+      'game': {
+        ...gameJson,
+        'drawnCard': {...deck[2].toJson(), 'category': 'nope'},
+      },
     }),
     'an unknown pile': jsonEncode({
       'type': 'cardDrawn',

@@ -2,12 +2,12 @@
 ///
 /// The server is authoritative: the app sends the player's actions as
 /// [ClientMessage]s, the server alone runs the rules, and it answers with
-/// [ServerMessage]s carrying everything the players may see, which the app
-/// displays without running any rules of its own.
+/// [ServerMessage]s carrying everything the players may see. The app displays
+/// that, and uses the rules only to work out which moves to offer.
 ///
 /// Each message is sent as a text message holding a JSON object, whose `type`
 /// says which message it is. Keys, types and enum values are in camelCase, and
-/// cards are identified by their `Card.id`. The two ends agree on this
+/// cards are told apart by their `Card.id`. The two ends agree on this
 /// protocol by using the WebSocket [subprotocol].
 ///
 /// ## Compatibility

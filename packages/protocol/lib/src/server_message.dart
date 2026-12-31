@@ -3,6 +3,9 @@ import 'package:game_engine/game_engine.dart';
 import 'error_code.dart';
 
 /// A message from the server to the app.
+///
+/// A message holds its [Game] itself, not a copy, so encode it before making
+/// another move, or it will show the game as it is by then.
 sealed class ServerMessage {
   const ServerMessage();
 
