@@ -23,3 +23,6 @@ jobs:
       - name: Test game_engine
         run: dart test
         working-directory: packages/game_engine
+      - name: Test server
+        run: dart test
+        working-directory: server
