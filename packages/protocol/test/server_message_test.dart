@@ -72,12 +72,12 @@ void main() {
 
   for (final MapEntry(key: message, value: json) in messages.entries) {
     test('${message.type} survives encoding and decoding', () {
-      expect(jsonDecode(message.encode()), json);
+      expect(jsonDecode(jsonEncode(message)), json);
 
-      final decoded = ServerMessage.decode(message.encode());
+      final decoded = ServerMessage.fromJson(jsonDecode(jsonEncode(message)));
 
       expect(decoded.runtimeType, message.runtimeType);
-      expect(jsonDecode(decoded.encode()), json);
+      expect(jsonDecode(jsonEncode(decoded)), json);
     });
   }
 
@@ -95,7 +95,7 @@ void main() {
     });
 
     expect(
-      ServerMessage.decode(source),
+      ServerMessage.fromJson(jsonDecode(source)),
       isA<CardDrawn>()
           .having((m) => m.state.players.single.name, 'name', 'Carol'),
     );
@@ -105,16 +105,15 @@ void main() {
     const message = ErrorMessage(code: null, message: 'Full');
 
     expect(
-      ServerMessage.decode(message.encode()),
+      ServerMessage.fromJson(jsonDecode(jsonEncode(message))),
       isA<ErrorMessage>().having((m) => m.code, 'code', isNull),
     );
   });
 
   test('keeps the message of an unrecognised error code', () {
     expect(
-      ServerMessage.decode(
-        '{"type":"error","code":"roomFull","message":"Full"}',
-      ),
+      ServerMessage.fromJson(
+          jsonDecode('{"type":"error","code":"roomFull","message":"Full"}')),
       isA<ErrorMessage>()
           .having((m) => m.code, 'code', isNull)
           .having((m) => m.message, 'message', 'Full'),
@@ -123,13 +122,14 @@ void main() {
 
   test('decodes an unrecognised type without throwing', () {
     expect(
-      ServerMessage.decode('{"type":"wave"}'),
+      ServerMessage.fromJson(jsonDecode('{"type":"wave"}')),
       isA<UnknownServerMessage>().having((m) => m.type, 'type', 'wave'),
     );
   });
 
   final invalid = {
     'text that is not JSON': 'nonsense',
+    'a value that is not an object': '[1]',
     'a missing type': '{}',
     'a missing state': '{"type":"cardDrawn"}',
     'a missing nullable field': jsonEncode({
@@ -155,7 +155,8 @@ void main() {
 
   for (final MapEntry(key: description, value: source) in invalid.entries) {
     test('throws a FormatException for $description', () {
-      expect(() => ServerMessage.decode(source), throwsFormatException);
+      expect(() => ServerMessage.fromJson(jsonDecode(source)),
+          throwsFormatException);
     });
   }
 }

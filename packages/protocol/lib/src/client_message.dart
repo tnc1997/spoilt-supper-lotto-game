@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 /// A message from the app to the server.
 ///
 /// It doesn't say who the player is, since the server knows that from the
@@ -7,14 +5,12 @@ import 'dart:convert';
 sealed class ClientMessage {
   const ClientMessage();
 
-  /// Decodes a message that [encode] returns.
+  /// Reads the object that [toJson] returns.
   ///
   /// Returns an [UnknownClientMessage] if its type isn't recognised.
   ///
-  /// Throws a [FormatException] if [source] isn't a valid message.
-  factory ClientMessage.decode(String source) {
-    final json = jsonDecode(source);
-
+  /// Throws a [FormatException] if [json] isn't a valid message.
+  factory ClientMessage.fromJson(Object? json) {
     if (json case {'type': final String type}) {
       return switch (type) {
         'startGame' => const StartGame(),
@@ -32,8 +28,8 @@ sealed class ClientMessage {
   /// Which message this is.
   String get type;
 
-  /// This message as JSON.
-  String encode() => jsonEncode({'type': type});
+  /// This message as a JSON object.
+  Map<String, Object?> toJson() => {'type': type};
 }
 
 /// Asks the server to start the game.

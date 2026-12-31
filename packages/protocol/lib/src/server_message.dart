@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:game_engine/game_engine.dart';
 
 import 'error_code.dart';
@@ -9,14 +7,12 @@ import 'game_state.dart';
 sealed class ServerMessage {
   const ServerMessage();
 
-  /// Decodes a message that [encode] returns.
+  /// Reads the object that [toJson] returns.
   ///
   /// Returns an [UnknownServerMessage] if its type isn't recognised.
   ///
-  /// Throws a [FormatException] if [source] isn't a valid message.
-  factory ServerMessage.decode(String source) {
-    final json = jsonDecode(source);
-
+  /// Throws a [FormatException] if [json] isn't a valid message.
+  factory ServerMessage.fromJson(Object? json) {
     if (json
         case final Map<String, Object?> map && {'type': final String type}) {
       return switch (type) {
@@ -36,9 +32,6 @@ sealed class ServerMessage {
 
   /// This message as a JSON object.
   Map<String, Object?> toJson() => {'type': type};
-
-  /// This message as JSON.
-  String encode() => jsonEncode(toJson());
 }
 
 /// The game has started.
