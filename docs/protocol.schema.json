@@ -1,0 +1,394 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Spoilt Supper Lotto protocol",
+  "description": "The messages sent over the v1.spoiltsupper.thomasclark.app WebSocket subprotocol. This describes what this version sends. A receiver ignores properties it doesn't recognise, and the compatibility rules are documented in packages/protocol/lib/protocol.dart.",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/clientMessage"
+    },
+    {
+      "$ref": "#/$defs/serverMessage"
+    }
+  ],
+  "$defs": {
+    "clientMessage": {
+      "description": "A message from the app to the server.",
+      "oneOf": [
+        {
+          "description": "Asks the server to start the game.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "startGame"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "Draws the top card of the draw pile.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "drawFromDrawPile"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "Draws the top card of the discard pile.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "drawFromDiscardPile"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "Places the drawn card on the player's plate.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "placeDrawnCard"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "Discards the drawn card.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "discardDrawnCard"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        }
+      ]
+    },
+    "serverMessage": {
+      "description": "A message from the server to the app.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/gameStarted"
+        },
+        {
+          "$ref": "#/$defs/cardDrawn"
+        },
+        {
+          "$ref": "#/$defs/cardPlayed"
+        },
+        {
+          "$ref": "#/$defs/error"
+        }
+      ]
+    },
+    "gameStarted": {
+      "description": "The game has started.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "gameStarted"
+        },
+        "game": {
+          "$ref": "#/$defs/game"
+        },
+        "playerIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "The index into game.players of the player receiving this message."
+        }
+      },
+      "required": [
+        "type",
+        "game",
+        "playerIndex"
+      ]
+    },
+    "cardDrawn": {
+      "description": "The current player has drawn a card.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "cardDrawn"
+        },
+        "game": {
+          "$ref": "#/$defs/game"
+        }
+      },
+      "required": [
+        "type",
+        "game"
+      ]
+    },
+    "cardPlayed": {
+      "description": "A player has placed or discarded their drawn card.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "cardPlayed"
+        },
+        "game": {
+          "$ref": "#/$defs/game"
+        },
+        "card": {
+          "$ref": "#/$defs/card"
+        },
+        "play": {
+          "$ref": "#/$defs/drawnCardPlay"
+        }
+      },
+      "required": [
+        "type",
+        "game",
+        "card",
+        "play"
+      ]
+    },
+    "error": {
+      "description": "The server rejected a message.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "error"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/errorCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why it was rejected, or null if the sender doesn't know the code."
+        },
+        "message": {
+          "type": "string",
+          "description": "Details for logs and debugging."
+        }
+      },
+      "required": [
+        "type",
+        "code",
+        "message"
+      ]
+    },
+    "game": {
+      "description": "A game as its players may see it.",
+      "if": {
+        "properties": {
+          "drawnCard": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "drawnFrom": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "drawnFrom": {
+            "$ref": "#/$defs/pile"
+          }
+        }
+      },
+      "type": "object",
+      "properties": {
+        "players": {
+          "minItems": 2,
+          "maxItems": 4,
+          "description": "The players in turn order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/player"
+          }
+        },
+        "plates": {
+          "minItems": 2,
+          "maxItems": 4,
+          "description": "Each player's plate, in the same order as players, and as many.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plate"
+          }
+        },
+        "discardPile": {
+          "description": "The discarded cards, with the top of the pile last.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/card"
+          }
+        },
+        "drawPile": {
+          "description": "The cards still to be drawn, sorted by id so that the order they will be drawn in isn't revealed.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/card"
+          }
+        },
+        "currentPlayerIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "The index into players of the player whose turn it is."
+        },
+        "lastPlayerIndex": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The index into players of the player who last played a card, or null if no one has."
+        },
+        "drawnCard": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/card"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The card drawn and not yet played, or null."
+        },
+        "drawnFrom": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/pile"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The pile drawnCard came from, or null."
+        }
+      },
+      "required": [
+        "players",
+        "plates",
+        "discardPile",
+        "drawPile",
+        "currentPlayerIndex",
+        "lastPlayerIndex",
+        "drawnCard",
+        "drawnFrom"
+      ]
+    },
+    "player": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "isAi": {
+          "type": "boolean",
+          "description": "Whether the player is computer-controlled."
+        }
+      },
+      "required": [
+        "name",
+        "isAi"
+      ]
+    },
+    "plate": {
+      "type": "object",
+      "properties": {
+        "cards": {
+          "maxItems": 5,
+          "description": "At most one card of each category.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/card"
+          }
+        }
+      },
+      "required": [
+        "cards"
+      ]
+    },
+    "card": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Tells cards apart."
+        },
+        "type": {
+          "$ref": "#/$defs/cardType"
+        },
+        "category": {
+          "$ref": "#/$defs/category"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "category",
+        "name"
+      ]
+    },
+    "cardType": {
+      "description": "Whether a card is a food card or a Spoilt card.",
+      "enum": [
+        "standard",
+        "spoilt"
+      ]
+    },
+    "category": {
+      "description": "The type of food or drink a card belongs to.",
+      "enum": [
+        "dessert",
+        "vegetable",
+        "main",
+        "carbohydrate",
+        "drink"
+      ]
+    },
+    "pile": {
+      "description": "A pile that a card can be drawn from.",
+      "enum": [
+        "draw",
+        "discard"
+      ]
+    },
+    "drawnCardPlay": {
+      "description": "A way of playing the drawn card.",
+      "enum": [
+        "place",
+        "discard"
+      ]
+    },
+    "errorCode": {
+      "description": "notYourTurn: a player acted during someone else's turn. moveNotAllowed: the rules or the game's status don't allow the action. invalidMessage: the server couldn't decode the message, or doesn't recognise its type.",
+      "enum": [
+        "notYourTurn",
+        "moveNotAllowed",
+        "invalidMessage"
+      ]
+    }
+  }
+}
