@@ -31,7 +31,11 @@ void main() {
       {'cards': <String>[]},
     ],
     'discardPile': [deck[5].toJson(), deck[1].toJson()],
-    'drawPileCount': 24,
+    'drawPile': [
+      for (final card
+          in deck.sublist(6).toList()..sort((a, b) => a.id.compareTo(b.id)))
+        card.toJson(),
+    ],
     'currentPlayerIndex': 1,
     'lastPlayerIndex': 0,
     'drawnCard': deck[2].toJson(),

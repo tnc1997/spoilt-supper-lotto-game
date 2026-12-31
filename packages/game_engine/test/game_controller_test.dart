@@ -3482,16 +3482,19 @@ void main() {
           );
 
           test(
-            'do not put a reworded card back in the draw pile',
+            'keep a card in the draw pile that is not in the deck',
             () {
-              final json = build(deck.sublist(4)).toJson();
-              final drawn = {...deck[3].toJson(), 'name': 'Reworded'};
+              const extra = Card(
+                id: 'extra',
+                type: CardType.standard,
+                category: Category.main,
+                name: 'Pizza',
+              );
+              final original = build([...deck.sublist(4), extra]);
 
-              final copy =
-                  GameController.fromJson({...json, 'drawnCard': drawn});
+              final copy = GameController.fromJson(original.toJson());
 
-              expect(
-                  copy.drawPile.map((c) => c.id), isNot(contains(deck[3].id)));
+              expect(copy.drawPile, contains(extra));
             },
           );
 
@@ -3535,7 +3538,10 @@ void main() {
               ...valid,
               'discardPile': ['nope'],
             },
-            'too many cards to draw': {...valid, 'drawPileCount': 31},
+            'a card to draw that is not an object': {
+              ...valid,
+              'drawPile': ['nope'],
+            },
             'a last player out of range': {...valid, 'lastPlayerIndex': 2},
           };
 

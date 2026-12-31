@@ -161,10 +161,9 @@ class GameController implements Game {
 
   /// Reads the object that [toJson] returns.
   ///
-  /// The order of the draw pile isn't in [json], so the pile is filled with
-  /// as many of the cards that aren't anywhere else, in no meaningful
-  /// order. Only read such a game: a move made on it may differ from the
-  /// same move made on the original.
+  /// The draw pile in [json] isn't in its real order, so only read such a
+  /// game: a move made on it may differ from the same move made on the
+  /// original.
   ///
   /// Throws a [FormatException] if [json] isn't valid.
   factory GameController.fromJson(Map<String, Object?> json) {
@@ -173,7 +172,7 @@ class GameController implements Game {
           'players': final List<Object?> playerEntries,
           'plates': final List<Object?> plateEntries,
           'discardPile': final List<Object?> discards,
-          'drawPileCount': final int drawPileCount,
+          'drawPile': final List<Object?> draws,
           'currentPlayerIndex': final int currentPlayerIndex,
           'lastPlayerIndex': final int? lastPlayerIndex,
           'drawnCard': final Map<String, Object?>? drawn,
@@ -207,23 +206,14 @@ class GameController implements Game {
           else
             throw FormatException('Could not deserialize Card, json=$card'),
       ];
-      final drawnCard = drawn == null ? null : Card.fromJson(drawn);
-      // Compared by ID, so that a card that has since been reworded isn't
-      // also put in the draw pile.
-      final seenIds = {
-        for (final card in discardPile) card.id,
-        for (final plate in plates)
-          for (final card in plate.cards) card.id,
-        drawnCard?.id,
-      };
-      final unseen = [
-        for (final card in buildDeck())
-          if (!seenIds.contains(card.id)) card,
+      final drawPile = [
+        for (final card in draws)
+          if (card case final Map<String, Object?> map)
+            Card.fromJson(map)
+          else
+            throw FormatException('Could not deserialize Card, json=$card'),
       ];
-
-      if (drawPileCount < 0 || drawPileCount > unseen.length) {
-        throw FormatException('Invalid drawPileCount', drawPileCount);
-      }
+      final drawnCard = drawn == null ? null : Card.fromJson(drawn);
 
       try {
         return GameController(
@@ -232,7 +222,7 @@ class GameController implements Game {
             for (var i = 0; i < players.length; i++)
               players[i]: plates[i].cards.toList(),
           },
-          drawPile: unseen.sublist(0, drawPileCount),
+          drawPile: drawPile,
           discardPile: discardPile,
           currentPlayerIndex: currentPlayerIndex,
           lastPlayerIndex: lastPlayerIndex,
@@ -349,16 +339,21 @@ class GameController implements Game {
       !isGameOver && _drawnCard == null && _discardPile.isNotEmpty;
 
   @override
-  Map<String, Object?> toJson() => {
-        'players': [for (final player in players) player.toJson()],
-        'plates': [for (final seat in _seats) seat.plate.toJson()],
-        'discardPile': [for (final card in _discardPile) card.toJson()],
-        'drawPileCount': _drawPile.length,
-        'currentPlayerIndex': _currentPlayerIndex,
-        'lastPlayerIndex': _lastPlayerIndex,
-        'drawnCard': _drawnCard?.toJson(),
-        'drawnFrom': _drawnFrom?.toJson(),
-      };
+  Map<String, Object?> toJson() {
+    // Sorted so that the order the cards will be drawn in isn't revealed.
+    final drawPile = _drawPile.toList()..sort((a, b) => a.id.compareTo(b.id));
+
+    return {
+      'players': [for (final player in players) player.toJson()],
+      'plates': [for (final seat in _seats) seat.plate.toJson()],
+      'discardPile': [for (final card in _discardPile) card.toJson()],
+      'drawPile': [for (final card in drawPile) card.toJson()],
+      'currentPlayerIndex': _currentPlayerIndex,
+      'lastPlayerIndex': _lastPlayerIndex,
+      'drawnCard': _drawnCard?.toJson(),
+      'drawnFrom': _drawnFrom?.toJson(),
+    };
+  }
 
   /// Removes the top card from the draw pile and holds it as the
   /// [drawnCard] until the current player plays it, with [drawnFrom] set to
