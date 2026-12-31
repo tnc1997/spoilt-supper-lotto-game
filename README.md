@@ -171,6 +171,20 @@ To build a release, use `flutter build linux`. See
 [Linux](app/README.md#linux) in `app/README.md` for the toolchain and where the
 build is written.
 
+### Server
+
+The online multiplayer server is in early development: it accepts WebSocket
+connections but doesn't act on any messages yet. To run it:
+
+```bash
+cd server
+dart pub get
+dart run bin/server.dart
+```
+
+It listens on port 8080 on all IPv4 interfaces; set the `PORT` environment
+variable to use another port.
+
 ---
 
 ## Using Your Own Card Images
