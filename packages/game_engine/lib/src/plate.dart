@@ -1,6 +1,7 @@
 import 'card.dart';
 import 'card_type.dart';
 import 'category.dart';
+import 'list_from_json.dart';
 
 /// A player's place-setting board, with one slot per [Category].
 ///
@@ -23,13 +24,7 @@ class Plate {
   factory Plate.fromJson(Map<String, Object?> json) {
     if (json case {'cards': final List<Object?> cards}) {
       try {
-        return Plate([
-          for (final card in cards)
-            if (card case final Map<String, Object?> map)
-              Card.fromJson(map)
-            else
-              throw FormatException('Could not deserialize Card, json=$card'),
-        ]);
+        return Plate(listFromJson(cards, Card.fromJson));
       } on ArgumentError catch (error) {
         throw FormatException('Could not deserialize Plate: $error');
       }

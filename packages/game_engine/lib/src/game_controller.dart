@@ -5,6 +5,7 @@ import 'card.dart';
 import 'card_type.dart';
 import 'deck.dart';
 import 'game.dart';
+import 'list_from_json.dart';
 import 'pile.dart';
 import 'plate.dart';
 import 'player.dart';
@@ -178,50 +179,19 @@ class GameController implements Game {
           'drawnCard': final Map<String, Object?>? drawn,
           'drawnFrom': final String? drawnFrom,
         }) {
-      final players = [
-        for (final player in playerEntries)
-          if (player case final Map<String, Object?> map)
-            Player.fromJson(map)
-          else
-            throw FormatException(
-              'Could not deserialize Player, json=$player',
-            ),
-      ];
-      final plates = [
-        for (final plate in plateEntries)
-          if (plate case final Map<String, Object?> map)
-            Plate.fromJson(map)
-          else
-            throw FormatException('Could not deserialize Plate, json=$plate'),
-      ];
-
-      if (plates.length != players.length) {
-        throw FormatException('Must have one plate per player', plateEntries);
-      }
-
-      final discardPile = [
-        for (final card in discards)
-          if (card case final Map<String, Object?> map)
-            Card.fromJson(map)
-          else
-            throw FormatException('Could not deserialize Card, json=$card'),
-      ];
-      final drawPile = [
-        for (final card in draws)
-          if (card case final Map<String, Object?> map)
-            Card.fromJson(map)
-          else
-            throw FormatException('Could not deserialize Card, json=$card'),
-      ];
+      final players = listFromJson(playerEntries, Player.fromJson);
+      final plates = listFromJson(plateEntries, Plate.fromJson);
+      final discardPile = listFromJson(discards, Card.fromJson);
+      final drawPile = listFromJson(draws, Card.fromJson);
       final drawnCard = drawn == null ? null : Card.fromJson(drawn);
 
       try {
         return GameController(
           players: players,
-          plates: {
-            for (var i = 0; i < players.length; i++)
-              players[i]: plates[i].cards.toList(),
-          },
+          plates: Map.fromIterables(
+            players,
+            [for (final plate in plates) plate.cards.toList()],
+          ),
           drawPile: drawPile,
           discardPile: discardPile,
           currentPlayerIndex: currentPlayerIndex,
