@@ -17,6 +17,10 @@ runs:
       run: dart pub get
       shell: bash
       working-directory: packages/game_engine
+    - name: Install protocol dependencies
+      run: dart pub get
+      shell: bash
+      working-directory: packages/protocol
     - name: Install server dependencies
       run: dart pub get
       shell: bash

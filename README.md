@@ -62,7 +62,8 @@ rewrite:
 ```
 spoilt-supper-lotto-game/
 ├── packages/
-│   └── game_engine/     # pure Dart: Card, Category, Player, GameController, rules
+│   ├── game_engine/     # pure Dart: Card, Category, Player, GameController, rules
+│   └── protocol/        # pure Dart: the messages between the app and server
 ├── app/                 # Flutter client (web first, then PWA/desktop/mobile)
 ├── server/              # Dart WebSocket server (added in v0.5.0)
 ├── SPECIFICATION.md      # full project specification and key decisions
@@ -73,6 +74,9 @@ spoilt-supper-lotto-game/
   categories, players, game state, turn logic). Has no dependency on
   Flutter or the UI, so it can be used unmodified by both the app and the
   future server.
+- **`packages/protocol`** — the JSON messages that the app and server
+  exchange to play online, documented in
+  [`protocol.dart`](packages/protocol/lib/protocol.dart).
 - **`app`** — the Flutter client. See [`app/README.md`](app/README.md) for
   app-specific setup and run instructions.
 - **`server`** — a lightweight, self-hosted Dart WebSocket server (`shelf` +
