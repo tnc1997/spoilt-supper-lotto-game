@@ -1,6 +1,5 @@
 import 'package:game_engine/game_engine.dart';
 
-import 'json.dart';
 import 'player_state.dart';
 
 /// Everything about a game that its players may see.
@@ -90,31 +89,45 @@ class GameState {
   ///
   /// Throws a [FormatException] if [json] isn't valid.
   factory GameState.fromJson(Map<String, Object?> json) {
-    final discardPileTop = json['discardPileTop'];
-    final drawnCard = json['drawnCard'];
-    final drawnFrom = json['drawnFrom'];
+    if (json
+        case {
+          'players': final List<Object?> players,
+          'currentPlayerIndex': final int currentPlayerIndex,
+          'winnerIndex': final int? winnerIndex,
+          'drawPileCount': final int drawPileCount,
+          'discardPileCount': final int discardPileCount,
+          'discardPileTop': final String? discardPileTop,
+          'drawnCard': final String? drawnCard,
+          'drawnFrom': final String? drawnFrom,
+          'canDrawFromDrawPile': final bool canDrawFromDrawPile,
+          'canDrawFromDiscardPile': final bool canDrawFromDiscardPile,
+          'canPlaceDrawnCard': final bool canPlaceDrawnCard,
+          'canDiscardDrawnCard': final bool canDiscardDrawnCard,
+        }) {
+      return GameState(
+        players: [
+          for (final player in players)
+            if (player is Map<String, Object?>)
+              PlayerState.fromJson(player)
+            else
+              throw FormatException('A player must be an object', player),
+        ],
+        currentPlayerIndex: currentPlayerIndex,
+        winnerIndex: winnerIndex,
+        drawPileCount: drawPileCount,
+        discardPileCount: discardPileCount,
+        discardPileTop:
+            discardPileTop == null ? null : Card.fromJson(discardPileTop),
+        drawnCard: drawnCard == null ? null : Card.fromJson(drawnCard),
+        drawnFrom: drawnFrom == null ? null : Pile.fromJson(drawnFrom),
+        canDrawFromDrawPile: canDrawFromDrawPile,
+        canDrawFromDiscardPile: canDrawFromDiscardPile,
+        canPlaceDrawnCard: canPlaceDrawnCard,
+        canDiscardDrawnCard: canDiscardDrawnCard,
+      );
+    }
 
-    return GameState(
-      players: [
-        for (final player in read<List>(json, 'players'))
-          if (player is Map<String, Object?>)
-            PlayerState.fromJson(player)
-          else
-            throw FormatException('A player must be an object', player),
-      ],
-      currentPlayerIndex: read<int>(json, 'currentPlayerIndex'),
-      winnerIndex: read<int?>(json, 'winnerIndex'),
-      drawPileCount: read<int>(json, 'drawPileCount'),
-      discardPileCount: read<int>(json, 'discardPileCount'),
-      discardPileTop:
-          discardPileTop == null ? null : Card.fromJson(discardPileTop),
-      drawnCard: drawnCard == null ? null : Card.fromJson(drawnCard),
-      drawnFrom: drawnFrom == null ? null : Pile.fromJson(drawnFrom),
-      canDrawFromDrawPile: read<bool>(json, 'canDrawFromDrawPile'),
-      canDrawFromDiscardPile: read<bool>(json, 'canDrawFromDiscardPile'),
-      canPlaceDrawnCard: read<bool>(json, 'canPlaceDrawnCard'),
-      canDiscardDrawnCard: read<bool>(json, 'canDiscardDrawnCard'),
-    );
+    throw FormatException('Could not deserialize GameState, json=$json');
   }
 
   /// This state as a JSON object.

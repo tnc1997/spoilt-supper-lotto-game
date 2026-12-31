@@ -1,7 +1,5 @@
 import 'dart:convert';
 
-import 'json.dart';
-
 /// A message from the app to the server.
 ///
 /// It doesn't say who the player is, since the server knows that from the
@@ -15,16 +13,20 @@ sealed class ClientMessage {
   ///
   /// Throws a [FormatException] if [source] isn't a valid message.
   factory ClientMessage.decode(String source) {
-    final type = read<String>(decodeObject(source), 'type');
+    final json = jsonDecode(source);
 
-    return switch (type) {
-      'startGame' => const StartGame(),
-      'drawFromDrawPile' => const DrawFromDrawPile(),
-      'drawFromDiscardPile' => const DrawFromDiscardPile(),
-      'placeDrawnCard' => const PlaceDrawnCard(),
-      'discardDrawnCard' => const DiscardDrawnCard(),
-      _ => UnknownClientMessage(type),
-    };
+    if (json case {'type': final String type}) {
+      return switch (type) {
+        'startGame' => const StartGame(),
+        'drawFromDrawPile' => const DrawFromDrawPile(),
+        'drawFromDiscardPile' => const DrawFromDiscardPile(),
+        'placeDrawnCard' => const PlaceDrawnCard(),
+        'discardDrawnCard' => const DiscardDrawnCard(),
+        _ => UnknownClientMessage(type),
+      };
+    }
+
+    throw FormatException('Could not deserialize ClientMessage, json=$json');
   }
 
   /// Which message this is.

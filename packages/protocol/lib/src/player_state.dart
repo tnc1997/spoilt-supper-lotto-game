@@ -1,7 +1,5 @@
 import 'package:game_engine/game_engine.dart';
 
-import 'json.dart';
-
 /// A player and their plate, as part of a `GameState`.
 class PlayerState {
   /// The player's name.
@@ -15,10 +13,20 @@ class PlayerState {
   /// Reads the object that [toJson] returns.
   ///
   /// Throws a [FormatException] if [json] isn't valid.
-  factory PlayerState.fromJson(Map<String, Object?> json) => PlayerState(
-        name: read<String>(json, 'name'),
-        plate: [for (final id in read<List>(json, 'plate')) Card.fromJson(id)],
+  factory PlayerState.fromJson(Map<String, Object?> json) {
+    if (json
+        case {
+          'name': final String name,
+          'plate': final List<Object?> plate,
+        }) {
+      return PlayerState(
+        name: name,
+        plate: [for (final id in plate) Card.fromJson(id)],
       );
+    }
+
+    throw FormatException('Could not deserialize PlayerState, json=$json');
+  }
 
   /// This player as a JSON object.
   Map<String, Object?> toJson() => {

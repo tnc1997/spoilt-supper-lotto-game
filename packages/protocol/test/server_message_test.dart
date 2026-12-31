@@ -132,6 +132,10 @@ void main() {
     'text that is not JSON': 'nonsense',
     'a missing type': '{}',
     'a missing state': '{"type":"cardDrawn"}',
+    'a missing nullable field': jsonEncode({
+      'type': 'cardDrawn',
+      'state': {...stateJson}..remove('winnerIndex'),
+    }),
     'an unknown card': jsonEncode({
       'type': 'cardDrawn',
       'state': {...stateJson, 'drawnCard': 'nope'},

@@ -4,7 +4,6 @@ import 'package:game_engine/game_engine.dart';
 
 import 'error_code.dart';
 import 'game_state.dart';
-import 'json.dart';
 
 /// A message from the server to the app.
 sealed class ServerMessage {
@@ -16,16 +15,20 @@ sealed class ServerMessage {
   ///
   /// Throws a [FormatException] if [source] isn't a valid message.
   factory ServerMessage.decode(String source) {
-    final json = decodeObject(source);
-    final type = read<String>(json, 'type');
+    final json = jsonDecode(source);
 
-    return switch (type) {
-      'gameStarted' => GameStarted.fromJson(json),
-      'cardDrawn' => CardDrawn.fromJson(json),
-      'cardPlayed' => CardPlayed.fromJson(json),
-      'error' => ErrorMessage.fromJson(json),
-      _ => UnknownServerMessage(type),
-    };
+    if (json
+        case final Map<String, Object?> map && {'type': final String type}) {
+      return switch (type) {
+        'gameStarted' => GameStarted.fromJson(map),
+        'cardDrawn' => CardDrawn.fromJson(map),
+        'cardPlayed' => CardPlayed.fromJson(map),
+        'error' => ErrorMessage.fromJson(map),
+        _ => UnknownServerMessage(type),
+      };
+    }
+
+    throw FormatException('Could not deserialize ServerMessage, json=$json');
   }
 
   /// Which message this is.
@@ -37,10 +40,6 @@ sealed class ServerMessage {
   /// This message as JSON.
   String encode() => jsonEncode(toJson());
 }
-
-/// The [GameState] of the message [json].
-GameState _readState(Map<String, Object?> json) =>
-    GameState.fromJson(read<Map<String, Object?>>(json, 'state'));
 
 /// The game has started.
 final class GameStarted extends ServerMessage {
@@ -55,10 +54,20 @@ final class GameStarted extends ServerMessage {
   /// Reads the object that [toJson] returns.
   ///
   /// Throws a [FormatException] if [json] isn't valid.
-  factory GameStarted.fromJson(Map<String, Object?> json) => GameStarted(
-        state: _readState(json),
-        playerIndex: read<int>(json, 'playerIndex'),
+  factory GameStarted.fromJson(Map<String, Object?> json) {
+    if (json
+        case {
+          'state': final Map<String, Object?> state,
+          'playerIndex': final int playerIndex,
+        }) {
+      return GameStarted(
+        state: GameState.fromJson(state),
+        playerIndex: playerIndex,
       );
+    }
+
+    throw FormatException('Could not deserialize GameStarted, json=$json');
+  }
 
   @override
   String get type => 'gameStarted';
@@ -81,8 +90,16 @@ final class CardDrawn extends ServerMessage {
   /// Reads the object that [toJson] returns.
   ///
   /// Throws a [FormatException] if [json] isn't valid.
-  factory CardDrawn.fromJson(Map<String, Object?> json) =>
-      CardDrawn(state: _readState(json));
+  factory CardDrawn.fromJson(Map<String, Object?> json) {
+    if (json
+        case {
+          'state': final Map<String, Object?> state,
+        }) {
+      return CardDrawn(state: GameState.fromJson(state));
+    }
+
+    throw FormatException('Could not deserialize CardDrawn, json=$json');
+  }
 
   @override
   String get type => 'cardDrawn';
@@ -119,12 +136,24 @@ final class CardPlayed extends ServerMessage {
   /// Reads the object that [toJson] returns.
   ///
   /// Throws a [FormatException] if [json] isn't valid.
-  factory CardPlayed.fromJson(Map<String, Object?> json) => CardPlayed(
-        state: _readState(json),
-        playerIndex: read<int>(json, 'playerIndex'),
-        card: Card.fromJson(json['card']),
-        play: DrawnCardPlay.fromJson(json['play']),
+  factory CardPlayed.fromJson(Map<String, Object?> json) {
+    if (json
+        case {
+          'state': final Map<String, Object?> state,
+          'playerIndex': final int playerIndex,
+          'card': final String card,
+          'play': final String play,
+        }) {
+      return CardPlayed(
+        state: GameState.fromJson(state),
+        playerIndex: playerIndex,
+        card: Card.fromJson(card),
+        play: DrawnCardPlay.fromJson(play),
       );
+    }
+
+    throw FormatException('Could not deserialize CardPlayed, json=$json');
+  }
 
   @override
   String get type => 'cardPlayed';
@@ -153,10 +182,20 @@ final class ErrorMessage extends ServerMessage {
   /// Reads the object that [toJson] returns.
   ///
   /// Throws a [FormatException] if [json] isn't valid.
-  factory ErrorMessage.fromJson(Map<String, Object?> json) => ErrorMessage(
-        code: ErrorCode.fromJson(read<String?>(json, 'code')),
-        message: read<String>(json, 'message'),
+  factory ErrorMessage.fromJson(Map<String, Object?> json) {
+    if (json
+        case {
+          'code': final String? code,
+          'message': final String message,
+        }) {
+      return ErrorMessage(
+        code: ErrorCode.fromJson(code),
+        message: message,
       );
+    }
+
+    throw FormatException('Could not deserialize ErrorMessage, json=$json');
+  }
 
   @override
   String get type => 'error';
