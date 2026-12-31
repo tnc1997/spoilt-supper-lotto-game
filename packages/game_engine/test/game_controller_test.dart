@@ -3516,10 +3516,19 @@ void main() {
           final valid = build(deck.sublist(4)).toJson();
           final invalid = <String, Map<String, Object?>>{
             'a missing field': {...valid}..remove('lastPlayerIndex'),
-            'too few players': {...valid, 'seats': <Object?>[]},
-            'a seat that is not an object': {
+            'too few players': {
               ...valid,
-              'seats': [1, 2],
+              'players': <Object?>[],
+              'plates': <Object?>[],
+            },
+            'fewer plates than players': {...valid, 'plates': <Object?>[]},
+            'a player that is not an object': {
+              ...valid,
+              'players': [1, 2],
+            },
+            'a plate that is not an object': {
+              ...valid,
+              'plates': [1, 2],
             },
             'a card that is not an object': {...valid, 'drawnCard': 'nope'},
             'a discarded card that is not an object': {

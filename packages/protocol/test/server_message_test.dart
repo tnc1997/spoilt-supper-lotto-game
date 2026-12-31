@@ -20,17 +20,15 @@ void main() {
     drawnFrom: Pile.draw,
   );
   final gameJson = {
-    'seats': [
+    'players': [
+      {'name': 'Alice', 'isAi': false},
+      {'name': 'Bob', 'isAi': false},
+    ],
+    'plates': [
       {
-        'player': {'name': 'Alice', 'isAi': false},
-        'plate': {
-          'cards': [deck[0].toJson(), deck[4].toJson()],
-        },
+        'cards': [deck[0].toJson(), deck[4].toJson()],
       },
-      {
-        'player': {'name': 'Bob', 'isAi': false},
-        'plate': {'cards': <String>[]},
-      },
+      {'cards': <String>[]},
     ],
     'discardPile': [deck[5].toJson(), deck[1].toJson()],
     'drawPileCount': 24,
@@ -80,16 +78,13 @@ void main() {
       'type': 'cardDrawn',
       'game': {
         ...gameJson,
-        'seats': [
-          {
-            'player': {'name': 'Carol', 'isAi': false, 'extra': 1},
-            'plate': {'cards': <String>[], 'extra': 1},
-            'extra': 1,
-          },
-          {
-            'player': {'name': 'Dan', 'isAi': false},
-            'plate': {'cards': <String>[]},
-          },
+        'players': [
+          {'name': 'Carol', 'isAi': false, 'extra': 1},
+          {'name': 'Dan', 'isAi': false},
+        ],
+        'plates': [
+          {'cards': <String>[], 'extra': 1},
+          {'cards': <String>[]},
         ],
         'extra': 1,
       },
@@ -144,11 +139,11 @@ void main() {
       'type': 'cardDrawn',
       'game': {...gameJson, 'drawnFrom': 'nope'},
     }),
-    'a seat that is not an object': jsonEncode({
+    'a player that is not an object': jsonEncode({
       'type': 'cardDrawn',
       'game': {
         ...gameJson,
-        'seats': [1],
+        'players': [1],
       },
     }),
   };
