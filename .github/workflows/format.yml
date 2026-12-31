@@ -23,3 +23,6 @@ jobs:
       - name: Format game_engine
         run: dart format --output=none --set-exit-if-changed .
         working-directory: packages/game_engine
+      - name: Format server
+        run: dart format --output=none --set-exit-if-changed .
+        working-directory: server

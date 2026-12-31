@@ -17,5 +17,9 @@ runs:
       run: dart pub get
       shell: bash
       working-directory: packages/game_engine
+    - name: Install server dependencies
+      run: dart pub get
+      shell: bash
+      working-directory: server
 
   using: composite
