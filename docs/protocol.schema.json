@@ -18,6 +18,9 @@
           "$ref": "#/$defs/createRoom"
         },
         {
+          "$ref": "#/$defs/joinRoom"
+        },
+        {
           "$ref": "#/$defs/startGame"
         },
         {
@@ -61,7 +64,7 @@
         "type": {
           "const": "createRoom"
         },
-        "name": {
+        "playerName": {
           "anyOf": [
             {
               "type": "string"
@@ -80,6 +83,34 @@
       "required": [
         "type",
         "password"
+      ]
+    },
+    "joinRoom": {
+      "description": "Asks the server to put the sender in an existing room.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "joinRoom"
+        },
+        "roomCode": {
+          "type": "string",
+          "description": "The room's code. The server matches it ignoring case."
+        },
+        "playerName": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The sender's name. The server trims it, names a null or empty one Player N after the player's seat, and rejects one over 20 characters."
+        }
+      },
+      "required": [
+        "type",
+        "roomCode"
       ]
     },
     "startGame": {
@@ -466,11 +497,13 @@
       ]
     },
     "rejectionCode": {
-      "description": "notYourTurn: a player acted during someone else's turn. actionNotAllowed: the room, the rules or the game's status don't allow the action. invalidMessage: the server couldn't decode the message, or doesn't recognise its type.",
+      "description": "notYourTurn: a player acted during someone else's turn. actionNotAllowed: the room, the rules or the game's status don't allow the action. invalidMessage: the server couldn't decode the message, or doesn't recognise its type. roomNotFound: no room has the code that was sent. roomFull: the room already has 4 players.",
       "enum": [
         "notYourTurn",
         "actionNotAllowed",
-        "invalidMessage"
+        "invalidMessage",
+        "roomNotFound",
+        "roomFull"
       ]
     }
   }

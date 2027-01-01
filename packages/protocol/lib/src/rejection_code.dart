@@ -7,7 +7,13 @@ enum RejectionCode {
   actionNotAllowed,
 
   /// The server couldn't decode the message, or doesn't recognise its type.
-  invalidMessage;
+  invalidMessage,
+
+  /// No room has the code that was sent.
+  roomNotFound,
+
+  /// The room already has as many players as it can.
+  roomFull;
 
   /// The code that [toJson] returns, or `null` if this version doesn't
   /// recognise it, e.g. a code from a newer server.
