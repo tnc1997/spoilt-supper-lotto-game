@@ -1,16 +1,32 @@
 import 'dart:io';
 
+import 'package:protocol/protocol.dart';
+import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart';
 import 'package:shelf_web_socket/shelf_web_socket.dart';
 
 /// Starts an HTTP server that upgrades requests to WebSocket connections.
 ///
-/// A request that isn't a WebSocket upgrade gets a `404 Not Found` response.
-/// Messages received on a connection are ignored.
+/// A request that doesn't ask for the protocol's [subprotocol], or that isn't a
+/// WebSocket upgrade, gets a `404 Not Found` response. Messages received on a
+/// connection are ignored.
 Future<HttpServer> startServer(Object address, int port) {
-  final handler = webSocketHandler((webSocket, _) {
+  final upgrade = webSocketHandler((webSocket, _) {
     webSocket.stream.listen((_) {});
-  });
+  }, protocols: [subprotocol]);
 
-  return serve(handler, address, port);
+  // webSocketHandler upgrades a request even if no subprotocol matches, so
+  // refuse it before it gets that far.
+  return serve(
+    (request) {
+      final requested =
+          request.headers['Sec-WebSocket-Protocol']?.split(',') ?? [];
+
+      return requested.any((name) => name.trim() == subprotocol)
+          ? upgrade(request)
+          : Response.notFound('');
+    },
+    address,
+    port,
+  );
 }
