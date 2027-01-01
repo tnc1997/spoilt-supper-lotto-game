@@ -336,7 +336,7 @@ A short summary of the decisions that shape this codebase — see
   both the Flutter client and a self-hosted Dart WebSocket server. There is
   no centrally hosted "official" server — every deployer self-hosts their
   own instance.
-- **Access control (v0.5.0)** — a shared, env-configured passcode is
+- **Access control (v0.5.0)** — a shared, env-configured password is
   required to *create* a room; joining an existing room by code stays open.
 - **Typography** — **Caprasimo** (Google Fonts) reserved for two fixed,
   dramatic moments (home-screen title, Spoilt reveal callout); **Fredoka**
@@ -379,7 +379,7 @@ half-built by a future contributor. Any of these could be revisited, but
 that should be a deliberate scope decision, not an assumption.
 
 - **User accounts / authentication** — play is via room codes and a
-  creation passcode only; no persistent player identity or login system is
+  creation password only; no persistent player identity or login system is
   planned.
 - **AI difficulty levels** — a single baseline strategy only. Difficulty
   tiers were considered and deliberately cut given how little strategic
