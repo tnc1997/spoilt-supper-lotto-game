@@ -15,86 +15,22 @@
       "description": "A message from the app to the server.",
       "oneOf": [
         {
-          "description": "Asks the server to create a room and put the sender in it.",
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "createRoom"
-            },
-            "name": {
-              "type": "string",
-              "description": "The sender's name. The server trims it, names an empty one Player N after the player's seat, and rejects one over 20 characters."
-            },
-            "password": {
-              "type": "string",
-              "description": "The server's password for creating rooms."
-            }
-          },
-          "required": [
-            "type",
-            "name",
-            "password"
-          ]
+          "$ref": "#/$defs/createRoom"
         },
         {
-          "description": "Asks the server to start the game.",
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "startGame"
-            }
-          },
-          "required": [
-            "type"
-          ]
+          "$ref": "#/$defs/startGame"
         },
         {
-          "description": "Draws the top card of the draw pile.",
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "drawFromDrawPile"
-            }
-          },
-          "required": [
-            "type"
-          ]
+          "$ref": "#/$defs/drawFromDrawPile"
         },
         {
-          "description": "Draws the top card of the discard pile.",
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "drawFromDiscardPile"
-            }
-          },
-          "required": [
-            "type"
-          ]
+          "$ref": "#/$defs/drawFromDiscardPile"
         },
         {
-          "description": "Places the drawn card on the player's plate.",
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "placeDrawnCard"
-            }
-          },
-          "required": [
-            "type"
-          ]
+          "$ref": "#/$defs/placeDrawnCard"
         },
         {
-          "description": "Discards the drawn card.",
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "discardDrawnCard"
-            }
-          },
-          "required": [
-            "type"
-          ]
+          "$ref": "#/$defs/discardDrawnCard"
         }
       ]
     },
@@ -116,6 +52,88 @@
         {
           "$ref": "#/$defs/messageRejected"
         }
+      ]
+    },
+    "createRoom": {
+      "description": "Asks the server to create a room and put the sender in it.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "createRoom"
+        },
+        "name": {
+          "type": "string",
+          "description": "The sender's name. The server trims it, names an empty one Player N after the player's seat, and rejects one over 20 characters."
+        },
+        "password": {
+          "type": "string",
+          "description": "The server's password for creating rooms."
+        }
+      },
+      "required": [
+        "type",
+        "name",
+        "password"
+      ]
+    },
+    "startGame": {
+      "description": "Asks the server to start the game.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "startGame"
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "drawFromDrawPile": {
+      "description": "Draws the top card of the draw pile.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "drawFromDrawPile"
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "drawFromDiscardPile": {
+      "description": "Draws the top card of the discard pile.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "drawFromDiscardPile"
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "placeDrawnCard": {
+      "description": "Places the drawn card on the player's plate.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "placeDrawnCard"
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "discardDrawnCard": {
+      "description": "Discards the drawn card.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "discardDrawnCard"
+        }
+      },
+      "required": [
+        "type"
       ]
     },
     "playerJoined": {
