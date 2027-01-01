@@ -9,9 +9,17 @@ decisions already made.
 
 ## Contents
 
-- [Committing](#committing)
 - [Formatting](#formatting)
+- [Committing](#committing)
 - [Releasing](#releasing)
+
+## Formatting
+
+Never split a string literal across lines, even if the line runs over 80
+characters, whether into adjacent literals or with `+`. A split string can't be
+found by searching for the whole text, e.g. a message copied from a terminal or
+a test's name. `dart format` may move a long string onto its own line, e.g.
+after an opening parenthesis or a named argument's colon, which is fine.
 
 ## Committing
 
@@ -22,14 +30,6 @@ pull request with a single commit, GitHub takes that title from the commit
 rather than the pull request. A `BREAKING CHANGE:` footer in any of a
 branch's commits also counts, as the squash commit's message keeps them, so
 only use one for a change that's breaking on `main`.
-
-## Formatting
-
-Never split a string literal across lines, even if the line runs over 80
-characters, whether into adjacent literals or with `+`. A split string can't be
-found by searching for the whole text, e.g. a message copied from a terminal or
-a test's name. `dart format` may move a long string onto its own line, e.g.
-after an opening parenthesis or a named argument's colon, which is fine.
 
 ## Releasing
 
