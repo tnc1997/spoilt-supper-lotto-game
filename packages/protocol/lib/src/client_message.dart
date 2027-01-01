@@ -27,8 +27,7 @@ sealed class ClientMessage {
       };
     }
 
-    // Leave the JSON out of the message, as it may hold a password.
-    throw const FormatException('Could not deserialize ClientMessage');
+    throw FormatException('Could not deserialize ClientMessage', json);
   }
 
   /// Which message this is.
@@ -61,8 +60,7 @@ final class CreateRoom extends ClientMessage {
       return CreateRoom(name: name, password: password);
     }
 
-    // Leave the JSON out of the message, as it may hold the password.
-    throw const FormatException('Could not deserialize CreateRoom');
+    throw FormatException('Could not deserialize CreateRoom', json);
   }
 
   @override
