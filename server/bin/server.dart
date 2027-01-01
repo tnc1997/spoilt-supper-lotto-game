@@ -5,8 +5,8 @@ import 'package:server/server.dart';
 Future<void> main() async {
   final password = Platform.environment['PASSWORD'];
   if (password == null || password.isEmpty) {
-    stderr.writeln('Set the PASSWORD environment variable to the password for '
-        'creating rooms.');
+    stderr.writeln(
+        'Set the PASSWORD environment variable to the password for creating rooms.');
     exitCode = 1;
     return;
   }
