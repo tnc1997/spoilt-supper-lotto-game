@@ -30,13 +30,15 @@ class Card {
   ///
   /// Throws a [FormatException] if [json] isn't valid.
   factory Card.fromJson(Map<String, Object?> json) {
-    if (json
-        case {
-          'id': final String id,
-          'type': final String type,
-          'category': final String category,
-          'name': final String name,
-        }) {
+    final id = json['id'];
+    final type = json['type'];
+    final category = json['category'];
+    final name = json['name'];
+
+    if (id is String &&
+        type is String &&
+        category is String &&
+        name is String) {
       return Card(
         id: id,
         type: CardType.fromJson(type),

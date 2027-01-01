@@ -45,6 +45,14 @@ void main() {
     expect(jsonEncode(message), source);
   });
 
+  test('createRoom reads an omitted name as null', () {
+    expect(
+      ClientMessage.fromJson(
+          jsonDecode('{"type":"createRoom","password":"secret"}')),
+      isA<CreateRoom>().having((m) => m.name, 'name', isNull),
+    );
+  });
+
   test('ignores an unrecognised field', () {
     expect(
       ClientMessage.fromJson(jsonDecode('{"type":"startGame","extra":1}')),
@@ -71,7 +79,7 @@ void main() {
   for (final source in [
     '{}',
     '{"type":1}',
-    '{"type":"createRoom","password":"secret"}',
+    '{"type":"createRoom","name":1,"password":"secret"}',
     '{"type":"createRoom","name":"Alice"}',
   ]) {
     test('throws a FormatException for $source', () {

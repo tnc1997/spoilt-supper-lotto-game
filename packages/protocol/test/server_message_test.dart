@@ -124,6 +124,14 @@ void main() {
     );
   });
 
+  test('reads an omitted error code as null', () {
+    expect(
+      ServerMessage.fromJson(
+          jsonDecode('{"type":"messageRejected","detail":"Full"}')),
+      isA<MessageRejected>().having((m) => m.code, 'code', isNull),
+    );
+  });
+
   test('keeps the detail of an unrecognised error code', () {
     expect(
       ServerMessage.fromJson(jsonDecode(
@@ -155,10 +163,8 @@ void main() {
     'a missing game': '{"type":"cardDrawn"}',
     'a joined player that is not an object':
         '{"type":"playerJoined","roomCode":"ABCD","players":[1],"playerIndex":0}',
-    'a missing nullable field': jsonEncode({
-      'type': 'cardDrawn',
-      'game': {...gameJson}..remove('lastPlayerIndex'),
-    }),
+    'an error code that is not a string':
+        '{"type":"messageRejected","code":1,"detail":"Full"}',
     'a card of an unknown category': jsonEncode({
       'type': 'cardDrawn',
       'game': {

@@ -19,9 +19,10 @@
 /// with its own copy of `game_engine`, so a change to the rules needs a new
 /// [subprotocol] name. The server still checks every move.
 ///
-/// **Fields.** Decoding ignores any field it doesn't recognise. A field added
-/// after the first release must be optional, with a default for when it's
-/// missing, because an older sender won't include it.
+/// **Fields.** Decoding ignores any field it doesn't recognise. Any nullable
+/// field may be omitted, which means `null`. A field added after the first
+/// release must be optional, with a default for when it's missing, because an
+/// older sender won't include it.
 ///
 /// **Values.** An unrecognised [RejectionCode] is read as `null`. Any other new
 /// value in an existing field, such as another `DrawnCardPlay`, fails to decode,

@@ -15,7 +15,9 @@ sealed class ClientMessage {
   /// as `jsonDecode` returns `dynamic`, so anything else would compile and
   /// then throw a [TypeError].
   factory ClientMessage.fromJson(Map<String, Object?> json) {
-    if (json case {'type': final String type}) {
+    final type = json['type'];
+
+    if (type is String) {
       return switch (type) {
         'createRoom' => CreateRoom.fromJson(json),
         'startGame' => const StartGame(),
@@ -52,11 +54,10 @@ final class CreateRoom extends ClientMessage {
   ///
   /// Throws a [FormatException] if [json] isn't valid.
   factory CreateRoom.fromJson(Map<String, Object?> json) {
-    if (json
-        case {
-          'name': final String? name,
-          'password': final String password,
-        }) {
+    final name = json['name'];
+    final password = json['password'];
+
+    if (name is String? && password is String) {
       return CreateRoom(name: name, password: password);
     }
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Spoilt Supper Lotto protocol",
-  "description": "The messages sent over the v1.spoiltsupper.thomasclark.app WebSocket subprotocol. This describes what this version sends. A receiver ignores properties it doesn't recognise, and the compatibility rules are documented in packages/protocol/lib/protocol.dart.",
+  "description": "The messages sent over the v1.spoiltsupper.thomasclark.app WebSocket subprotocol. This describes what this version sends, except that nullable fields may be omitted, although it always sends them. A receiver ignores properties it doesn't recognise, and the compatibility rules are documented in packages/protocol/lib/protocol.dart.",
   "anyOf": [
     {
       "$ref": "#/$defs/clientMessage"
@@ -79,7 +79,6 @@
       },
       "required": [
         "type",
-        "name",
         "password"
       ]
     },
@@ -266,7 +265,6 @@
       },
       "required": [
         "type",
-        "code",
         "detail"
       ]
     },
@@ -291,7 +289,10 @@
           "drawnFrom": {
             "$ref": "#/$defs/pile"
           }
-        }
+        },
+        "required": [
+          "drawnFrom"
+        ]
       },
       "type": "object",
       "properties": {
@@ -374,10 +375,7 @@
         "plates",
         "discardPile",
         "drawPile",
-        "currentPlayerIndex",
-        "lastPlayerIndex",
-        "drawnCard",
-        "drawnFrom"
+        "currentPlayerIndex"
       ]
     },
     "player": {
