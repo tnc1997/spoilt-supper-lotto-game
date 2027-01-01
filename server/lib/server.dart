@@ -8,6 +8,15 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart';
 import 'package:shelf_web_socket/shelf_web_socket.dart';
 
+/// The most characters a player's name can have.
+const _maxPlayerNameLength = 20;
+
+/// The letters that room codes are made of.
+const _roomCodeLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+/// The number of letters in a room code.
+const _roomCodeLength = 4;
+
 /// Starts an HTTP server that upgrades requests to WebSocket connections.
 ///
 /// A request that doesn't ask for the protocol's [subprotocol], or that isn't a
@@ -51,20 +60,21 @@ Future<HttpServer> startServer(Object address, int port) {
           final name = message.name?.trim() ?? '';
           if (isInRoom) {
             reject(RejectionCode.actionNotAllowed, 'Already in a room.');
-          } else if (rooms.length >= 26 * 26 * 26 * 26) {
+          } else if (rooms.length >=
+              pow(_roomCodeLetters.length, _roomCodeLength)) {
             // Rooms are never removed, and finding an unused code would loop
             // forever once they were all taken.
             reject(RejectionCode.actionNotAllowed, 'The server is full.');
-          } else if (name.runes.length > 20) {
+          } else if (name.runes.length > _maxPlayerNameLength) {
             reject(RejectionCode.invalidMessage,
-                'The player name is over 20 characters.');
+                'The player name is over $_maxPlayerNameLength characters.');
           } else {
             String roomCode;
             do {
-              roomCode = String.fromCharCodes([
-                for (var i = 0; i < 4; i++)
-                  'A'.codeUnitAt(0) + random.nextInt(26),
-              ]);
+              roomCode = [
+                for (var i = 0; i < _roomCodeLength; i++)
+                  _roomCodeLetters[random.nextInt(_roomCodeLetters.length)],
+              ].join();
             } while (rooms.containsKey(roomCode));
 
             final players = [Player(name: name.isEmpty ? 'Player 1' : name)];
