@@ -45,15 +45,15 @@ final class PlayerJoined extends ServerMessage {
   /// The code that players join the room with.
   final String roomCode;
 
-  /// The names of the players in the room, in seat order.
-  final List<String> names;
+  /// The players in the room, in seat order.
+  final List<Player> players;
 
-  /// The index into [names] of the player receiving this message.
+  /// The index into [players] of the player receiving this message.
   final int playerIndex;
 
   const PlayerJoined({
     required this.roomCode,
-    required this.names,
+    required this.players,
     required this.playerIndex,
   });
 
@@ -64,12 +64,12 @@ final class PlayerJoined extends ServerMessage {
     if (json
         case {
           'roomCode': final String roomCode,
-          'names': final List<Object?> names,
+          'players': final List<Object?> players,
           'playerIndex': final int playerIndex,
-        } when names.every((name) => name is String)) {
+        }) {
       return PlayerJoined(
         roomCode: roomCode,
-        names: List.from(names),
+        players: listFromJson(players, Player.fromJson),
         playerIndex: playerIndex,
       );
     }
@@ -84,7 +84,7 @@ final class PlayerJoined extends ServerMessage {
   Map<String, Object?> toJson() => {
         ...super.toJson(),
         'roomCode': roomCode,
-        'names': names,
+        'players': [for (final player in players) player.toJson()],
         'playerIndex': playerIndex,
       };
 }

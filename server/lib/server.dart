@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:game_engine/game_engine.dart';
 import 'package:protocol/protocol.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart';
@@ -16,8 +17,8 @@ import 'package:shelf_web_socket/shelf_web_socket.dart';
 /// can't be decoded, or has an unrecognised type, is rejected. Other messages
 /// are ignored.
 Future<HttpServer> startServer(Object address, int port) {
-  // The names of each room's players, in seat order, by room code.
-  final rooms = <String, List<String>>{};
+  // Each room's players, in seat order, by room code.
+  final rooms = <String, List<Player>>{};
   final random = Random.secure();
 
   final upgrade = webSocketHandler((webSocket, _) {
@@ -65,10 +66,11 @@ Future<HttpServer> startServer(Object address, int port) {
               ]);
             } while (rooms.containsKey(code));
 
-            final names = [name.isEmpty ? 'Player 1' : name];
-            rooms[code] = names;
+            final players = [Player(name: name.isEmpty ? 'Player 1' : name)];
+            rooms[code] = players;
             inRoom = true;
-            send(PlayerJoined(roomCode: code, names: names, playerIndex: 0));
+            send(
+                PlayerJoined(roomCode: code, players: players, playerIndex: 0));
           }
         case UnknownClientMessage():
           reject(RejectionCode.invalidMessage, 'Unrecognised message type.');

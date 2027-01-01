@@ -89,8 +89,8 @@ void main() {
       await send(createRoom(' Alice ')),
       isA<PlayerJoined>()
           .having((m) => m.roomCode, 'roomCode', matches(r'^[A-Z]{4}$'))
-          .having((m) => m.names, 'names', ['Alice']).having(
-              (m) => m.playerIndex, 'playerIndex', 0),
+          .having((m) => m.players.map((p) => p.name), 'names',
+              ['Alice']).having((m) => m.playerIndex, 'playerIndex', 0),
     );
   });
 
@@ -106,7 +106,8 @@ void main() {
 
     expect(
       await send(createRoom('  ')),
-      isA<PlayerJoined>().having((m) => m.names, 'names', ['Player 1']),
+      isA<PlayerJoined>()
+          .having((m) => m.players.map((p) => p.name), 'names', ['Player 1']),
     );
   });
 
