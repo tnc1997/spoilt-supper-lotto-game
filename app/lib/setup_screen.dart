@@ -198,8 +198,7 @@ class _SetupScreenState extends State<SetupScreen> {
     for (var other = 0; other < names.length; other++) {
       if (other != index &&
           PlayerNameField.isSameName(names[index], names[other])) {
-        return 'Another player is called ${names[other]}. '
-            'Add an initial to tell them apart.';
+        return 'Another player is called ${names[other]}. Add an initial to tell them apart.';
       }
     }
 

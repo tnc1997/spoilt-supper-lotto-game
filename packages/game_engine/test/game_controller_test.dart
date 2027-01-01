@@ -1355,8 +1355,7 @@ void main() {
           );
 
           test(
-            'is the next player if they take a discarded card that fills '
-            'their plate',
+            'is the next player if they take a discarded card that fills their plate',
             () {
               final controller = GameController(
                 players: [alice, bob],
@@ -2353,8 +2352,7 @@ void main() {
           );
 
           test(
-            'places a spoilt card taken from the discard pile in its empty '
-            'slot',
+            'places a spoilt card taken from the discard pile in its empty slot',
             () {
               final controller = GameController(
                 players: [alice, bob],
@@ -2391,8 +2389,7 @@ void main() {
           );
 
           test(
-            'puts the card a discard pile card replaced back on the discard '
-            'pile',
+            'puts the card a discard pile card replaced back on the discard pile',
             () {
               final controller = GameController(
                 players: [alice, bob],
@@ -3029,8 +3026,7 @@ void main() {
         'refilling the draw pile',
         () {
           test(
-            'shuffles every card under the top discard into the draw pile '
-            'once a discard empties it',
+            'shuffles every card under the top discard into the draw pile once a discard empties it',
             () {
               final controller = GameController(
                 players: [alice, bob],
@@ -3091,8 +3087,7 @@ void main() {
           );
 
           test(
-            'leaves the top discard face up once a card is placed in an '
-            'empty slot',
+            'leaves the top discard face up once a card is placed in an empty slot',
             () {
               final controller = GameController(
                 players: [alice, bob],
@@ -3110,8 +3105,7 @@ void main() {
           );
 
           test(
-            'refills an empty draw pile at the end of a play from the '
-            'discard pile',
+            'refills an empty draw pile at the end of a play from the discard pile',
             () {
               final controller = GameController(
                 players: [alice, bob],
@@ -3169,8 +3163,7 @@ void main() {
           );
 
           test(
-            'gives the next player only the discard pile to draw from while '
-            'it has only one card',
+            'gives the next player only the discard pile to draw from while it has only one card',
             () {
               final controller = GameController(
                 players: [alice, bob],

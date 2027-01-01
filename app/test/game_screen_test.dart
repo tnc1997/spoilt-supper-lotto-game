@@ -192,8 +192,7 @@ void main() {
           expect(
             tester.getSemantics(find.text('$winner wins!')),
             matchesSemantics(
-              label: '${notifier.playedCards.last.description}.\n'
-                  '$winner wins!',
+              label: '${notifier.playedCards.last.description}.\n$winner wins!',
               isHeader: true,
               isLiveRegion: true,
             ),
@@ -339,8 +338,7 @@ void main() {
         final pile = isTopNeeded ? 'discard' : 'draw';
 
         testWidgets(
-          'draws from the $pile pile for a computer player that '
-          "${isTopNeeded ? 'needs' : "doesn't need"} the top discard",
+          "draws from the $pile pile for a computer player that ${isTopNeeded ? 'needs' : "doesn't need"} the top discard",
           (tester) async {
             final notifier = await pumpComputerTurn(
               tester,
@@ -369,8 +367,7 @@ void main() {
             : engine.DrawnCardPlay.discard;
 
         testWidgets(
-          'waits, then chooses to ${play.name} a card that a computer player '
-          "${isDrawnNeeded ? 'needs' : "doesn't need"}",
+          "waits, then chooses to ${play.name} a card that a computer player ${isDrawnNeeded ? 'needs' : "doesn't need"}",
           (tester) async {
             final notifier = await pumpComputerTurn(
               tester,
@@ -421,8 +418,7 @@ void main() {
       );
 
       testWidgets(
-        "plays computer players' turns until one of them wins, without "
-        'offering people their choices',
+        "plays computer players' turns until one of them wins, without offering people their choices",
         (tester) async {
           await tester.pumpWidget(
             MaterialApp(
@@ -487,8 +483,7 @@ void main() {
       );
 
       testWidgets(
-        'shows the play again button in place of the drawn card actions once '
-        'a player has won',
+        'shows the play again button in place of the drawn card actions once a player has won',
         (tester) async {
           await tester.pumpWidget(
             MaterialApp(
@@ -664,8 +659,7 @@ void main() {
       );
 
       testWidgets(
-        'lays out the plate like a place setting on a phone, keeping the '
-        'cards readable',
+        'lays out the plate like a place setting on a phone, keeping the cards readable',
         (tester) async {
           tester.view
             ..physicalSize = const Size(360, 740)
@@ -695,8 +689,7 @@ void main() {
       );
 
       testWidgets(
-        'shows whose turn it is and the piles on a phone without scrolling, '
-        'at the start of each turn',
+        'shows whose turn it is and the piles on a phone without scrolling, at the start of each turn',
         (tester) async {
           tester.view
             ..physicalSize = const Size(360, 740)
@@ -738,8 +731,7 @@ void main() {
 
       for (final disableAnimations in [false, true]) {
         testWidgets(
-          'scrolls the plate into view on a short phone as a card is placed '
-          'for the player (animations disabled: $disableAnimations)',
+          'scrolls the plate into view on a short phone as a card is placed for the player (animations disabled: $disableAnimations)',
           (tester) async {
             tester.view
               ..physicalSize = const Size(360, 640)
@@ -792,8 +784,7 @@ void main() {
       // font's wide letters widen the piles' counts, shrinking the table.
       for (final size in const [Size(599, 740), Size(1280, 700)]) {
         testWidgets(
-          'keeps the cards readable at 200% text, scrolling further instead '
-          '(size: $size)',
+          'keeps the cards readable at 200% text, scrolling further instead (size: $size)',
           (tester) async {
             tester.view
               ..physicalSize = size
@@ -824,8 +815,7 @@ void main() {
 
       for (final (width, isCompact) in [(599.0, true), (600.0, false)]) {
         testWidgets(
-          'lays out the plate in one row from 600 pixels wide '
-          '(width: $width)',
+          'lays out the plate in one row from 600 pixels wide (width: $width)',
           (tester) async {
             tester.view
               ..physicalSize = Size(width, 1024)
@@ -1092,8 +1082,7 @@ void main() {
       );
 
       testWidgets(
-        "summarises the other players' plates on a phone, keeping the cards "
-        "readable and scrolling to what doesn't fit",
+        "summarises the other players' plates on a phone, keeping the cards readable and scrolling to what doesn't fit",
         (tester) async {
           tester.view
             ..physicalSize = const Size(320, 640)
@@ -1246,8 +1235,7 @@ void main() {
           );
 
           testWidgets(
-            'stays off the back button after a draw, with the pile to draw '
-            'from two Tabs away once the turn ends',
+            'stays off the back button after a draw, with the pile to draw from two Tabs away once the turn ends',
             (tester) async {
               final notifier = await pushGame(tester);
               await tab(tester, 2);
@@ -1270,8 +1258,7 @@ void main() {
 
           for (final action in ['Place', 'Discard']) {
             testWidgets(
-              'stays off the back button after $action, with the pile to '
-              'draw from two Tabs away',
+              'stays off the back button after $action, with the pile to draw from two Tabs away',
               (tester) async {
                 final notifier = await pushGame(tester);
                 drawUntilChoice(notifier);

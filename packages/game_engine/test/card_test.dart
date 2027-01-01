@@ -204,8 +204,7 @@ void main() {
             () {
               expect(
                 card.toString(),
-                'Card(id: 1, type: CardType.standard, category: Category.main, '
-                'name: Sausages)',
+                'Card(id: 1, type: CardType.standard, category: Category.main, name: Sausages)',
               );
             },
           );

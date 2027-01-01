@@ -1,8 +1,7 @@
 # Contributing
 
-Thanks for contributing to Spoilt Supper. This document explains how commit
-messages are written and how a change on `main` becomes a tagged release
-and is deployed.
+Thanks for contributing to Spoilt Supper. This document explains the project's
+conventions for contributions and releases.
 
 See [`README.md`](README.md) first for the project overview and how to run
 and deploy the app, and [`SPECIFICATION.md`](SPECIFICATION.md) for the design
@@ -10,10 +9,19 @@ decisions already made.
 
 ## Contents
 
-- [Commit Messages](#commit-messages)
+- [Formatting](#formatting)
+- [Committing](#committing)
 - [Releasing](#releasing)
 
-## Commit Messages
+## Formatting
+
+Never split a string literal across lines, even if the line runs over 80
+characters, whether into adjacent literals or with `+`. A split string can't be
+found by searching for the whole text, e.g. a message copied from a terminal or
+a test's name. `dart format` may move a long string onto its own line, e.g.
+after an opening parenthesis or a named argument's colon, which is fine.
+
+## Committing
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org),
 as the changelog and version numbers are generated from them. Mark a breaking

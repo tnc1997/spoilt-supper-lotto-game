@@ -110,8 +110,7 @@ void main() {
       );
 
       testWidgets(
-        'shows the card at its target straight away, then calls onEnd after '
-        'the duration, if animations are disabled',
+        'shows the card at its target straight away, then calls onEnd after the duration, if animations are disabled',
         (tester) async {
           await pumpMovingCard(tester, disableAnimations: true);
           // Finds the slot once the card has been laid out.
@@ -130,8 +129,7 @@ void main() {
       );
 
       testWidgets(
-        'leaves the card where it is, then calls onEnd, if the target is '
-        'not shown',
+        'leaves the card where it is, then calls onEnd, if the target is not shown',
         (tester) async {
           await pumpMovingCard(tester, showsPlate: false);
 

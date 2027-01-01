@@ -76,8 +76,7 @@ void main() {
       );
 
       testWidgets(
-        'keys the area its top card is shown in, even when its count is '
-        'wider',
+        'keys the area its top card is shown in, even when its count is wider',
         (tester) async {
           final cardKey = GlobalKey();
           await tester.pumpWidget(

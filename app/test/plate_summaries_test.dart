@@ -97,8 +97,7 @@ void main() {
         (['Sam', 'Alex', 'Jo', 'Kim'], 2, ['Kim', 'Sam', 'Alex']),
       ]) {
         testWidgets(
-          'shows the other players of ${names.length} in turn order from '
-          "the next, on ${names[currentPlayerIndex]}'s turn",
+          "shows the other players of ${names.length} in turn order from the next, on ${names[currentPlayerIndex]}'s turn",
           (tester) async {
             await pumpSummaries(
               tester,
@@ -117,8 +116,7 @@ void main() {
       }
 
       testWidgets(
-        'ticks only the slots with food cards, in plate order, and counts '
-        'them',
+        'ticks only the slots with food cards, in plate order, and counts them',
         (tester) async {
           await pumpSummaries(
             tester,
@@ -176,8 +174,7 @@ void main() {
       for (final (cards, label) in [
         (
           const <engine.Card>[],
-          'Alex, 0 of 5, needs a dessert, a vegetable, a main, a '
-              'carbohydrate, a drink',
+          'Alex, 0 of 5, needs a dessert, a vegetable, a main, a carbohydrate, a drink',
         ),
         (
           [sausages, pondWater, jelly],
@@ -239,8 +236,7 @@ void main() {
       );
 
       testWidgets(
-        'keeps each row to one line, with long names cut short, in a narrow '
-        'window',
+        'keeps each row to one line, with long names cut short, in a narrow window',
         (tester) async {
           tester.view
             ..physicalSize = const Size(320 - 48, 640)

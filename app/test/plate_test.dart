@@ -162,8 +162,7 @@ void main() {
       );
 
       testWidgets(
-        'runs the slots across the full width of a 3:2 board, centred from '
-        'top to bottom',
+        'runs the slots across the full width of a 3:2 board, centred from top to bottom',
         (tester) async {
           await pumpPlate(tester, bob);
 
@@ -188,8 +187,7 @@ void main() {
       );
 
       testWidgets(
-        'lays out the slots like a place setting when compact, filling the '
-        'board edge to edge',
+        'lays out the slots like a place setting when compact, filling the board edge to edge',
         (tester) async {
           await pumpPlate(tester, bob, isCompact: true);
 
