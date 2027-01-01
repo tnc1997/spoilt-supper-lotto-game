@@ -27,7 +27,8 @@ const _roomCodeLength = 4;
 /// WebSocket upgrade, gets a `404 Not Found` response.
 ///
 /// A [CreateRoom] with the [password] creates a room and puts the connection in
-/// it, and a [JoinRoom] puts it in an existing one. A message that can't be
+/// it, and a [JoinRoom] puts it in an existing one whose first game hasn't
+/// started. A [StartGame] starts the room's game. A message that can't be
 /// decoded, or has an unrecognised type, is rejected. Other messages are
 /// ignored.
 Future<HttpServer> startServer(
@@ -40,7 +41,8 @@ Future<HttpServer> startServer(
   final random = Random.secure();
 
   final upgrade = webSocketHandler((webSocket, _) {
-    var isInRoom = false;
+    // The room that the sender is in.
+    _Room? joinedRoom;
 
     void reject(RejectionCode code, String detail) {
       _send(webSocket, MessageRejected(code: code, detail: detail));
@@ -53,7 +55,7 @@ Future<HttpServer> startServer(
               ? 'Player ${room.players.length + 1}'
               : playerName));
       room.webSockets.add(webSocket);
-      isInRoom = true;
+      joinedRoom = room;
 
       for (final (playerIndex, webSocket) in room.webSockets.indexed) {
         _send(
@@ -93,7 +95,7 @@ Future<HttpServer> startServer(
       switch (message) {
         case CreateRoom():
           final playerName = message.playerName?.trim() ?? '';
-          if (isInRoom) {
+          if (joinedRoom != null) {
             reject(RejectionCode.actionNotAllowed, 'Already in a room.');
           } else if (message.password != password) {
             reject(RejectionCode.incorrectPassword, 'Incorrect password.');
@@ -117,14 +119,34 @@ Future<HttpServer> startServer(
           final playerName = message.playerName?.trim() ?? '';
           final roomCode = message.roomCode.toUpperCase();
           final room = rooms[roomCode];
-          if (isInRoom) {
+          if (joinedRoom != null) {
             reject(RejectionCode.actionNotAllowed, 'Already in a room.');
           } else if (room == null) {
             reject(RejectionCode.roomNotFound, 'No room has that code.');
+          } else if (room.game != null) {
+            reject(RejectionCode.actionNotAllowed,
+                'The game has already started.');
           } else if (room.players.length >= _maxPlayers) {
             reject(RejectionCode.roomFull, 'The room is full.');
           } else if (!rejectLongPlayerName(playerName)) {
             joinRoom(roomCode, room, playerName);
+          }
+        case StartGame():
+          final room = joinedRoom;
+          if (room == null) {
+            reject(RejectionCode.actionNotAllowed, 'Not in a room.');
+          } else if (room.players.length < GameController.minPlayers) {
+            reject(RejectionCode.actionNotAllowed, 'Not enough players.');
+          } else if (room.game?.isGameOver == false) {
+            reject(RejectionCode.actionNotAllowed,
+                'The game has already started.');
+          } else {
+            final game = room.game = GameController.start(room.players);
+
+            for (final (playerIndex, webSocket) in room.webSockets.indexed) {
+              _send(
+                  webSocket, GameStarted(game: game, playerIndex: playerIndex));
+            }
           }
         case UnknownClientMessage():
           reject(RejectionCode.invalidMessage, 'Unrecognised message type.');
@@ -163,4 +185,8 @@ class _Room {
 
   /// Each player's WebSocket, in the same order as [players].
   final webSockets = <WebSocketChannel>[];
+
+  /// The room's game, which may have been won, or `null` if none has been
+  /// started.
+  GameController? game;
 }

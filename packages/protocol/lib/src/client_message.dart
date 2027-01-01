@@ -77,6 +77,8 @@ final class CreateRoom extends ClientMessage {
 }
 
 /// Asks the server to put the sender in an existing room.
+///
+/// The server refuses once the room's first game has started.
 final class JoinRoom extends ClientMessage {
   /// The room's code, which the server matches ignoring case.
   final String roomCode;
@@ -113,6 +115,10 @@ final class JoinRoom extends ClientMessage {
 }
 
 /// Asks the server to start the game.
+///
+/// Any player in a room with at least 2 players can send this, either before
+/// the first game or once the last one has been won, which starts a rematch
+/// with the same players and seats.
 final class StartGame extends ClientMessage {
   const StartGame();
 
