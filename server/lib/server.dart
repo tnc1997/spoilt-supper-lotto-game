@@ -17,8 +17,8 @@ import 'package:shelf_web_socket/shelf_web_socket.dart';
 /// can't be decoded, or has an unrecognised type, is rejected. Other messages
 /// are ignored.
 Future<HttpServer> startServer(Object address, int port) {
-  // Each room's players, in seat order, by room code.
-  final rooms = <String, List<Player>>{};
+  // The rooms, by room code.
+  final rooms = <String, _Room>{};
   final random = Random.secure();
 
   final upgrade = webSocketHandler((webSocket, _) {
@@ -67,7 +67,7 @@ Future<HttpServer> startServer(Object address, int port) {
             } while (rooms.containsKey(roomCode));
 
             final players = [Player(name: name.isEmpty ? 'Player 1' : name)];
-            rooms[roomCode] = players;
+            rooms[roomCode] = _Room(players);
             inRoom = true;
             send(PlayerJoined(
                 roomCode: roomCode, players: players, playerIndex: 0));
@@ -97,4 +97,11 @@ Future<HttpServer> startServer(Object address, int port) {
     address,
     port,
   );
+}
+
+class _Room {
+  /// The players in the room, in seat order.
+  final List<Player> players;
+
+  _Room(this.players);
 }
