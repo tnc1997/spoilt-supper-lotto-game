@@ -168,22 +168,23 @@ class GameController implements Game {
   ///
   /// Throws a [FormatException] if [json] isn't valid.
   factory GameController.fromJson(Map<String, Object?> json) {
-    // Read outside the pattern, which would need their keys to be present.
+    final playerEntries = json['players'];
+    final plateEntries = json['plates'];
+    final discards = json['discardPile'];
+    final draws = json['drawPile'];
+    final currentPlayerIndex = json['currentPlayerIndex'];
     final lastPlayerIndex = json['lastPlayerIndex'];
     final drawnCard = json['drawnCard'];
     final drawnFrom = json['drawnFrom'];
 
-    if (json
-        case {
-          'players': final List<Object?> playerEntries,
-          'plates': final List<Object?> plateEntries,
-          'discardPile': final List<Object?> discards,
-          'drawPile': final List<Object?> draws,
-          'currentPlayerIndex': final int currentPlayerIndex,
-        }
-        when lastPlayerIndex is int? &&
-            drawnCard is Map<String, Object?>? &&
-            drawnFrom is String?) {
+    if (playerEntries is List<Object?> &&
+        plateEntries is List<Object?> &&
+        discards is List<Object?> &&
+        draws is List<Object?> &&
+        currentPlayerIndex is int &&
+        lastPlayerIndex is int? &&
+        drawnCard is Map<String, Object?>? &&
+        drawnFrom is String?) {
       final players = listFromJson(playerEntries, Player.fromJson);
       final plates = listFromJson(plateEntries, Plate.fromJson);
       final discardPile = listFromJson(discards, Card.fromJson);

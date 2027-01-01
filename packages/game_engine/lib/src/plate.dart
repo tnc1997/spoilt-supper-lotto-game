@@ -22,7 +22,9 @@ class Plate {
   ///
   /// Throws a [FormatException] if [json] isn't valid.
   factory Plate.fromJson(Map<String, Object?> json) {
-    if (json case {'cards': final List<Object?> cards}) {
+    final cards = json['cards'];
+
+    if (cards is List<Object?>) {
       try {
         return Plate(listFromJson(cards, Card.fromJson));
       } on ArgumentError catch (error) {

@@ -19,7 +19,9 @@ sealed class ServerMessage {
   /// as `jsonDecode` returns `dynamic`, so anything else would compile and
   /// then throw a [TypeError].
   factory ServerMessage.fromJson(Map<String, Object?> json) {
-    if (json case {'type': final String type}) {
+    final type = json['type'];
+
+    if (type is String) {
       return switch (type) {
         'playerJoined' => PlayerJoined.fromJson(json),
         'gameStarted' => GameStarted.fromJson(json),
@@ -61,12 +63,11 @@ final class PlayerJoined extends ServerMessage {
   ///
   /// Throws a [FormatException] if [json] isn't valid.
   factory PlayerJoined.fromJson(Map<String, Object?> json) {
-    if (json
-        case {
-          'roomCode': final String roomCode,
-          'players': final List<Object?> players,
-          'playerIndex': final int playerIndex,
-        }) {
+    final roomCode = json['roomCode'];
+    final players = json['players'];
+    final playerIndex = json['playerIndex'];
+
+    if (roomCode is String && players is List<Object?> && playerIndex is int) {
       return PlayerJoined(
         roomCode: roomCode,
         players: listFromJson(players, Player.fromJson),
@@ -103,11 +104,10 @@ final class GameStarted extends ServerMessage {
   ///
   /// Throws a [FormatException] if [json] isn't valid.
   factory GameStarted.fromJson(Map<String, Object?> json) {
-    if (json
-        case {
-          'game': final Map<String, Object?> game,
-          'playerIndex': final int playerIndex,
-        }) {
+    final game = json['game'];
+    final playerIndex = json['playerIndex'];
+
+    if (game is Map<String, Object?> && playerIndex is int) {
       return GameStarted(
         game: GameController.fromJson(game),
         playerIndex: playerIndex,
@@ -139,10 +139,9 @@ final class CardDrawn extends ServerMessage {
   ///
   /// Throws a [FormatException] if [json] isn't valid.
   factory CardDrawn.fromJson(Map<String, Object?> json) {
-    if (json
-        case {
-          'game': final Map<String, Object?> game,
-        }) {
+    final game = json['game'];
+
+    if (game is Map<String, Object?>) {
       return CardDrawn(game: GameController.fromJson(game));
     }
 
@@ -181,12 +180,13 @@ final class CardPlayed extends ServerMessage {
   ///
   /// Throws a [FormatException] if [json] isn't valid.
   factory CardPlayed.fromJson(Map<String, Object?> json) {
-    if (json
-        case {
-          'game': final Map<String, Object?> game,
-          'card': final Map<String, Object?> card,
-          'play': final String play,
-        }) {
+    final game = json['game'];
+    final card = json['card'];
+    final play = json['play'];
+
+    if (game is Map<String, Object?> &&
+        card is Map<String, Object?> &&
+        play is String) {
       return CardPlayed(
         game: GameController.fromJson(game),
         card: Card.fromJson(card),
@@ -225,10 +225,10 @@ final class MessageRejected extends ServerMessage {
   ///
   /// Throws a [FormatException] if [json] isn't valid.
   factory MessageRejected.fromJson(Map<String, Object?> json) {
-    // Read outside the pattern, which would need the key to be present.
     final code = json['code'];
+    final detail = json['detail'];
 
-    if (json case {'detail': final String detail} when code is String?) {
+    if (code is String? && detail is String) {
       return MessageRejected(
         code: RejectionCode.fromJson(code),
         detail: detail,

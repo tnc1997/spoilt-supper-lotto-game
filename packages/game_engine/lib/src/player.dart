@@ -19,7 +19,10 @@ class Player {
   ///
   /// Throws a [FormatException] if [json] isn't valid.
   factory Player.fromJson(Map<String, Object?> json) {
-    if (json case {'name': final String name, 'isAi': final bool isAi}) {
+    final name = json['name'];
+    final isAi = json['isAi'];
+
+    if (name is String && isAi is bool) {
       return Player(name: name, isAi: isAi);
     }
 
