@@ -178,7 +178,8 @@ build is written.
 ### Server
 
 The online multiplayer server is in early development: it accepts WebSocket
-connections but doesn't act on any messages yet. To run it:
+connections that ask for the `v1.spoiltsupper.thomasclark.app` subprotocol,
+but doesn't act on any messages yet. To run it:
 
 ```bash
 cd server
