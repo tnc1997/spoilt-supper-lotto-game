@@ -74,7 +74,7 @@ final class PlayerJoined extends ServerMessage {
       );
     }
 
-    throw FormatException('Could not deserialize PlayerJoined, json=$json');
+    throw FormatException('Could not deserialize PlayerJoined', json);
   }
 
   @override
