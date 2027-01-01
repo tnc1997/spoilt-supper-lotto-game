@@ -62,9 +62,13 @@
           "const": "createRoom"
         },
         "name": {
-          "type": [
-            "string",
-            "null"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
           ],
           "description": "The sender's name. The server trims it, names a null or empty one Player N after the player's seat, and rejects one over 20 characters."
         },
