@@ -396,8 +396,7 @@ class GameController implements Game {
 
     if (!canPlaceDrawnCard) {
       throw StateError(
-        'A spoilt card must be discarded if the '
-        '${card.category.name} slot is filled',
+        'A spoilt card must be discarded if the ${card.category.name} slot is filled',
       );
     }
 

@@ -51,8 +51,7 @@ void main() {
         notifications = [];
         notifier.addListener(
           () => notifications.add(
-            '${controller.currentPlayer.name}: '
-            '${controller.drawnCard?.name}',
+            '${controller.currentPlayer.name}: ${controller.drawnCard?.name}',
           ),
         );
       }
@@ -98,8 +97,7 @@ void main() {
         'startPlayingDrawnCard',
         () {
           test(
-            'starts placing the drawn card, without placing it, then '
-            'notifies listeners once',
+            'starts placing the drawn card, without placing it, then notifies listeners once',
             () {
               notifier.drawFromDrawPile();
               notifications.clear();
@@ -114,8 +112,7 @@ void main() {
           );
 
           test(
-            'starts discarding the drawn card, without discarding it, then '
-            'notifies listeners once',
+            'starts discarding the drawn card, without discarding it, then notifies listeners once',
             () {
               setUpGame(alicesCards: [pie]);
               notifier.drawFromDrawPile();
@@ -159,8 +156,7 @@ void main() {
           );
 
           test(
-            'throws without notifying listeners if the drawn card cannot be '
-            'placed',
+            'throws without notifying listeners if the drawn card cannot be placed',
             () {
               expect(
                 () =>
@@ -173,8 +169,7 @@ void main() {
           );
 
           test(
-            'throws without notifying listeners if the drawn card cannot be '
-            'discarded',
+            'throws without notifying listeners if the drawn card cannot be discarded',
             () {
               notifier.drawFromDrawPile();
               notifications.clear();

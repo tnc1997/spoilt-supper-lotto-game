@@ -171,8 +171,7 @@ void main() {
       );
 
       testWidgets(
-        'is announced as a button with its top card and how many cards are '
-        'in it',
+        'is announced as a button with its top card and how many cards are in it',
         (tester) async {
           final notifier = notifierWith(discardPile: [pondWater, sausages]);
           await pumpPile(tester, notifier);

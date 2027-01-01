@@ -148,8 +148,7 @@ void main() {
           expect(images[fishBone]!.debugDisposed, isFalse);
           expect(
             find.text(
-              'None of the files you chose are named after a card, so your '
-              'card images are unchanged.',
+              'None of the files you chose are named after a card, so your card images are unchanged.',
             ),
             findsOneWidget,
           );
@@ -157,8 +156,7 @@ void main() {
       );
 
       testWidgets(
-        'keeps the card images chosen, and reports the error, when choosing '
-        'fails',
+        'keeps the card images chosen, and reports the error, when choosing fails',
         (tester) async {
           await pumpWithPicks(
             tester,
@@ -201,8 +199,7 @@ void main() {
       );
 
       testWidgets(
-        'shrinks the button to choose card images until they are chosen, '
-        'saying that they are loading',
+        'shrinks the button to choose card images until they are chosen, saying that they are loading',
         (tester) async {
           final pick = Completer<List<PlatformFile>>();
           await pumpWithPicks(tester, [() => pick.future]);

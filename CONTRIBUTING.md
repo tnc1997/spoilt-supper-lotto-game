@@ -1,8 +1,8 @@
 # Contributing
 
 Thanks for contributing to Spoilt Supper. This document explains how commit
-messages are written and how a change on `main` becomes a tagged release
-and is deployed.
+messages and string literals are written and how a change on `main` becomes a
+tagged release and is deployed.
 
 See [`README.md`](README.md) first for the project overview and how to run
 and deploy the app, and [`SPECIFICATION.md`](SPECIFICATION.md) for the design
@@ -11,6 +11,7 @@ decisions already made.
 ## Contents
 
 - [Commit Messages](#commit-messages)
+- [String Literals](#string-literals)
 - [Releasing](#releasing)
 
 ## Commit Messages
@@ -22,6 +23,14 @@ pull request with a single commit, GitHub takes that title from the commit
 rather than the pull request. A `BREAKING CHANGE:` footer in any of a
 branch's commits also counts, as the squash commit's message keeps them, so
 only use one for a change that's breaking on `main`.
+
+## String Literals
+
+Never split a string literal across lines, even if the line runs over 80
+characters, whether into adjacent literals or with `+`. A split string can't be
+found by searching for the whole text, e.g. a message copied from a terminal or
+a test's name. `dart format` may move a long string onto its own line after an
+opening parenthesis, which is fine.
 
 ## Releasing
 

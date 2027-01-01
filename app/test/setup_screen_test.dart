@@ -152,8 +152,8 @@ void main() {
                 ),
               ),
               isSemantics(
-                hint: 'Another player is called Sam. '
-                    'Add an initial to tell them apart.',
+                hint:
+                    'Another player is called Sam. Add an initial to tell them apart.',
               ),
             );
           }
@@ -320,8 +320,7 @@ void main() {
           await tester.pump();
 
           expect(nameErrorsOf(tester), [
-            'Another player is called Player 2. '
-                'Add an initial to tell them apart.',
+            'Another player is called Player 2. Add an initial to tell them apart.',
             null,
           ]);
         },

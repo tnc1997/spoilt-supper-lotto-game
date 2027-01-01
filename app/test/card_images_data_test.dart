@@ -344,8 +344,7 @@ void main() {
           );
 
           test(
-            'scales a large image of another shape down to cover the image '
-            'size, keeping its shape',
+            'scales a large image of another shape down to cover the image size, keeping its shape',
             () async {
               final images = await load([
                 fileOf(

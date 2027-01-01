@@ -205,8 +205,7 @@ void main() {
       );
 
       testWidgets(
-        'shows the drawn card face up straight away if animations are '
-        'disabled',
+        'shows the drawn card face up straight away if animations are disabled',
         (tester) async {
           final notifier = notifierWith(
             drawn: sausages,
@@ -223,8 +222,7 @@ void main() {
       );
 
       testWidgets(
-        'holds a card the player has no choice about only for a moment if '
-        'animations are disabled',
+        'holds a card the player has no choice about only for a moment if animations are disabled',
         (tester) async {
           final notifier = notifierWith(drawn: sausages);
           await pumpDrawnCard(tester, notifier, disableAnimations: true);
@@ -241,8 +239,7 @@ void main() {
       );
 
       testWidgets(
-        'holds a card the player has no choice about face up for the whole '
-        'moment if the platform asks for reduced motion',
+        'holds a card the player has no choice about face up for the whole moment if the platform asks for reduced motion',
         (tester) async {
           tester.platformDispatcher.accessibilityFeaturesTestValue =
               const FakeAccessibilityFeatures(disableAnimations: true);
@@ -269,8 +266,7 @@ void main() {
       );
 
       testWidgets(
-        'places a card whose slot is empty once it has been face up for a '
-        'moment',
+        'places a card whose slot is empty once it has been face up for a moment',
         (tester) async {
           final notifier = notifierWith(drawn: sausages);
           await pumpDrawnCard(tester, notifier);
@@ -290,8 +286,7 @@ void main() {
       );
 
       testWidgets(
-        'places a card drawn from the discard pile whose slot is empty once '
-        'it has been face up for a moment',
+        'places a card drawn from the discard pile whose slot is empty once it has been face up for a moment',
         (tester) async {
           final notifier = notifierWith(drawn: sausages, onDiscardPile: true);
           await pumpDrawnCard(tester, notifier);
@@ -317,8 +312,7 @@ void main() {
       );
 
       testWidgets(
-        'discards a spoilt card whose slot is filled once it has been face '
-        'up for a moment',
+        'discards a spoilt card whose slot is filled once it has been face up for a moment',
         (tester) async {
           final notifier = notifierWith(
             drawn: fishBone,
@@ -345,8 +339,7 @@ void main() {
       );
 
       testWidgets(
-        'waits for the player to choose for a standard card whose slot is '
-        'filled',
+        'waits for the player to choose for a standard card whose slot is filled',
         (tester) async {
           final notifier = notifierWith(
             drawn: sausages,
@@ -363,8 +356,7 @@ void main() {
       );
 
       testWidgets(
-        'waits for the player to choose for a card drawn from the discard '
-        'pile whose slot is filled',
+        'waits for the player to choose for a card drawn from the discard pile whose slot is filled',
         (tester) async {
           final notifier = notifierWith(
             drawn: sausages,
@@ -485,8 +477,7 @@ void main() {
       );
 
       testWidgets(
-        'takes a card chosen to be discarded to the discard pile, then '
-        'discards it',
+        'takes a card chosen to be discarded to the discard pile, then discards it',
         (tester) async {
           final notifier = notifierWith(
             drawn: sausages,
@@ -525,8 +516,7 @@ void main() {
       );
 
       testWidgets(
-        'keeps turning a card over on the way if it is chosen to be played '
-        'before it is face up',
+        'keeps turning a card over on the way if it is chosen to be played before it is face up',
         (tester) async {
           final notifier = notifierWith(
             drawn: sausages,

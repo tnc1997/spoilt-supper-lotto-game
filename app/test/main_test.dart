@@ -91,8 +91,7 @@ void main() {
       );
 
       testWidgets(
-        'returns to the setup screen to start a new game when the play again '
-        'button is pressed, keeping the names and computers',
+        'returns to the setup screen to start a new game when the play again button is pressed, keeping the names and computers',
         (tester) async {
           await tester.pumpWidget(const MyApp());
           await tester.tap(find.widgetWithText(FilledButton, 'Play'));
@@ -140,8 +139,7 @@ void main() {
       );
 
       testWidgets(
-        'returns to the setup screen when an unfinished game is left, keeping '
-        'the names',
+        'returns to the setup screen when an unfinished game is left, keeping the names',
         (tester) async {
           await tester.pumpWidget(const MyApp());
           await tester.tap(find.widgetWithText(FilledButton, 'Play'));

@@ -82,8 +82,7 @@ class _CardImagesButtonState extends State<CardImagesButton> {
     if (images.length == 0) {
       images.dispose();
       _finish(
-        'None of the files you chose are named after a card, so your card '
-        'images are unchanged.',
+        'None of the files you chose are named after a card, so your card images are unchanged.',
       );
       return;
     }
