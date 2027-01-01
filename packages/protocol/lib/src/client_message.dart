@@ -27,7 +27,8 @@ sealed class ClientMessage {
       };
     }
 
-    throw FormatException('Could not deserialize ClientMessage, json=$json');
+    // Leave the JSON out of the message, as it may hold a password.
+    throw const FormatException('Could not deserialize ClientMessage');
   }
 
   /// Which message this is.

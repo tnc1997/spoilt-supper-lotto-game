@@ -50,6 +50,10 @@ Future<HttpServer> startServer(Object address, int port) {
           final name = message.name.trim();
           if (inRoom) {
             reject(RejectionCode.actionNotAllowed, 'Already in a room.');
+          } else if (rooms.length >= 10000) {
+            // Rooms are never removed, and finding an unused code would loop
+            // forever once they were all taken.
+            reject(RejectionCode.actionNotAllowed, 'The server is full.');
           } else if (name.runes.length > 20) {
             reject(RejectionCode.invalidMessage, 'The name is too long.');
           } else {

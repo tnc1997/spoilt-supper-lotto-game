@@ -50,6 +50,15 @@ void main() {
     );
   });
 
+  test('leaves the password out of a decoding error', () {
+    expect(
+      () =>
+          ClientMessage.fromJson(jsonDecode('{"type":1,"password":"secret"}')),
+      throwsA(isA<FormatException>()
+          .having((e) => e.toString(), 'toString', isNot(contains('secret')))),
+    );
+  });
+
   for (final source in [
     '{}',
     '{"type":1}',
