@@ -199,11 +199,12 @@ class GameController implements Game {
           drawnFrom: drawnFrom == null ? null : Pile.fromJson(drawnFrom),
         );
       } on ArgumentError catch (error) {
-        throw FormatException('Could not deserialize GameController: $error');
+        throw FormatException(
+            'Could not deserialize GameController: $error', json);
       }
     }
 
-    throw FormatException('Could not deserialize GameController, json=$json');
+    throw FormatException('Could not deserialize GameController', json);
   }
 
   /// The players in turn order, taken from the seats once, since they

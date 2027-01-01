@@ -26,11 +26,11 @@ class Plate {
       try {
         return Plate(listFromJson(cards, Card.fromJson));
       } on ArgumentError catch (error) {
-        throw FormatException('Could not deserialize Plate: $error');
+        throw FormatException('Could not deserialize Plate: $error', json);
       }
     }
 
-    throw FormatException('Could not deserialize Plate, json=$json');
+    throw FormatException('Could not deserialize Plate', json);
   }
 
   /// The cards on this plate, in no particular order.

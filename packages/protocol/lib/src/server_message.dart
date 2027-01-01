@@ -29,7 +29,7 @@ sealed class ServerMessage {
       };
     }
 
-    throw FormatException('Could not deserialize ServerMessage, json=$json');
+    throw FormatException('Could not deserialize ServerMessage', json);
   }
 
   /// Which message this is.
@@ -64,7 +64,7 @@ final class GameStarted extends ServerMessage {
       );
     }
 
-    throw FormatException('Could not deserialize GameStarted, json=$json');
+    throw FormatException('Could not deserialize GameStarted', json);
   }
 
   @override
@@ -96,7 +96,7 @@ final class CardDrawn extends ServerMessage {
       return CardDrawn(game: GameController.fromJson(game));
     }
 
-    throw FormatException('Could not deserialize CardDrawn, json=$json');
+    throw FormatException('Could not deserialize CardDrawn', json);
   }
 
   @override
@@ -144,7 +144,7 @@ final class CardPlayed extends ServerMessage {
       );
     }
 
-    throw FormatException('Could not deserialize CardPlayed, json=$json');
+    throw FormatException('Could not deserialize CardPlayed', json);
   }
 
   @override
@@ -186,7 +186,7 @@ final class MessageRejected extends ServerMessage {
       );
     }
 
-    throw FormatException('Could not deserialize MessageRejected, json=$json');
+    throw FormatException('Could not deserialize MessageRejected', json);
   }
 
   @override

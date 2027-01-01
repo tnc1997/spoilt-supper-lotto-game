@@ -121,6 +121,15 @@ void main() {
     );
   });
 
+  test('keeps the JSON of an invalid message out of its error message', () {
+    expect(
+      () => ServerMessage.fromJson(jsonDecode('{"type":"cardDrawn"}')),
+      throwsA(isA<FormatException>()
+          .having((e) => e.source, 'source', {'type': 'cardDrawn'}).having(
+              (e) => e.toString(), 'toString', isNot(contains('type')))),
+    );
+  });
+
   test('decodes an unrecognised type without throwing', () {
     expect(
       ServerMessage.fromJson(jsonDecode('{"type":"wave"}')),
