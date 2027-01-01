@@ -186,6 +186,7 @@ class _Room {
   /// Each player's WebSocket, in the same order as [players].
   final webSockets = <WebSocketChannel>[];
 
-  /// The room's current or last game, or `null` if none has been started.
+  /// The room's game, which may have been won, or `null` if none has been
+  /// started.
   GameController? game;
 }
