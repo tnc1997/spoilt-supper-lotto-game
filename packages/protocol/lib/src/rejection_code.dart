@@ -13,7 +13,10 @@ enum RejectionCode {
   roomNotFound,
 
   /// The room already has as many players as it can.
-  roomFull;
+  roomFull,
+
+  /// The password for creating rooms is wrong.
+  incorrectPassword;
 
   /// The code that [toJson] returns, or `null` if this version doesn't
   /// recognise it, e.g. a code from a newer server.
