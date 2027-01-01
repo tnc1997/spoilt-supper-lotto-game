@@ -30,7 +30,7 @@ class Plate {
       }
     }
 
-    throw FormatException('Could not deserialize Plate, json=$json');
+    throw FormatException('Could not deserialize Plate', json);
   }
 
   /// The cards on this plate, in no particular order.

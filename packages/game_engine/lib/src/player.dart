@@ -23,7 +23,7 @@ class Player {
       return Player(name: name, isAi: isAi);
     }
 
-    throw FormatException('Could not deserialize Player, json=$json');
+    throw FormatException('Could not deserialize Player', json);
   }
 
   /// This player as a JSON object.

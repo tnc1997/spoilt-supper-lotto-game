@@ -45,7 +45,7 @@ class Card {
       );
     }
 
-    throw FormatException('Could not deserialize Card, json=$json');
+    throw FormatException('Could not deserialize Card', json);
   }
 
   /// This card as a JSON object.
