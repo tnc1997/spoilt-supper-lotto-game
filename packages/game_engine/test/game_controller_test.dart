@@ -3517,8 +3517,39 @@ void main() {
           );
 
           final valid = build(deck.sublist(4)).toJson();
+
+          test(
+            'read an omitted lastPlayerIndex as null',
+            () {
+              final json = {...valid}..remove('lastPlayerIndex');
+
+              expect(GameController.fromJson(json).lastPlayerIndex, isNull);
+            },
+          );
+
+          test(
+            'read an omitted drawnCard and drawnFrom as null',
+            () {
+              final json = {...valid}
+                ..remove('drawnCard')
+                ..remove('drawnFrom');
+
+              final copy = GameController.fromJson(json);
+
+              expect(copy.drawnCard, isNull);
+              expect(copy.drawnFrom, isNull);
+            },
+          );
+
           final invalid = <String, Map<String, Object?>>{
-            'a missing field': {...valid}..remove('lastPlayerIndex'),
+            'a missing field': {...valid}..remove('currentPlayerIndex'),
+            'a drawn card without a pile': {...valid}..remove('drawnFrom'),
+            'a pile without a drawn card': {...valid}..remove('drawnCard'),
+            'a last player that is not an integer': {
+              ...valid,
+              'lastPlayerIndex': 'nope',
+            },
+            'a pile that is not a string': {...valid, 'drawnFrom': 1},
             'too few players': {
               ...valid,
               'players': <Object?>[],

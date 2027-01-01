@@ -79,7 +79,6 @@
       },
       "required": [
         "type",
-        "name",
         "password"
       ]
     },
@@ -266,7 +265,6 @@
       },
       "required": [
         "type",
-        "code",
         "detail"
       ]
     },
@@ -291,7 +289,10 @@
           "drawnFrom": {
             "$ref": "#/$defs/pile"
           }
-        }
+        },
+        "required": [
+          "drawnFrom"
+        ]
       },
       "type": "object",
       "properties": {
@@ -374,10 +375,7 @@
         "plates",
         "discardPile",
         "drawPile",
-        "currentPlayerIndex",
-        "lastPlayerIndex",
-        "drawnCard",
-        "drawnFrom"
+        "currentPlayerIndex"
       ]
     },
     "player": {

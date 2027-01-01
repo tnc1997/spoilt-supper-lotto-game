@@ -225,11 +225,10 @@ final class MessageRejected extends ServerMessage {
   ///
   /// Throws a [FormatException] if [json] isn't valid.
   factory MessageRejected.fromJson(Map<String, Object?> json) {
-    if (json
-        case {
-          'code': final String? code,
-          'detail': final String detail,
-        }) {
+    // Read outside the pattern, which would need the key to be present.
+    final code = json['code'];
+
+    if (json case {'detail': final String detail} when code is String?) {
       return MessageRejected(
         code: RejectionCode.fromJson(code),
         detail: detail,

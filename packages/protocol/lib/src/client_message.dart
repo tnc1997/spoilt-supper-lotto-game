@@ -52,11 +52,10 @@ final class CreateRoom extends ClientMessage {
   ///
   /// Throws a [FormatException] if [json] isn't valid.
   factory CreateRoom.fromJson(Map<String, Object?> json) {
-    if (json
-        case {
-          'name': final String? name,
-          'password': final String password,
-        }) {
+    // Read outside the pattern, which would need the key to be present.
+    final name = json['name'];
+
+    if (json case {'password': final String password} when name is String?) {
       return CreateRoom(name: name, password: password);
     }
 
