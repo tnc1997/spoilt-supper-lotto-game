@@ -114,7 +114,7 @@ void main() {
 
   for (final password in [null, '']) {
     test('refuses to start with the password "$password"', () async {
-      final result = await Process.run(
+      final process = await Process.start(
         Platform.resolvedExecutable,
         ['run', 'bin/server.dart'],
         environment: {
@@ -125,8 +125,12 @@ void main() {
         includeParentEnvironment: false,
       );
 
-      expect(result.exitCode, 1);
-      expect(result.stderr, contains('PASSWORD'));
+      addTearDown(process.kill);
+      final errors = process.stderr.transform(utf8.decoder).join();
+      unawaited(process.stdout.drain<void>());
+
+      expect(await process.exitCode, 1);
+      expect(await errors, contains('PASSWORD'));
     });
   }
 
