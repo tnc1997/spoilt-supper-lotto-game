@@ -22,7 +22,7 @@ Future<HttpServer> startServer(Object address, int port) {
   final random = Random.secure();
 
   final upgrade = webSocketHandler((webSocket, _) {
-    var inRoom = false;
+    var isInRoom = false;
 
     void send(ServerMessage message) {
       webSocket.sink.add(jsonEncode(message));
@@ -49,7 +49,7 @@ Future<HttpServer> startServer(Object address, int port) {
       switch (message) {
         case CreateRoom():
           final name = message.name?.trim() ?? '';
-          if (inRoom) {
+          if (isInRoom) {
             reject(RejectionCode.actionNotAllowed, 'Already in a room.');
           } else if (rooms.length >= 10000) {
             // Rooms are never removed, and finding an unused code would loop
@@ -68,7 +68,7 @@ Future<HttpServer> startServer(Object address, int port) {
 
             final players = [Player(name: name.isEmpty ? 'Player 1' : name)];
             rooms[roomCode] = _Room(players);
-            inRoom = true;
+            isInRoom = true;
             send(PlayerJoined(
                 roomCode: roomCode, players: players, playerIndex: 0));
           }
