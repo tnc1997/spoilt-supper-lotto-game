@@ -182,12 +182,20 @@ connections that ask for the `v1.spoiltsupper.thomasclark.app` subprotocol,
 creates rooms and lets players join them by code, but games can't be played
 yet. To run it, set the `PASSWORD` environment variable to the password that
 creating a room will need (joining one doesn't). The server won't start without
-it:
+it. The server only serves unencrypted `ws://`, so put it behind a proxy that
+adds TLS if it's reachable over a network you don't trust:
 
 ```bash
 cd server
 dart pub get
-PASSWORD=change-me dart run bin/server.dart
+PASSWORD=<your-password> dart run bin/server.dart
+```
+
+In PowerShell:
+
+```powershell
+$env:PASSWORD = '<your-password>'
+dart run bin/server.dart
 ```
 
 It listens on port 8080 on all IPv4 interfaces; set the `PORT` environment
