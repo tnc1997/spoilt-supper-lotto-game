@@ -51,7 +51,7 @@ Future<HttpServer> startServer(Object address, int port) {
           final name = message.name?.trim() ?? '';
           if (isInRoom) {
             reject(RejectionCode.actionNotAllowed, 'Already in a room.');
-          } else if (rooms.length >= 10000) {
+          } else if (rooms.length >= 26 * 26 * 26 * 26) {
             // Rooms are never removed, and finding an unused code would loop
             // forever once they were all taken.
             reject(RejectionCode.actionNotAllowed, 'The server is full.');
