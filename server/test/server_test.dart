@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:protocol/protocol.dart';
@@ -57,4 +59,87 @@ void main() {
 
     expect(response.statusCode, HttpStatus.notFound);
   });
+
+  /// Connects, and returns a function that sends a message and waits for the
+  /// reply.
+  Future<Future<ServerMessage> Function(Object)> open() async {
+    final webSocket = connect([subprotocol]);
+    await webSocket.ready;
+
+    final replies = StreamIterator(webSocket.stream);
+    return (message) async {
+      webSocket.sink.add(message is String ? message : jsonEncode(message));
+      await replies.moveNext();
+      return ServerMessage.fromJson(jsonDecode(replies.current as String));
+    };
+  }
+
+  CreateRoom createRoom(String name) {
+    return CreateRoom(name: name, password: '');
+  }
+
+  Matcher rejects(RejectionCode code) {
+    return isA<MessageRejected>().having((m) => m.code, 'code', code);
+  }
+
+  test('creates a room and puts the sender in it', () async {
+    final send = await open();
+
+    expect(
+      await send(createRoom(' Alice ')),
+      isA<PlayerJoined>()
+          .having((m) => m.code, 'code', matches(r'^[A-Z]{4}$'))
+          .having((m) => m.names, 'names', ['Alice']).having(
+              (m) => m.playerIndex, 'playerIndex', 0),
+    );
+  });
+
+  test('gives each room its own code', () async {
+    final first = await (await open())(createRoom('Alice')) as PlayerJoined;
+    final second = await (await open())(createRoom('Bob')) as PlayerJoined;
+
+    expect(second.code, isNot(first.code));
+  });
+
+  test('names a player without a name after their seat', () async {
+    final send = await open();
+
+    expect(
+      await send(createRoom('  ')),
+      isA<PlayerJoined>().having((m) => m.names, 'names', ['Player 1']),
+    );
+  });
+
+  test('accepts a name of 20 characters, but no more', () async {
+    final send = await open();
+
+    expect(
+      await send(createRoom('a' * 21)),
+      rejects(RejectionCode.invalidMessage),
+    );
+    expect(await send(createRoom('a' * 20)), isA<PlayerJoined>());
+  });
+
+  test('refuses to create a room for a connection already in one', () async {
+    final send = await open();
+    await send(createRoom('Alice'));
+
+    expect(
+      await send(createRoom('Alice')),
+      rejects(RejectionCode.actionNotAllowed),
+    );
+  });
+
+  for (final message in [
+    'nope',
+    '[]',
+    '{"type":"createRoom"}',
+    '{"type":"wave"}',
+  ]) {
+    test('rejects $message as invalid', () async {
+      final send = await open();
+
+      expect(await send(message), rejects(RejectionCode.invalidMessage));
+    });
+  }
 }

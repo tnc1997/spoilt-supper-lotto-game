@@ -43,6 +43,16 @@ void main() {
   };
 
   final messages = <ServerMessage, Map<String, Object?>>{
+    const PlayerJoined(
+      code: 'ABCD',
+      names: ['Alice', 'Bob'],
+      playerIndex: 1,
+    ): {
+      'type': 'playerJoined',
+      'code': 'ABCD',
+      'names': ['Alice', 'Bob'],
+      'playerIndex': 1,
+    },
     GameStarted(game: game, playerIndex: 1): {
       'type': 'gameStarted',
       'game': gameJson,
@@ -131,6 +141,8 @@ void main() {
   final invalid = {
     'a missing type': '{}',
     'a missing game': '{"type":"cardDrawn"}',
+    'a name that is not a string':
+        '{"type":"playerJoined","code":"ABCD","names":[1],"playerIndex":0}',
     'a missing nullable field': jsonEncode({
       'type': 'cardDrawn',
       'game': {...gameJson}..remove('lastPlayerIndex'),

@@ -3,8 +3,8 @@ enum RejectionCode {
   /// A player acted during someone else's turn.
   notYourTurn,
 
-  /// The rules or the game's status don't allow the action.
-  moveNotAllowed,
+  /// The room, the rules or the game's status don't allow the action.
+  actionNotAllowed,
 
   /// The server couldn't decode the message, or doesn't recognise its type.
   invalidMessage;

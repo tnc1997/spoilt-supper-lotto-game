@@ -15,6 +15,28 @@
       "description": "A message from the app to the server.",
       "oneOf": [
         {
+          "description": "Asks the server to create a room and put the sender in it.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "createRoom"
+            },
+            "name": {
+              "type": "string",
+              "description": "The sender's name. The server trims it, names an empty one Player N after the player's seat, and rejects one over 20 characters."
+            },
+            "password": {
+              "type": "string",
+              "description": "The server's password for creating rooms."
+            }
+          },
+          "required": [
+            "type",
+            "name",
+            "password"
+          ]
+        },
+        {
           "description": "Asks the server to start the game.",
           "type": "object",
           "properties": {
@@ -80,6 +102,9 @@
       "description": "A message from the server to the app.",
       "oneOf": [
         {
+          "$ref": "#/$defs/playerJoined"
+        },
+        {
           "$ref": "#/$defs/gameStarted"
         },
         {
@@ -91,6 +116,41 @@
         {
           "$ref": "#/$defs/messageRejected"
         }
+      ]
+    },
+    "playerJoined": {
+      "description": "A player has joined the recipient's room, which may be the recipient.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "playerJoined"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z]{4}$",
+          "description": "The code that players join the room with."
+        },
+        "names": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "string"
+          },
+          "description": "The names of the players in the room, in seat order."
+        },
+        "playerIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "The index into names of the player receiving this message."
+        }
+      },
+      "required": [
+        "type",
+        "code",
+        "names",
+        "playerIndex"
       ]
     },
     "gameStarted": {
@@ -383,10 +443,10 @@
       ]
     },
     "rejectionCode": {
-      "description": "notYourTurn: a player acted during someone else's turn. moveNotAllowed: the rules or the game's status don't allow the action. invalidMessage: the server couldn't decode the message, or doesn't recognise its type.",
+      "description": "notYourTurn: a player acted during someone else's turn. actionNotAllowed: the room, the rules or the game's status don't allow the action. invalidMessage: the server couldn't decode the message, or doesn't recognise its type.",
       "enum": [
         "notYourTurn",
-        "moveNotAllowed",
+        "actionNotAllowed",
         "invalidMessage"
       ]
     }
