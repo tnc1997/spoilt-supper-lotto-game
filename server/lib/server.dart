@@ -62,7 +62,7 @@ Future<HttpServer> startServer(Object address, int port) {
     }
 
     // Rejects the name if it's too long, returning whether it did.
-    bool rejectLongName(String playerName) {
+    bool rejectLongPlayerName(String playerName) {
       if (playerName.runes.length <= _maxPlayerNameLength) {
         return false;
       }
@@ -96,7 +96,7 @@ Future<HttpServer> startServer(Object address, int port) {
             // Rooms are never removed, and finding an unused code would loop
             // forever once they were all taken.
             reject(RejectionCode.actionNotAllowed, 'The server is full.');
-          } else if (!rejectLongName(playerName)) {
+          } else if (!rejectLongPlayerName(playerName)) {
             String roomCode;
             do {
               roomCode = [
@@ -117,7 +117,7 @@ Future<HttpServer> startServer(Object address, int port) {
             reject(RejectionCode.roomNotFound, 'No room has that code.');
           } else if (room.players.length >= _maxPlayers) {
             reject(RejectionCode.roomFull, 'The room is full.');
-          } else if (!rejectLongName(playerName)) {
+          } else if (!rejectLongPlayerName(playerName)) {
             joinRoom(roomCode, room, playerName);
           }
         case UnknownClientMessage():

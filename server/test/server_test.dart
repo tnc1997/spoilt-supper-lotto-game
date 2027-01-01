@@ -145,9 +145,9 @@ void main() {
     return JoinRoom(roomCode: roomCode, playerName: playerName);
   }
 
-  Matcher joined(List<String> names, int playerIndex) {
+  Matcher joined(List<String> playerNames, int playerIndex) {
     return isA<PlayerJoined>()
-        .having((m) => m.players.map((p) => p.name), 'names', names)
+        .having((m) => m.players.map((p) => p.name), 'names', playerNames)
         .having((m) => m.playerIndex, 'playerIndex', playerIndex);
   }
 

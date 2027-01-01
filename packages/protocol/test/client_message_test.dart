@@ -37,7 +37,7 @@ void main() {
     expect(jsonEncode(message), source);
   });
 
-  test('createRoom keeps a null name', () {
+  test('createRoom keeps a null playerName', () {
     const source =
         '{"type":"createRoom","playerName":null,"password":"secret"}';
 
@@ -48,7 +48,7 @@ void main() {
     expect(jsonEncode(message), source);
   });
 
-  test('createRoom reads an omitted name as null', () {
+  test('createRoom reads an omitted playerName as null', () {
     expect(
       ClientMessage.fromJson(
           jsonDecode('{"type":"createRoom","password":"secret"}')),
@@ -70,7 +70,7 @@ void main() {
     expect(jsonEncode(message), source);
   });
 
-  test('joinRoom reads an omitted name as null', () {
+  test('joinRoom reads an omitted playerName as null', () {
     expect(
       ClientMessage.fromJson(
           jsonDecode('{"type":"joinRoom","roomCode":"ABCD"}')),
