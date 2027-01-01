@@ -9,11 +9,11 @@ decisions already made.
 
 ## Contents
 
-- [Commit Messages](#commit-messages)
-- [String Literals](#string-literals)
+- [Committing](#committing)
+- [Formatting](#formatting)
 - [Releasing](#releasing)
 
-## Commit Messages
+## Committing
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org),
 as the changelog and version numbers are generated from them. Mark a breaking
@@ -23,7 +23,7 @@ rather than the pull request. A `BREAKING CHANGE:` footer in any of a
 branch's commits also counts, as the squash commit's message keeps them, so
 only use one for a change that's breaking on `main`.
 
-## String Literals
+## Formatting
 
 Never split a string literal across lines, even if the line runs over 80
 characters, whether into adjacent literals or with `+`. A split string can't be
