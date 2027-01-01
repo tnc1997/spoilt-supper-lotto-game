@@ -29,8 +29,8 @@ only use one for a change that's breaking on `main`.
 Never split a string literal across lines, even if the line runs over 80
 characters, whether into adjacent literals or with `+`. A split string can't be
 found by searching for the whole text, e.g. a message copied from a terminal or
-a test's name. `dart format` may move a long string onto its own line after an
-opening parenthesis, which is fine.
+a test's name. `dart format` may move a long string onto its own line, e.g.
+after an opening parenthesis or a named argument's colon, which is fine.
 
 ## Releasing
 
