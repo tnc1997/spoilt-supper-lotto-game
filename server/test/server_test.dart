@@ -76,8 +76,8 @@ void main() {
     };
   }
 
-  CreateRoom createRoom(String? name) {
-    return CreateRoom(playerName: name, password: '');
+  CreateRoom createRoom(String? playerName) {
+    return CreateRoom(playerName: playerName, password: '');
   }
 
   Matcher rejects(RejectionCode code) {
@@ -103,12 +103,12 @@ void main() {
     expect(second.roomCode, isNot(first.roomCode));
   });
 
-  for (final name in [null, '  ']) {
-    test('names a player called "$name" after their seat', () async {
+  for (final playerName in [null, '  ']) {
+    test('names a player called "$playerName" after their seat', () async {
       final send = await open();
 
       expect(
-        await send(createRoom(name)),
+        await send(createRoom(playerName)),
         isA<PlayerJoined>()
             .having((m) => m.players.map((p) => p.name), 'names', ['Player 1']),
       );
@@ -141,8 +141,8 @@ void main() {
     return (reply as PlayerJoined).roomCode;
   }
 
-  JoinRoom joinRoom(String code, [String? name]) {
-    return JoinRoom(roomCode: code, playerName: name);
+  JoinRoom joinRoom(String roomCode, [String? playerName]) {
+    return JoinRoom(roomCode: roomCode, playerName: playerName);
   }
 
   Matcher joined(List<String> names, int playerIndex) {
@@ -153,20 +153,21 @@ void main() {
 
   test('tells everyone in the room that a player joined', () async {
     final alice = await open();
-    final code = (await alice(createRoom('Alice')) as PlayerJoined).roomCode;
+    final roomCode =
+        (await alice(createRoom('Alice')) as PlayerJoined).roomCode;
     final bob = await open();
 
-    expect(await bob(joinRoom(code, ' Bob ')), joined(['Alice', 'Bob'], 1));
+    expect(await bob(joinRoom(roomCode, ' Bob ')), joined(['Alice', 'Bob'], 1));
     expect(await alice(), joined(['Alice', 'Bob'], 0));
   });
 
   test('matches a room code ignoring case', () async {
-    final code = await createRoomCode();
+    final roomCode = await createRoomCode();
     final send = await open();
 
     expect(
-      await send(joinRoom(code.toLowerCase())),
-      isA<PlayerJoined>().having((m) => m.roomCode, 'roomCode', code),
+      await send(joinRoom(roomCode.toLowerCase())),
+      isA<PlayerJoined>().having((m) => m.roomCode, 'roomCode', roomCode),
     );
   });
 
@@ -180,40 +181,40 @@ void main() {
   });
 
   test('seats 4 players, but no more', () async {
-    final code = await createRoomCode();
+    final roomCode = await createRoomCode();
 
     for (var seat = 2; seat <= 4; seat++) {
       expect(
-        await (await open())(joinRoom(code)),
+        await (await open())(joinRoom(roomCode)),
         isA<PlayerJoined>()
             .having((m) => m.players.last.name, 'last name', 'Player $seat'),
       );
     }
 
     expect(
-      await (await open())(joinRoom(code)),
+      await (await open())(joinRoom(roomCode)),
       rejects(RejectionCode.roomFull),
     );
   });
 
   test('rejects a name over 20 characters when joining', () async {
-    final code = await createRoomCode();
+    final roomCode = await createRoomCode();
     final send = await open();
 
     expect(
-      await send(joinRoom(code, 'a' * 21)),
+      await send(joinRoom(roomCode, 'a' * 21)),
       rejects(RejectionCode.invalidMessage),
     );
-    expect(await send(joinRoom(code, 'Bob')), joined(['Alice', 'Bob'], 1));
+    expect(await send(joinRoom(roomCode, 'Bob')), joined(['Alice', 'Bob'], 1));
   });
 
   test('refuses to join a room for a connection already in one', () async {
-    final code = await createRoomCode();
+    final roomCode = await createRoomCode();
     final send = await open();
-    await send(joinRoom(code));
+    await send(joinRoom(roomCode));
 
     expect(
-      await send(joinRoom(code)),
+      await send(joinRoom(roomCode)),
       rejects(RejectionCode.actionNotAllowed),
     );
   });

@@ -45,9 +45,11 @@ Future<HttpServer> startServer(Object address, int port) {
     }
 
     // Seats the sender in the room and tells everyone in it.
-    void enter(String roomCode, _Room room, String name) {
+    void joinRoom(String roomCode, _Room room, String playerName) {
       room.players.add(Player(
-          name: name.isEmpty ? 'Player ${room.players.length + 1}' : name));
+          name: playerName.isEmpty
+              ? 'Player ${room.players.length + 1}'
+              : playerName));
       room.sends.add(send);
       isInRoom = true;
 
@@ -60,8 +62,8 @@ Future<HttpServer> startServer(Object address, int port) {
     }
 
     // Rejects the name if it's too long, returning whether it did.
-    bool rejectLongName(String name) {
-      if (name.runes.length <= _maxPlayerNameLength) {
+    bool rejectLongName(String playerName) {
+      if (playerName.runes.length <= _maxPlayerNameLength) {
         return false;
       }
 
@@ -86,7 +88,7 @@ Future<HttpServer> startServer(Object address, int port) {
 
       switch (message) {
         case CreateRoom():
-          final name = message.playerName?.trim() ?? '';
+          final playerName = message.playerName?.trim() ?? '';
           if (isInRoom) {
             reject(RejectionCode.actionNotAllowed, 'Already in a room.');
           } else if (rooms.length >=
@@ -94,7 +96,7 @@ Future<HttpServer> startServer(Object address, int port) {
             // Rooms are never removed, and finding an unused code would loop
             // forever once they were all taken.
             reject(RejectionCode.actionNotAllowed, 'The server is full.');
-          } else if (!rejectLongName(name)) {
+          } else if (!rejectLongName(playerName)) {
             String roomCode;
             do {
               roomCode = [
@@ -103,10 +105,10 @@ Future<HttpServer> startServer(Object address, int port) {
               ].join();
             } while (rooms.containsKey(roomCode));
 
-            enter(roomCode, rooms[roomCode] = _Room(), name);
+            joinRoom(roomCode, rooms[roomCode] = _Room(), playerName);
           }
         case JoinRoom():
-          final name = message.playerName?.trim() ?? '';
+          final playerName = message.playerName?.trim() ?? '';
           final roomCode = message.roomCode.toUpperCase();
           final room = rooms[roomCode];
           if (isInRoom) {
@@ -115,8 +117,8 @@ Future<HttpServer> startServer(Object address, int port) {
             reject(RejectionCode.roomNotFound, 'No room has that code.');
           } else if (room.players.length >= _maxPlayers) {
             reject(RejectionCode.roomFull, 'The room is full.');
-          } else if (!rejectLongName(name)) {
-            enter(roomCode, room, name);
+          } else if (!rejectLongName(playerName)) {
+            joinRoom(roomCode, room, playerName);
           }
         case UnknownClientMessage():
           reject(RejectionCode.invalidMessage, 'Unrecognised message type.');
