@@ -19,12 +19,15 @@ Future<HttpServer> startServer(Object address, int port) {
   // refuse it before it gets that far.
   return serve(
     (request) {
-      final protocols =
-          request.headers['Sec-WebSocket-Protocol']?.split(',') ?? [];
+      final header = request.headers['Sec-WebSocket-Protocol'];
+      if (header != null) {
+        final protocols = header.split(',').map((protocol) => protocol.trim());
+        if (protocols.contains(subprotocol)) {
+          return upgrade(request);
+        }
+      }
 
-      return protocols.any((name) => name.trim() == subprotocol)
-          ? upgrade(request)
-          : Response.notFound('');
+      return Response.notFound('');
     },
     address,
     port,
