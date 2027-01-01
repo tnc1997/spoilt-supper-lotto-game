@@ -135,7 +135,7 @@ void main() {
   test('keeps the detail of an unrecognised error code', () {
     expect(
       ServerMessage.fromJson(jsonDecode(
-          '{"type":"messageRejected","code":"roomFull","detail":"Full"}')),
+          '{"type":"messageRejected","code":"nope","detail":"Full"}')),
       isA<MessageRejected>()
           .having((m) => m.code, 'code', isNull)
           .having((m) => m.detail, 'detail', 'Full'),

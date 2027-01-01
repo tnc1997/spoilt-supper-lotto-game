@@ -8,6 +8,9 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart';
 import 'package:shelf_web_socket/shelf_web_socket.dart';
 
+/// The most players a room can have.
+const _maxPlayers = 4;
+
 /// The most characters a player's name can have.
 const _maxPlayerNameLength = 20;
 
@@ -22,9 +25,9 @@ const _roomCodeLength = 4;
 /// A request that doesn't ask for the protocol's [subprotocol], or that isn't a
 /// WebSocket upgrade, gets a `404 Not Found` response.
 ///
-/// A [CreateRoom] creates a room and puts the connection in it. A message that
-/// can't be decoded, or has an unrecognised type, is rejected. Other messages
-/// are ignored.
+/// A [CreateRoom] creates a room and puts the connection in it, and a
+/// [JoinRoom] puts it in an existing one. A message that can't be decoded, or
+/// has an unrecognised type, is rejected. Other messages are ignored.
 Future<HttpServer> startServer(Object address, int port) {
   // The rooms, by room code.
   final rooms = <String, _Room>{};
@@ -39,6 +42,32 @@ Future<HttpServer> startServer(Object address, int port) {
 
     void reject(RejectionCode code, String detail) {
       send(MessageRejected(code: code, detail: detail));
+    }
+
+    // Seats the sender in the room and tells everyone in it.
+    void enter(String roomCode, _Room room, String name) {
+      room.players.add(Player(
+          name: name.isEmpty ? 'Player ${room.players.length + 1}' : name));
+      room.sends.add(send);
+      isInRoom = true;
+
+      for (final (playerIndex, sendToPlayer) in room.sends.indexed) {
+        sendToPlayer(PlayerJoined(
+            roomCode: roomCode,
+            players: room.players,
+            playerIndex: playerIndex));
+      }
+    }
+
+    // Rejects the name if it's too long, returning whether it did.
+    bool rejectLongName(String name) {
+      if (name.runes.length <= _maxPlayerNameLength) {
+        return false;
+      }
+
+      reject(RejectionCode.invalidMessage,
+          'The player name is over $_maxPlayerNameLength characters.');
+      return true;
     }
 
     webSocket.stream.listen((data) {
@@ -65,10 +94,7 @@ Future<HttpServer> startServer(Object address, int port) {
             // Rooms are never removed, and finding an unused code would loop
             // forever once they were all taken.
             reject(RejectionCode.actionNotAllowed, 'The server is full.');
-          } else if (name.runes.length > _maxPlayerNameLength) {
-            reject(RejectionCode.invalidMessage,
-                'The player name is over $_maxPlayerNameLength characters.');
-          } else {
+          } else if (!rejectLongName(name)) {
             String roomCode;
             do {
               roomCode = [
@@ -77,11 +103,20 @@ Future<HttpServer> startServer(Object address, int port) {
               ].join();
             } while (rooms.containsKey(roomCode));
 
-            final players = [Player(name: name.isEmpty ? 'Player 1' : name)];
-            rooms[roomCode] = _Room(players);
-            isInRoom = true;
-            send(PlayerJoined(
-                roomCode: roomCode, players: players, playerIndex: 0));
+            enter(roomCode, rooms[roomCode] = _Room(), name);
+          }
+        case JoinRoom():
+          final name = message.name?.trim() ?? '';
+          final roomCode = message.code.toUpperCase();
+          final room = rooms[roomCode];
+          if (isInRoom) {
+            reject(RejectionCode.actionNotAllowed, 'Already in a room.');
+          } else if (room == null) {
+            reject(RejectionCode.roomNotFound, 'No room has that code.');
+          } else if (room.players.length >= _maxPlayers) {
+            reject(RejectionCode.roomFull, 'The room is full.');
+          } else if (!rejectLongName(name)) {
+            enter(roomCode, room, name);
           }
         case UnknownClientMessage():
           reject(RejectionCode.invalidMessage, 'Unrecognised message type.');
@@ -112,7 +147,8 @@ Future<HttpServer> startServer(Object address, int port) {
 
 class _Room {
   /// The players in the room, in seat order.
-  final List<Player> players;
+  final players = <Player>[];
 
-  _Room(this.players);
+  /// Sends a message to each player, in the same order as [players].
+  final sends = <void Function(ServerMessage)>[];
 }

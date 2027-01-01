@@ -53,6 +53,27 @@ void main() {
     );
   });
 
+  test('joinRoom survives encoding and decoding', () {
+    const source = '{"type":"joinRoom","code":"ABCD","name":"Bob"}';
+
+    final message = ClientMessage.fromJson(jsonDecode(source));
+
+    expect(
+      message,
+      isA<JoinRoom>()
+          .having((m) => m.code, 'code', 'ABCD')
+          .having((m) => m.name, 'name', 'Bob'),
+    );
+    expect(jsonEncode(message), source);
+  });
+
+  test('joinRoom reads an omitted name as null', () {
+    expect(
+      ClientMessage.fromJson(jsonDecode('{"type":"joinRoom","code":"ABCD"}')),
+      isA<JoinRoom>().having((m) => m.name, 'name', isNull),
+    );
+  });
+
   test('ignores an unrecognised field', () {
     expect(
       ClientMessage.fromJson(jsonDecode('{"type":"startGame","extra":1}')),
@@ -81,6 +102,8 @@ void main() {
     '{"type":1}',
     '{"type":"createRoom","name":1,"password":"secret"}',
     '{"type":"createRoom","name":"Alice"}',
+    '{"type":"joinRoom","name":"Bob"}',
+    '{"type":"joinRoom","code":"ABCD","name":1}',
   ]) {
     test('throws a FormatException for $source', () {
       expect(() => ClientMessage.fromJson(jsonDecode(source)),

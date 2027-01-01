@@ -20,6 +20,7 @@ sealed class ClientMessage {
     if (type is String) {
       return switch (type) {
         'createRoom' => CreateRoom.fromJson(json),
+        'joinRoom' => JoinRoom.fromJson(json),
         'startGame' => const StartGame(),
         'drawFromDrawPile' => const DrawFromDrawPile(),
         'drawFromDiscardPile' => const DrawFromDiscardPile(),
@@ -72,6 +73,41 @@ final class CreateRoom extends ClientMessage {
         ...super.toJson(),
         'name': name,
         'password': password,
+      };
+}
+
+/// Asks the server to put the sender in an existing room.
+final class JoinRoom extends ClientMessage {
+  /// The room's code, which the server matches ignoring case.
+  final String code;
+
+  /// The sender's name, which the server treats as it does [CreateRoom.name].
+  final String? name;
+
+  const JoinRoom({required this.code, required this.name});
+
+  /// Reads the object that [toJson] returns.
+  ///
+  /// Throws a [FormatException] if [json] isn't valid.
+  factory JoinRoom.fromJson(Map<String, Object?> json) {
+    final code = json['code'];
+    final name = json['name'];
+
+    if (code is String && name is String?) {
+      return JoinRoom(code: code, name: name);
+    }
+
+    throw FormatException('Could not deserialize JoinRoom', json);
+  }
+
+  @override
+  String get type => 'joinRoom';
+
+  @override
+  Map<String, Object?> toJson() => {
+        ...super.toJson(),
+        'code': code,
+        'name': name,
       };
 }
 

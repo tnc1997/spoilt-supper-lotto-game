@@ -60,15 +60,17 @@ void main() {
     expect(response.statusCode, HttpStatus.notFound);
   });
 
-  /// Connects, and returns a function that sends a message and waits for the
-  /// reply.
-  Future<Future<ServerMessage> Function(Object)> open() async {
+  /// Connects, and returns a function that sends a message, if given one, and
+  /// waits for the next message from the server.
+  Future<Future<ServerMessage> Function([Object?])> open() async {
     final webSocket = connect([subprotocol]);
     await webSocket.ready;
 
     final replies = StreamIterator(webSocket.stream);
-    return (message) async {
-      webSocket.sink.add(message is String ? message : jsonEncode(message));
+    return ([message]) async {
+      if (message != null) {
+        webSocket.sink.add(message is String ? message : jsonEncode(message));
+      }
       await replies.moveNext();
       return ServerMessage.fromJson(jsonDecode(replies.current as String));
     };
@@ -129,6 +131,89 @@ void main() {
 
     expect(
       await send(createRoom('Alice')),
+      rejects(RejectionCode.actionNotAllowed),
+    );
+  });
+
+  /// Creates a room for Alice and returns its code.
+  Future<String> createRoomCode() async {
+    final reply = await (await open())(createRoom('Alice'));
+    return (reply as PlayerJoined).roomCode;
+  }
+
+  JoinRoom joinRoom(String code, [String? name]) {
+    return JoinRoom(code: code, name: name);
+  }
+
+  Matcher joined(List<String> names, int playerIndex) {
+    return isA<PlayerJoined>()
+        .having((m) => m.players.map((p) => p.name), 'names', names)
+        .having((m) => m.playerIndex, 'playerIndex', playerIndex);
+  }
+
+  test('tells everyone in the room that a player joined', () async {
+    final alice = await open();
+    final code = (await alice(createRoom('Alice')) as PlayerJoined).roomCode;
+    final bob = await open();
+
+    expect(await bob(joinRoom(code, ' Bob ')), joined(['Alice', 'Bob'], 1));
+    expect(await alice(), joined(['Alice', 'Bob'], 0));
+  });
+
+  test('matches a room code ignoring case', () async {
+    final code = await createRoomCode();
+    final send = await open();
+
+    expect(
+      await send(joinRoom(code.toLowerCase())),
+      isA<PlayerJoined>().having((m) => m.roomCode, 'roomCode', code),
+    );
+  });
+
+  test('refuses to join a room that does not exist', () async {
+    final send = await open();
+
+    expect(
+      await send(joinRoom('ABCD')),
+      rejects(RejectionCode.roomNotFound),
+    );
+  });
+
+  test('seats 4 players, but no more', () async {
+    final code = await createRoomCode();
+
+    for (var seat = 2; seat <= 4; seat++) {
+      expect(
+        await (await open())(joinRoom(code)),
+        isA<PlayerJoined>()
+            .having((m) => m.players.last.name, 'last name', 'Player $seat'),
+      );
+    }
+
+    expect(
+      await (await open())(joinRoom(code)),
+      rejects(RejectionCode.roomFull),
+    );
+  });
+
+  test('rejects a name over 20 characters when joining', () async {
+    final code = await createRoomCode();
+    final send = await open();
+
+    expect(
+      await send(joinRoom(code, 'a' * 21)),
+      rejects(RejectionCode.invalidMessage),
+    );
+    expect(await send(joinRoom(code, 'Bob')), joined(['Alice', 'Bob'], 1));
+  });
+
+  test('refuses to join a room for a connection already in one', () async {
+    final code = await createRoomCode();
+    final send = await open();
+    await send(joinRoom(code));
+
+    expect(
+      await send(joinRoom(code)),
       rejects(RejectionCode.actionNotAllowed),
     );
   });
