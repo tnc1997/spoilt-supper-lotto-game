@@ -26,10 +26,15 @@ const _roomCodeLength = 4;
 /// A request that doesn't ask for the protocol's [subprotocol], or that isn't a
 /// WebSocket upgrade, gets a `404 Not Found` response.
 ///
-/// A [CreateRoom] creates a room and puts the connection in it, and a
-/// [JoinRoom] puts it in an existing one. A message that can't be decoded, or
-/// has an unrecognised type, is rejected. Other messages are ignored.
-Future<HttpServer> startServer(Object address, int port) {
+/// A [CreateRoom] with the [password] creates a room and puts the connection in
+/// it, and a [JoinRoom] puts it in an existing one. A message that can't be
+/// decoded, or has an unrecognised type, is rejected. Other messages are
+/// ignored.
+Future<HttpServer> startServer(
+  Object address,
+  int port, {
+  required String password,
+}) {
   // The rooms, by room code.
   final rooms = <String, _Room>{};
   final random = Random.secure();
@@ -90,6 +95,8 @@ Future<HttpServer> startServer(Object address, int port) {
           final playerName = message.playerName?.trim() ?? '';
           if (isInRoom) {
             reject(RejectionCode.actionNotAllowed, 'Already in a room.');
+          } else if (message.password != password) {
+            reject(RejectionCode.incorrectPassword, 'Incorrect password.');
           } else if (rooms.length >=
               pow(_roomCodeLetters.length, _roomCodeLength)) {
             // Rooms are never removed, and finding an unused code would loop

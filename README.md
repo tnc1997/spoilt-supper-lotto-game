@@ -180,12 +180,14 @@ build is written.
 The online multiplayer server is in early development: it accepts WebSocket
 connections that ask for the `v1.spoiltsupper.thomasclark.app` subprotocol,
 creates rooms and lets players join them by code, but games can't be played
-yet. To run it:
+yet. To run it, set the `PASSWORD` environment variable to the password that
+creating a room will need (joining one doesn't). The server won't start without
+it:
 
 ```bash
 cd server
 dart pub get
-dart run bin/server.dart
+PASSWORD=change-me dart run bin/server.dart
 ```
 
 It listens on port 8080 on all IPv4 interfaces; set the `PORT` environment

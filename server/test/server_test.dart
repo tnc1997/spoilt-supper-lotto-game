@@ -11,7 +11,11 @@ void main() {
   late HttpServer server;
 
   setUp(() async {
-    server = await startServer(InternetAddress.loopbackIPv4, 0);
+    server = await startServer(
+      InternetAddress.loopbackIPv4,
+      0,
+      password: 'secret',
+    );
   });
 
   tearDown(() => server.close(force: true));
@@ -77,7 +81,7 @@ void main() {
   }
 
   CreateRoom createRoom(String? playerName) {
-    return CreateRoom(playerName: playerName, password: '');
+    return CreateRoom(playerName: playerName, password: 'secret');
   }
 
   Matcher rejects(RejectionCode code) {
@@ -95,6 +99,36 @@ void main() {
               ['Alice']).having((m) => m.playerIndex, 'playerIndex', 0),
     );
   });
+
+  for (final password in ['', 'Secret', 'secret ']) {
+    test('refuses to create a room with the password "$password"', () async {
+      final send = await open();
+
+      expect(
+        await send(CreateRoom(playerName: 'Alice', password: password)),
+        rejects(RejectionCode.incorrectPassword),
+      );
+      expect(await send(createRoom('Alice')), isA<PlayerJoined>());
+    });
+  }
+
+  for (final password in [null, '']) {
+    test('refuses to start with the password "$password"', () async {
+      final result = await Process.run(
+        Platform.resolvedExecutable,
+        ['run', 'bin/server.dart'],
+        environment: {
+          ...Map.of(Platform.environment)..remove('PASSWORD'),
+          'PORT': '0',
+          if (password != null) 'PASSWORD': password,
+        },
+        includeParentEnvironment: false,
+      );
+
+      expect(result.exitCode, 1);
+      expect(result.stderr, contains('PASSWORD'));
+    });
+  }
 
   test('gives each room its own code', () async {
     final first = await (await open())(createRoom('Alice')) as PlayerJoined;

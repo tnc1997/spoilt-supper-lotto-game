@@ -497,13 +497,14 @@
       ]
     },
     "rejectionCode": {
-      "description": "notYourTurn: a player acted during someone else's turn. actionNotAllowed: the room, the rules or the game's status don't allow the action. invalidMessage: the server couldn't decode the message, or doesn't recognise its type. roomNotFound: no room has the code that was sent. roomFull: the room already has 4 players.",
+      "description": "notYourTurn: a player acted during someone else's turn. actionNotAllowed: the room, the rules or the game's status don't allow the action. invalidMessage: the server couldn't decode the message, or doesn't recognise its type. roomNotFound: no room has the code that was sent. roomFull: the room already has 4 players. incorrectPassword: the password for creating rooms is wrong.",
       "enum": [
         "notYourTurn",
         "actionNotAllowed",
         "invalidMessage",
         "roomNotFound",
-        "roomFull"
+        "roomFull",
+        "incorrectPassword"
       ]
     }
   }
