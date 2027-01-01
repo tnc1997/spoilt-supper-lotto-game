@@ -56,7 +56,8 @@ Future<HttpServer> startServer(Object address, int port) {
             // forever once they were all taken.
             reject(RejectionCode.actionNotAllowed, 'The server is full.');
           } else if (name.runes.length > 20) {
-            reject(RejectionCode.invalidMessage, 'The name is too long.');
+            reject(RejectionCode.invalidMessage,
+                'The player name is over 20 characters.');
           } else {
             String roomCode;
             do {
