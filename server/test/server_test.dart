@@ -77,7 +77,7 @@ void main() {
   }
 
   CreateRoom createRoom(String? name) {
-    return CreateRoom(name: name, password: '');
+    return CreateRoom(playerName: name, password: '');
   }
 
   Matcher rejects(RejectionCode code) {
@@ -142,7 +142,7 @@ void main() {
   }
 
   JoinRoom joinRoom(String code, [String? name]) {
-    return JoinRoom(code: code, name: name);
+    return JoinRoom(roomCode: code, playerName: name);
   }
 
   Matcher joined(List<String> names, int playerIndex) {

@@ -86,7 +86,7 @@ Future<HttpServer> startServer(Object address, int port) {
 
       switch (message) {
         case CreateRoom():
-          final name = message.name?.trim() ?? '';
+          final name = message.playerName?.trim() ?? '';
           if (isInRoom) {
             reject(RejectionCode.actionNotAllowed, 'Already in a room.');
           } else if (rooms.length >=
@@ -106,8 +106,8 @@ Future<HttpServer> startServer(Object address, int port) {
             enter(roomCode, rooms[roomCode] = _Room(), name);
           }
         case JoinRoom():
-          final name = message.name?.trim() ?? '';
-          final roomCode = message.code.toUpperCase();
+          final name = message.playerName?.trim() ?? '';
+          final roomCode = message.roomCode.toUpperCase();
           final room = rooms[roomCode];
           if (isInRoom) {
             reject(RejectionCode.actionNotAllowed, 'Already in a room.');

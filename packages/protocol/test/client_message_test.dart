@@ -23,25 +23,28 @@ void main() {
   }
 
   test('createRoom survives encoding and decoding', () {
-    const source = '{"type":"createRoom","name":"Alice","password":"secret"}';
+    const source =
+        '{"type":"createRoom","playerName":"Alice","password":"secret"}';
 
     final message = ClientMessage.fromJson(jsonDecode(source));
 
     expect(
       message,
       isA<CreateRoom>()
-          .having((m) => m.name, 'name', 'Alice')
+          .having((m) => m.playerName, 'playerName', 'Alice')
           .having((m) => m.password, 'password', 'secret'),
     );
     expect(jsonEncode(message), source);
   });
 
   test('createRoom keeps a null name', () {
-    const source = '{"type":"createRoom","name":null,"password":"secret"}';
+    const source =
+        '{"type":"createRoom","playerName":null,"password":"secret"}';
 
     final message = ClientMessage.fromJson(jsonDecode(source));
 
-    expect(message, isA<CreateRoom>().having((m) => m.name, 'name', isNull));
+    expect(message,
+        isA<CreateRoom>().having((m) => m.playerName, 'playerName', isNull));
     expect(jsonEncode(message), source);
   });
 
@@ -49,28 +52,29 @@ void main() {
     expect(
       ClientMessage.fromJson(
           jsonDecode('{"type":"createRoom","password":"secret"}')),
-      isA<CreateRoom>().having((m) => m.name, 'name', isNull),
+      isA<CreateRoom>().having((m) => m.playerName, 'playerName', isNull),
     );
   });
 
   test('joinRoom survives encoding and decoding', () {
-    const source = '{"type":"joinRoom","code":"ABCD","name":"Bob"}';
+    const source = '{"type":"joinRoom","roomCode":"ABCD","playerName":"Bob"}';
 
     final message = ClientMessage.fromJson(jsonDecode(source));
 
     expect(
       message,
       isA<JoinRoom>()
-          .having((m) => m.code, 'code', 'ABCD')
-          .having((m) => m.name, 'name', 'Bob'),
+          .having((m) => m.roomCode, 'roomCode', 'ABCD')
+          .having((m) => m.playerName, 'playerName', 'Bob'),
     );
     expect(jsonEncode(message), source);
   });
 
   test('joinRoom reads an omitted name as null', () {
     expect(
-      ClientMessage.fromJson(jsonDecode('{"type":"joinRoom","code":"ABCD"}')),
-      isA<JoinRoom>().having((m) => m.name, 'name', isNull),
+      ClientMessage.fromJson(
+          jsonDecode('{"type":"joinRoom","roomCode":"ABCD"}')),
+      isA<JoinRoom>().having((m) => m.playerName, 'playerName', isNull),
     );
   });
 
@@ -100,10 +104,10 @@ void main() {
   for (final source in [
     '{}',
     '{"type":1}',
-    '{"type":"createRoom","name":1,"password":"secret"}',
-    '{"type":"createRoom","name":"Alice"}',
-    '{"type":"joinRoom","name":"Bob"}',
-    '{"type":"joinRoom","code":"ABCD","name":1}',
+    '{"type":"createRoom","playerName":1,"password":"secret"}',
+    '{"type":"createRoom","playerName":"Alice"}',
+    '{"type":"joinRoom","playerName":"Bob"}',
+    '{"type":"joinRoom","roomCode":"ABCD","playerName":1}',
   ]) {
     test('throws a FormatException for $source', () {
       expect(() => ClientMessage.fromJson(jsonDecode(source)),

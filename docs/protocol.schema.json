@@ -64,7 +64,7 @@
         "type": {
           "const": "createRoom"
         },
-        "name": {
+        "playerName": {
           "anyOf": [
             {
               "type": "string"
@@ -92,11 +92,11 @@
         "type": {
           "const": "joinRoom"
         },
-        "code": {
+        "roomCode": {
           "type": "string",
           "description": "The room's code. The server matches it ignoring case."
         },
-        "name": {
+        "playerName": {
           "anyOf": [
             {
               "type": "string"
@@ -110,7 +110,7 @@
       },
       "required": [
         "type",
-        "code"
+        "roomCode"
       ]
     },
     "startGame": {

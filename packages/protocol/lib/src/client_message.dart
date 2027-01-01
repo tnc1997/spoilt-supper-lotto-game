@@ -44,22 +44,22 @@ sealed class ClientMessage {
 final class CreateRoom extends ClientMessage {
   /// The sender's name, which the server trims. If it's `null` or empty, the
   /// server names the player after their seat, e.g. `Player 1`.
-  final String? name;
+  final String? playerName;
 
   /// The server's password for creating rooms.
   final String password;
 
-  const CreateRoom({required this.name, required this.password});
+  const CreateRoom({required this.playerName, required this.password});
 
   /// Reads the object that [toJson] returns.
   ///
   /// Throws a [FormatException] if [json] isn't valid.
   factory CreateRoom.fromJson(Map<String, Object?> json) {
-    final name = json['name'];
+    final playerName = json['playerName'];
     final password = json['password'];
 
-    if (name is String? && password is String) {
-      return CreateRoom(name: name, password: password);
+    if (playerName is String? && password is String) {
+      return CreateRoom(playerName: playerName, password: password);
     }
 
     throw FormatException('Could not deserialize CreateRoom', json);
@@ -71,7 +71,7 @@ final class CreateRoom extends ClientMessage {
   @override
   Map<String, Object?> toJson() => {
         ...super.toJson(),
-        'name': name,
+        'playerName': playerName,
         'password': password,
       };
 }
@@ -79,22 +79,23 @@ final class CreateRoom extends ClientMessage {
 /// Asks the server to put the sender in an existing room.
 final class JoinRoom extends ClientMessage {
   /// The room's code, which the server matches ignoring case.
-  final String code;
+  final String roomCode;
 
-  /// The sender's name, which the server treats as it does [CreateRoom.name].
-  final String? name;
+  /// The sender's name, which the server treats as it does
+  /// [CreateRoom.playerName].
+  final String? playerName;
 
-  const JoinRoom({required this.code, required this.name});
+  const JoinRoom({required this.roomCode, required this.playerName});
 
   /// Reads the object that [toJson] returns.
   ///
   /// Throws a [FormatException] if [json] isn't valid.
   factory JoinRoom.fromJson(Map<String, Object?> json) {
-    final code = json['code'];
-    final name = json['name'];
+    final roomCode = json['roomCode'];
+    final playerName = json['playerName'];
 
-    if (code is String && name is String?) {
-      return JoinRoom(code: code, name: name);
+    if (roomCode is String && playerName is String?) {
+      return JoinRoom(roomCode: roomCode, playerName: playerName);
     }
 
     throw FormatException('Could not deserialize JoinRoom', json);
@@ -106,8 +107,8 @@ final class JoinRoom extends ClientMessage {
   @override
   Map<String, Object?> toJson() => {
         ...super.toJson(),
-        'code': code,
-        'name': name,
+        'roomCode': roomCode,
+        'playerName': playerName,
       };
 }
 
