@@ -1,8 +1,7 @@
 # Contributing
 
-Thanks for contributing to Spoilt Supper. This document explains how commit
-messages and string literals are written and how a change on `main` becomes a
-tagged release and is deployed.
+Thanks for contributing to Spoilt Supper. This document explains the project's
+conventions for contributions and releases.
 
 See [`README.md`](README.md) first for the project overview and how to run
 and deploy the app, and [`SPECIFICATION.md`](SPECIFICATION.md) for the design
