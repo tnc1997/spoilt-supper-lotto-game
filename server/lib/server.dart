@@ -7,6 +7,7 @@ import 'package:protocol/protocol.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart';
 import 'package:shelf_web_socket/shelf_web_socket.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 /// The most players a room can have.
 const _maxPlayers = 4;
@@ -36,12 +37,8 @@ Future<HttpServer> startServer(Object address, int port) {
   final upgrade = webSocketHandler((webSocket, _) {
     var isInRoom = false;
 
-    void send(ServerMessage message) {
-      webSocket.sink.add(jsonEncode(message));
-    }
-
     void reject(RejectionCode code, String detail) {
-      send(MessageRejected(code: code, detail: detail));
+      _send(webSocket, MessageRejected(code: code, detail: detail));
     }
 
     // Seats the sender in the room and tells everyone in it.
@@ -50,14 +47,16 @@ Future<HttpServer> startServer(Object address, int port) {
           name: playerName.isEmpty
               ? 'Player ${room.players.length + 1}'
               : playerName));
-      room.sends.add(send);
+      room.webSockets.add(webSocket);
       isInRoom = true;
 
-      for (final (playerIndex, sendToPlayer) in room.sends.indexed) {
-        sendToPlayer(PlayerJoined(
-            roomCode: roomCode,
-            players: room.players,
-            playerIndex: playerIndex));
+      for (final (playerIndex, webSocket) in room.webSockets.indexed) {
+        _send(
+            webSocket,
+            PlayerJoined(
+                roomCode: roomCode,
+                players: room.players,
+                playerIndex: playerIndex));
       }
     }
 
@@ -147,10 +146,14 @@ Future<HttpServer> startServer(Object address, int port) {
   );
 }
 
+void _send(WebSocketChannel webSocket, ServerMessage message) {
+  webSocket.sink.add(jsonEncode(message));
+}
+
 class _Room {
   /// The players in the room, in seat order.
   final players = <Player>[];
 
-  /// Sends a message to each player, in the same order as [players].
-  final sends = <void Function(ServerMessage)>[];
+  /// Each player's WebSocket, in the same order as [players].
+  final webSockets = <WebSocketChannel>[];
 }
