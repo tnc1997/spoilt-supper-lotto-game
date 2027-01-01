@@ -88,7 +88,7 @@ void main() {
     expect(
       await send(createRoom(' Alice ')),
       isA<PlayerJoined>()
-          .having((m) => m.code, 'code', matches(r'^[A-Z]{4}$'))
+          .having((m) => m.roomCode, 'roomCode', matches(r'^[A-Z]{4}$'))
           .having((m) => m.names, 'names', ['Alice']).having(
               (m) => m.playerIndex, 'playerIndex', 0),
     );
@@ -98,7 +98,7 @@ void main() {
     final first = await (await open())(createRoom('Alice')) as PlayerJoined;
     final second = await (await open())(createRoom('Bob')) as PlayerJoined;
 
-    expect(second.code, isNot(first.code));
+    expect(second.roomCode, isNot(first.roomCode));
   });
 
   test('names a player without a name after their seat', () async {

@@ -68,7 +68,7 @@ Future<HttpServer> startServer(Object address, int port) {
             final names = [name.isEmpty ? 'Player 1' : name];
             rooms[code] = names;
             inRoom = true;
-            send(PlayerJoined(code: code, names: names, playerIndex: 0));
+            send(PlayerJoined(roomCode: code, names: names, playerIndex: 0));
           }
         case UnknownClientMessage():
           reject(RejectionCode.invalidMessage, 'Unrecognised message type.');

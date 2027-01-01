@@ -143,7 +143,7 @@
         "type": {
           "const": "playerJoined"
         },
-        "code": {
+        "roomCode": {
           "type": "string",
           "pattern": "^[A-Z]{4}$",
           "description": "The code that players join the room with."
@@ -166,7 +166,7 @@
       },
       "required": [
         "type",
-        "code",
+        "roomCode",
         "names",
         "playerIndex"
       ]

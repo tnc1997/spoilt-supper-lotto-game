@@ -43,7 +43,7 @@ sealed class ServerMessage {
 /// A player has joined the recipient's room, which may be the recipient.
 final class PlayerJoined extends ServerMessage {
   /// The code that players join the room with.
-  final String code;
+  final String roomCode;
 
   /// The names of the players in the room, in seat order.
   final List<String> names;
@@ -52,7 +52,7 @@ final class PlayerJoined extends ServerMessage {
   final int playerIndex;
 
   const PlayerJoined({
-    required this.code,
+    required this.roomCode,
     required this.names,
     required this.playerIndex,
   });
@@ -63,12 +63,12 @@ final class PlayerJoined extends ServerMessage {
   factory PlayerJoined.fromJson(Map<String, Object?> json) {
     if (json
         case {
-          'code': final String code,
+          'roomCode': final String roomCode,
           'names': final List<Object?> names,
           'playerIndex': final int playerIndex,
         } when names.every((name) => name is String)) {
       return PlayerJoined(
-        code: code,
+        roomCode: roomCode,
         names: List.from(names),
         playerIndex: playerIndex,
       );
@@ -83,7 +83,7 @@ final class PlayerJoined extends ServerMessage {
   @override
   Map<String, Object?> toJson() => {
         ...super.toJson(),
-        'code': code,
+        'roomCode': roomCode,
         'names': names,
         'playerIndex': playerIndex,
       };
