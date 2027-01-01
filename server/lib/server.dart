@@ -58,19 +58,19 @@ Future<HttpServer> startServer(Object address, int port) {
           } else if (name.runes.length > 20) {
             reject(RejectionCode.invalidMessage, 'The name is too long.');
           } else {
-            String code;
+            String roomCode;
             do {
-              code = String.fromCharCodes([
+              roomCode = String.fromCharCodes([
                 for (var i = 0; i < 4; i++)
                   'A'.codeUnitAt(0) + random.nextInt(26),
               ]);
-            } while (rooms.containsKey(code));
+            } while (rooms.containsKey(roomCode));
 
             final players = [Player(name: name.isEmpty ? 'Player 1' : name)];
-            rooms[code] = players;
+            rooms[roomCode] = players;
             inRoom = true;
-            send(
-                PlayerJoined(roomCode: code, players: players, playerIndex: 0));
+            send(PlayerJoined(
+                roomCode: roomCode, players: players, playerIndex: 0));
           }
         case UnknownClientMessage():
           reject(RejectionCode.invalidMessage, 'Unrecognised message type.');
