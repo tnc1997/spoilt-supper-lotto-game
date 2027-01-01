@@ -257,6 +257,79 @@ void main() {
     );
   });
 
+  /// Creates a room for Alice and joins Bob to it, returning their functions.
+  Future<List<Future<ServerMessage> Function([Object?])>> openRoom() async {
+    final alice = await open();
+    final roomCode =
+        (await alice(createRoom('Alice')) as PlayerJoined).roomCode;
+    final bob = await open();
+    await bob(joinRoom(roomCode, 'Bob'));
+    await alice();
+
+    return [alice, bob];
+  }
+
+  Matcher started(int playerIndex) {
+    return isA<GameStarted>().having(
+        (m) => m.game.players.map((p) => p.name), 'names', [
+      'Alice',
+      'Bob'
+    ]).having((m) => m.playerIndex, 'playerIndex', playerIndex);
+  }
+
+  for (final sender in [0, 1]) {
+    test('starts the game when the player in seat $sender asks', () async {
+      final players = await openRoom();
+
+      expect(await players[sender](const StartGame()), started(sender));
+      expect(await players[1 - sender](), started(1 - sender));
+    });
+  }
+
+  test('refuses to start a game outside a room', () async {
+    final send = await open();
+
+    expect(
+      await send(const StartGame()),
+      rejects(RejectionCode.actionNotAllowed),
+    );
+  });
+
+  test('refuses to start a game with 1 player', () async {
+    final send = await open();
+    await send(createRoom('Alice'));
+
+    expect(
+      await send(const StartGame()),
+      rejects(RejectionCode.actionNotAllowed),
+    );
+  });
+
+  test('refuses to start a game before the last one is won', () async {
+    final [alice, bob] = await openRoom();
+    await alice(const StartGame());
+    await bob();
+
+    expect(
+      await bob(const StartGame()),
+      rejects(RejectionCode.actionNotAllowed),
+    );
+  });
+
+  test('refuses to join a room once its game has started', () async {
+    final alice = await open();
+    final roomCode =
+        (await alice(createRoom('Alice')) as PlayerJoined).roomCode;
+    await (await open())(joinRoom(roomCode, 'Bob'));
+    await alice();
+    await alice(const StartGame());
+
+    expect(
+      await (await open())(joinRoom(roomCode)),
+      rejects(RejectionCode.actionNotAllowed),
+    );
+  });
+
   for (final message in [
     'nope',
     '[]',

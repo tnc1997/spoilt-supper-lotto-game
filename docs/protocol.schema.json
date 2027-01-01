@@ -86,7 +86,7 @@
       ]
     },
     "joinRoom": {
-      "description": "Asks the server to put the sender in an existing room.",
+      "description": "Asks the server to put the sender in an existing room, which it refuses once the room's first game has started.",
       "type": "object",
       "properties": {
         "type": {
@@ -114,7 +114,7 @@
       ]
     },
     "startGame": {
-      "description": "Asks the server to start the game.",
+      "description": "Asks the server to start the game. Any player in a room with at least 2 players can send this, either before the first game or once the last one has been won, which starts a rematch with the same players and seats.",
       "type": "object",
       "properties": {
         "type": {
