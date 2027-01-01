@@ -21,6 +21,7 @@ sealed class ServerMessage {
   factory ServerMessage.fromJson(Map<String, Object?> json) {
     if (json case {'type': final String type}) {
       return switch (type) {
+        'playerJoined' => PlayerJoined.fromJson(json),
         'gameStarted' => GameStarted.fromJson(json),
         'cardDrawn' => CardDrawn.fromJson(json),
         'cardPlayed' => CardPlayed.fromJson(json),
@@ -37,6 +38,55 @@ sealed class ServerMessage {
 
   /// This message as a JSON object.
   Map<String, Object?> toJson() => {'type': type};
+}
+
+/// A player has joined the recipient's room, which may be the recipient.
+final class PlayerJoined extends ServerMessage {
+  /// The code that players join the room with.
+  final String roomCode;
+
+  /// The players in the room, in seat order.
+  final List<Player> players;
+
+  /// The index into [players] of the player receiving this message.
+  final int playerIndex;
+
+  const PlayerJoined({
+    required this.roomCode,
+    required this.players,
+    required this.playerIndex,
+  });
+
+  /// Reads the object that [toJson] returns.
+  ///
+  /// Throws a [FormatException] if [json] isn't valid.
+  factory PlayerJoined.fromJson(Map<String, Object?> json) {
+    if (json
+        case {
+          'roomCode': final String roomCode,
+          'players': final List<Object?> players,
+          'playerIndex': final int playerIndex,
+        }) {
+      return PlayerJoined(
+        roomCode: roomCode,
+        players: listFromJson(players, Player.fromJson),
+        playerIndex: playerIndex,
+      );
+    }
+
+    throw FormatException('Could not deserialize PlayerJoined', json);
+  }
+
+  @override
+  String get type => 'playerJoined';
+
+  @override
+  Map<String, Object?> toJson() => {
+        ...super.toJson(),
+        'roomCode': roomCode,
+        'players': [for (final player in players) player.toJson()],
+        'playerIndex': playerIndex,
+      };
 }
 
 /// The game has started.

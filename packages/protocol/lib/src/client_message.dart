@@ -17,6 +17,7 @@ sealed class ClientMessage {
   factory ClientMessage.fromJson(Map<String, Object?> json) {
     if (json case {'type': final String type}) {
       return switch (type) {
+        'createRoom' => CreateRoom.fromJson(json),
         'startGame' => const StartGame(),
         'drawFromDrawPile' => const DrawFromDrawPile(),
         'drawFromDiscardPile' => const DrawFromDiscardPile(),
@@ -26,7 +27,7 @@ sealed class ClientMessage {
       };
     }
 
-    throw FormatException('Could not deserialize ClientMessage, json=$json');
+    throw FormatException('Could not deserialize ClientMessage', json);
   }
 
   /// Which message this is.
@@ -34,6 +35,43 @@ sealed class ClientMessage {
 
   /// This message as a JSON object.
   Map<String, Object?> toJson() => {'type': type};
+}
+
+/// Asks the server to create a room and put the sender in it.
+final class CreateRoom extends ClientMessage {
+  /// The sender's name, which the server trims. If it's `null` or empty, the
+  /// server names the player after their seat, e.g. `Player 1`.
+  final String? name;
+
+  /// The server's password for creating rooms.
+  final String password;
+
+  const CreateRoom({required this.name, required this.password});
+
+  /// Reads the object that [toJson] returns.
+  ///
+  /// Throws a [FormatException] if [json] isn't valid.
+  factory CreateRoom.fromJson(Map<String, Object?> json) {
+    if (json
+        case {
+          'name': final String? name,
+          'password': final String password,
+        }) {
+      return CreateRoom(name: name, password: password);
+    }
+
+    throw FormatException('Could not deserialize CreateRoom', json);
+  }
+
+  @override
+  String get type => 'createRoom';
+
+  @override
+  Map<String, Object?> toJson() => {
+        ...super.toJson(),
+        'name': name,
+        'password': password,
+      };
 }
 
 /// Asks the server to start the game.

@@ -22,6 +22,29 @@ void main() {
     });
   }
 
+  test('createRoom survives encoding and decoding', () {
+    const source = '{"type":"createRoom","name":"Alice","password":"secret"}';
+
+    final message = ClientMessage.fromJson(jsonDecode(source));
+
+    expect(
+      message,
+      isA<CreateRoom>()
+          .having((m) => m.name, 'name', 'Alice')
+          .having((m) => m.password, 'password', 'secret'),
+    );
+    expect(jsonEncode(message), source);
+  });
+
+  test('createRoom keeps a null name', () {
+    const source = '{"type":"createRoom","name":null,"password":"secret"}';
+
+    final message = ClientMessage.fromJson(jsonDecode(source));
+
+    expect(message, isA<CreateRoom>().having((m) => m.name, 'name', isNull));
+    expect(jsonEncode(message), source);
+  });
+
   test('ignores an unrecognised field', () {
     expect(
       ClientMessage.fromJson(jsonDecode('{"type":"startGame","extra":1}')),
@@ -36,7 +59,21 @@ void main() {
     );
   });
 
-  for (final source in ['{}', '{"type":1}']) {
+  test('leaves the password out of a decoding error', () {
+    expect(
+      () =>
+          ClientMessage.fromJson(jsonDecode('{"type":1,"password":"secret"}')),
+      throwsA(isA<FormatException>()
+          .having((e) => e.toString(), 'toString', isNot(contains('secret')))),
+    );
+  });
+
+  for (final source in [
+    '{}',
+    '{"type":1}',
+    '{"type":"createRoom","password":"secret"}',
+    '{"type":"createRoom","name":"Alice"}',
+  ]) {
     test('throws a FormatException for $source', () {
       expect(() => ClientMessage.fromJson(jsonDecode(source)),
           throwsFormatException);
