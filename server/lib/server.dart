@@ -27,7 +27,7 @@ Future<HttpServer> startServer(Object address, int port) {
         }
       }
 
-      return Response.notFound('');
+      return Response.notFound(null);
     },
     address,
     port,
