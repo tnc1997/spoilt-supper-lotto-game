@@ -48,7 +48,7 @@ Future<HttpServer> startServer(Object address, int port) {
 
       switch (message) {
         case CreateRoom():
-          final name = message.name.trim();
+          final name = message.name?.trim() ?? '';
           if (inRoom) {
             reject(RejectionCode.actionNotAllowed, 'Already in a room.');
           } else if (rooms.length >= 10000) {

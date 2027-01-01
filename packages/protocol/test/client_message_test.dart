@@ -36,6 +36,15 @@ void main() {
     expect(jsonEncode(message), source);
   });
 
+  test('createRoom keeps a null name', () {
+    const source = '{"type":"createRoom","name":null,"password":"secret"}';
+
+    final message = ClientMessage.fromJson(jsonDecode(source));
+
+    expect(message, isA<CreateRoom>().having((m) => m.name, 'name', isNull));
+    expect(jsonEncode(message), source);
+  });
+
   test('ignores an unrecognised field', () {
     expect(
       ClientMessage.fromJson(jsonDecode('{"type":"startGame","extra":1}')),

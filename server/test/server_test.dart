@@ -74,7 +74,7 @@ void main() {
     };
   }
 
-  CreateRoom createRoom(String name) {
+  CreateRoom createRoom(String? name) {
     return CreateRoom(name: name, password: '');
   }
 
@@ -101,15 +101,17 @@ void main() {
     expect(second.roomCode, isNot(first.roomCode));
   });
 
-  test('names a player without a name after their seat', () async {
-    final send = await open();
+  for (final name in [null, '  ']) {
+    test('names a player called "$name" after their seat', () async {
+      final send = await open();
 
-    expect(
-      await send(createRoom('  ')),
-      isA<PlayerJoined>()
-          .having((m) => m.players.map((p) => p.name), 'names', ['Player 1']),
-    );
-  });
+      expect(
+        await send(createRoom(name)),
+        isA<PlayerJoined>()
+            .having((m) => m.players.map((p) => p.name), 'names', ['Player 1']),
+      );
+    });
+  }
 
   test('accepts a name of 20 characters, but no more', () async {
     final send = await open();

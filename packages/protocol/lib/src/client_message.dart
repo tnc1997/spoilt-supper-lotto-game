@@ -39,9 +39,9 @@ sealed class ClientMessage {
 
 /// Asks the server to create a room and put the sender in it.
 final class CreateRoom extends ClientMessage {
-  /// The sender's name, which the server trims. If it's empty, the server
-  /// names the player after their seat, e.g. `Player 1`.
-  final String name;
+  /// The sender's name, which the server trims. If it's `null` or empty, the
+  /// server names the player after their seat, e.g. `Player 1`.
+  final String? name;
 
   /// The server's password for creating rooms.
   final String password;
@@ -54,7 +54,7 @@ final class CreateRoom extends ClientMessage {
   factory CreateRoom.fromJson(Map<String, Object?> json) {
     if (json
         case {
-          'name': final String name,
+          'name': final String? name,
           'password': final String password,
         }) {
       return CreateRoom(name: name, password: password);
