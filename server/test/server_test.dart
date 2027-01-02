@@ -356,6 +356,7 @@ void main() {
     ClientMessage message,
   ) async {
     final reply = await players[sender](message);
+    expect(reply, isNot(isA<MessageRejected>()));
     expect((await players[1 - sender]()).toJson(), reply.toJson());
 
     return reply;
@@ -408,6 +409,10 @@ void main() {
 
     CardPlayed played;
     do {
+      if (game.isGameOver) {
+        game = (await players[0](const StartGame()) as GameStarted).game;
+        await players[1]();
+      }
       played = await takeTurn(players, game);
       game = played.game;
     } while (played.play != DrawnCardPlay.discard);
@@ -428,10 +433,12 @@ void main() {
       game = (await takeTurn(players, game)).game;
     }
 
-    expect(
-      await players[game.currentPlayerIndex](const DrawFromDrawPile()),
-      rejects(RejectionCode.actionNotAllowed),
-    );
+    for (final sender in [0, 1]) {
+      expect(
+        await players[sender](const DrawFromDrawPile()),
+        rejects(RejectionCode.actionNotAllowed),
+      );
+    }
 
     final rematch = await players[1](const StartGame());
     expect(rematch, started(1));
