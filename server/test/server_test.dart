@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:game_engine/game_engine.dart';
 import 'package:protocol/protocol.dart';
 import 'package:server/server.dart';
 import 'package:test/test.dart';
@@ -326,6 +327,150 @@ void main() {
 
     expect(
       await (await open())(joinRoom(roomCode)),
+      rejects(RejectionCode.actionNotAllowed),
+    );
+  });
+
+  const moves = <ClientMessage>[
+    DrawFromDrawPile(),
+    DrawFromDiscardPile(),
+    PlaceDrawnCard(),
+    DiscardDrawnCard(),
+  ];
+
+  /// Opens a room for Alice and Bob and starts its game.
+  Future<(List<Future<ServerMessage> Function([Object?])>, Game)>
+      startGame() async {
+    final players = await openRoom();
+    final reply = await players[0](const StartGame()) as GameStarted;
+    await players[1]();
+
+    return (players, reply.game);
+  }
+
+  /// Sends [message] from the player in seat [sender], and returns the reply,
+  /// after checking that the other player was sent the same one.
+  Future<ServerMessage> broadcast(
+    List<Future<ServerMessage> Function([Object?])> players,
+    int sender,
+    ClientMessage message,
+  ) async {
+    final reply = await players[sender](message);
+    expect((await players[1 - sender]()).toJson(), reply.toJson());
+
+    return reply;
+  }
+
+  /// Draws a card for the current player, then places it if that gets them
+  /// closer to a full plate, or discards it if not.
+  Future<CardPlayed> takeTurn(
+    List<Future<ServerMessage> Function([Object?])> players,
+    Game game,
+  ) async {
+    final sender = game.currentPlayerIndex;
+    final drawn = await broadcast(
+        players,
+        sender,
+        game.canDrawFromDrawPile
+            ? const DrawFromDrawPile()
+            : const DrawFromDiscardPile()) as CardDrawn;
+
+    final category = drawn.game.drawnCard!.category;
+    final plate = drawn.game.plateOf(drawn.game.currentPlayer);
+
+    return await broadcast(
+        players,
+        sender,
+        drawn.game.canPlaceDrawnCard && !plate.isFilled(category)
+            ? const PlaceDrawnCard()
+            : const DiscardDrawnCard()) as CardPlayed;
+  }
+
+  test('sends everyone the card drawn and then placed', () async {
+    final (players, _) = await startGame();
+
+    final drawn =
+        await broadcast(players, 0, const DrawFromDrawPile()) as CardDrawn;
+    expect(drawn.game.drawnFrom, Pile.draw);
+
+    expect(
+      await broadcast(players, 0, const PlaceDrawnCard()),
+      isA<CardPlayed>()
+          .having((m) => m.card, 'card', drawn.game.drawnCard)
+          .having((m) => m.play, 'play', DrawnCardPlay.place)
+          .having((m) => m.game.lastPlayerIndex, 'lastPlayerIndex', 0)
+          .having((m) => m.game.currentPlayerIndex, 'currentPlayerIndex', 1),
+    );
+  });
+
+  test('lets the next player draw a discarded card', () async {
+    var (players, game) = await startGame();
+
+    CardPlayed played;
+    do {
+      played = await takeTurn(players, game);
+      game = played.game;
+    } while (played.play != DrawnCardPlay.discard);
+
+    expect(
+      await broadcast(
+          players, game.currentPlayerIndex, const DrawFromDiscardPile()),
+      isA<CardDrawn>()
+          .having((m) => m.game.drawnCard, 'drawnCard', played.card)
+          .having((m) => m.game.drawnFrom, 'drawnFrom', Pile.discard),
+    );
+  });
+
+  test('starts a rematch once the game is won', () async {
+    var (players, game) = await startGame();
+
+    while (!game.isGameOver) {
+      game = (await takeTurn(players, game)).game;
+    }
+
+    expect(
+      await players[game.currentPlayerIndex](const DrawFromDrawPile()),
+      rejects(RejectionCode.actionNotAllowed),
+    );
+
+    final rematch = await players[1](const StartGame());
+    expect(rematch, started(1));
+    expect((rematch as GameStarted).game.isGameOver, isFalse);
+    expect(await players[0](), started(0));
+  });
+
+  for (final move in moves) {
+    test('rejects ${move.type} from a player out of turn', () async {
+      final (players, _) = await startGame();
+
+      expect(await players[1](move), rejects(RejectionCode.notYourTurn));
+      // Nothing was sent to the other player, so this is their next message.
+      expect(await players[0](const DrawFromDrawPile()), isA<CardDrawn>());
+    });
+
+    test('rejects ${move.type} without a game', () async {
+      final outsider = await open();
+      expect(await outsider(move), rejects(RejectionCode.actionNotAllowed));
+
+      final [alice, _] = await openRoom();
+      expect(await alice(move), rejects(RejectionCode.actionNotAllowed));
+    });
+  }
+
+  for (final move in moves.skip(1)) {
+    test('rejects ${move.type} at the start of a game', () async {
+      final (players, _) = await startGame();
+
+      expect(await players[0](move), rejects(RejectionCode.actionNotAllowed));
+    });
+  }
+
+  test('rejects drawing a second card', () async {
+    final (players, _) = await startGame();
+    await broadcast(players, 0, const DrawFromDrawPile());
+
+    expect(
+      await players[0](const DrawFromDrawPile()),
       rejects(RejectionCode.actionNotAllowed),
     );
   });

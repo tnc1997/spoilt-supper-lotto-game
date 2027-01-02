@@ -28,9 +28,9 @@ const _roomCodeLength = 4;
 ///
 /// A [CreateRoom] with the [password] creates a room and puts the connection in
 /// it, and a [JoinRoom] puts it in an existing one whose first game hasn't
-/// started. A [StartGame] starts the room's game. A message that can't be
-/// decoded, or has an unrecognised type, is rejected. Other messages are
-/// ignored.
+/// started. A [StartGame] starts the room's game. Moves are made in that game
+/// on the sender's turn, and everyone in the room is sent the result. A message
+/// that can't be decoded, or has an unrecognised type, is rejected.
 Future<HttpServer> startServer(
   Object address,
   int port, {
@@ -76,6 +76,27 @@ Future<HttpServer> startServer(
       reject(RejectionCode.invalidMessage,
           'The player name is over $_maxPlayerNameLength characters.');
       return true;
+    }
+
+    // Makes a move in the room's game, if it's the sender's turn and the game
+    // allows it, then sends everyone in the room the result.
+    void makeMove(bool Function(Game game) isAllowed,
+        ServerMessage Function(GameController game) move) {
+      final room = joinedRoom;
+      final game = room?.game;
+      if (room == null || game == null || game.isGameOver) {
+        reject(RejectionCode.actionNotAllowed, 'No game is being played.');
+      } else if (room.webSockets.indexOf(webSocket) !=
+          game.currentPlayerIndex) {
+        reject(RejectionCode.notYourTurn, "It's not your turn.");
+      } else if (!isAllowed(game)) {
+        reject(RejectionCode.actionNotAllowed, "The rules don't allow that.");
+      } else {
+        final result = move(game);
+        for (final webSocket in room.webSockets) {
+          _send(webSocket, result);
+        }
+      }
     }
 
     webSocket.stream.listen((data) {
@@ -148,10 +169,32 @@ Future<HttpServer> startServer(
                   webSocket, GameStarted(game: game, playerIndex: playerIndex));
             }
           }
+        case DrawFromDrawPile():
+          makeMove((game) => game.canDrawFromDrawPile, (game) {
+            game.drawFromDrawPile();
+            return CardDrawn(game: game);
+          });
+        case DrawFromDiscardPile():
+          makeMove((game) => game.canDrawFromDiscardPile, (game) {
+            game.drawFromDiscardPile();
+            return CardDrawn(game: game);
+          });
+        case PlaceDrawnCard():
+          makeMove((game) => game.canPlaceDrawnCard, (game) {
+            final card = game.drawnCard!;
+            game.placeDrawnCard();
+            return CardPlayed(
+                game: game, card: card, play: DrawnCardPlay.place);
+          });
+        case DiscardDrawnCard():
+          makeMove((game) => game.canDiscardDrawnCard, (game) {
+            final card = game.drawnCard!;
+            game.discardDrawnCard();
+            return CardPlayed(
+                game: game, card: card, play: DrawnCardPlay.discard);
+          });
         case UnknownClientMessage():
           reject(RejectionCode.invalidMessage, 'Unrecognised message type.');
-        default:
-          break;
       }
     });
   }, protocols: [subprotocol]);
