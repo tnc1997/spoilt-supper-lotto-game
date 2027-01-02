@@ -28,9 +28,9 @@ const _roomCodeLength = 4;
 ///
 /// A [CreateRoom] with the [password] creates a room and puts the connection in
 /// it, and a [JoinRoom] puts it in an existing one whose first game hasn't
-/// started. A [StartGame] starts the room's game. A message that can't be
-/// decoded, or has an unrecognised type, is rejected. Other messages are
-/// ignored.
+/// started. A [StartGame] starts the room's game. Moves are made in that game
+/// on the sender's turn, and everyone in the room is sent the result. A message
+/// that can't be decoded, or has an unrecognised type, is rejected.
 Future<HttpServer> startServer(
   Object address,
   int port, {
@@ -148,10 +148,29 @@ Future<HttpServer> startServer(
                   webSocket, GameStarted(game: game, playerIndex: playerIndex));
             }
           }
+        case DrawFromDrawPile() ||
+              DrawFromDiscardPile() ||
+              PlaceDrawnCard() ||
+              DiscardDrawnCard():
+          final room = joinedRoom;
+          final game = room?.game;
+          if (room == null || game == null || game.isGameOver) {
+            reject(RejectionCode.actionNotAllowed, 'No game is being played.');
+          } else if (room.webSockets.indexOf(webSocket) !=
+              game.currentPlayerIndex) {
+            reject(RejectionCode.notYourTurn, "It's not your turn.");
+          } else {
+            final result = _makeMove(game, message);
+            if (result is MessageRejected) {
+              _send(webSocket, result);
+            } else {
+              for (final webSocket in room.webSockets) {
+                _send(webSocket, result);
+              }
+            }
+          }
         case UnknownClientMessage():
           reject(RejectionCode.invalidMessage, 'Unrecognised message type.');
-        default:
-          break;
       }
     });
   }, protocols: [subprotocol]);
@@ -173,6 +192,32 @@ Future<HttpServer> startServer(
     address,
     port,
   );
+}
+
+/// Makes the move that [message] asks for in [game], and returns what to send
+/// the room. If [message] isn't a move that [game] allows, returns a
+/// [MessageRejected] for the sender instead.
+ServerMessage _makeMove(GameController game, ClientMessage message) {
+  switch (message) {
+    case DrawFromDrawPile() when game.canDrawFromDrawPile:
+      game.drawFromDrawPile();
+      return CardDrawn(game: game);
+    case DrawFromDiscardPile() when game.canDrawFromDiscardPile:
+      game.drawFromDiscardPile();
+      return CardDrawn(game: game);
+    case PlaceDrawnCard() when game.canPlaceDrawnCard:
+      final card = game.drawnCard!;
+      game.placeDrawnCard();
+      return CardPlayed(game: game, card: card, play: DrawnCardPlay.place);
+    case DiscardDrawnCard() when game.canDiscardDrawnCard:
+      final card = game.drawnCard!;
+      game.discardDrawnCard();
+      return CardPlayed(game: game, card: card, play: DrawnCardPlay.discard);
+    default:
+      return const MessageRejected(
+          code: RejectionCode.actionNotAllowed,
+          detail: "The rules don't allow that.");
+  }
 }
 
 void _send(WebSocketChannel webSocket, ServerMessage message) {

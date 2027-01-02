@@ -179,11 +179,12 @@ build is written.
 
 The online multiplayer server is in early development: it accepts WebSocket
 connections that ask for the `v1.spoiltsupper.thomasclark.app` subprotocol,
-creates rooms and lets players join them by code, but games can't be played
-yet. To run it, set the `PASSWORD` environment variable to the password that
-creating a room will need (joining one doesn't). The server won't start without
-it. The server only serves unencrypted `ws://`, so put it behind a proxy that
-adds TLS if it's reachable over a network you don't trust:
+creates rooms, lets players join them by code and runs their games, but the
+app can't connect to it yet. To run it, set the `PASSWORD` environment
+variable to the password that creating a room will need (joining one doesn't).
+The server won't start without it. The server only serves unencrypted `ws://`,
+so put it behind a proxy that adds TLS if it's reachable over a network you
+don't trust:
 
 ```bash
 cd server
