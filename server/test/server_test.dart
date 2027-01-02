@@ -480,6 +480,8 @@ void main() {
       await players[0](const DrawFromDrawPile()),
       rejects(RejectionCode.actionNotAllowed),
     );
+    // Nothing was sent to the other player, so this is their next message.
+    await broadcast(players, 0, const PlaceDrawnCard());
   });
 
   for (final message in [

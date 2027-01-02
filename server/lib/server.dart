@@ -161,9 +161,8 @@ Future<HttpServer> startServer(
             reject(RejectionCode.notYourTurn, "It's not your turn.");
           } else {
             final result = _makeMove(game, message);
-            if (result == null) {
-              reject(RejectionCode.actionNotAllowed,
-                  "The rules don't allow that.");
+            if (result is MessageRejected) {
+              _send(webSocket, result);
             } else {
               for (final webSocket in room.webSockets) {
                 _send(webSocket, result);
@@ -196,8 +195,9 @@ Future<HttpServer> startServer(
 }
 
 /// Makes the move that [message] asks for in [game], and returns what to send
-/// the room, or `null` if [message] isn't a move that [game] allows.
-ServerMessage? _makeMove(GameController game, ClientMessage message) {
+/// the room. If [message] isn't a move that [game] allows, returns a
+/// [MessageRejected] for the sender instead.
+ServerMessage _makeMove(GameController game, ClientMessage message) {
   switch (message) {
     case DrawFromDrawPile() when game.canDrawFromDrawPile:
       game.drawFromDrawPile();
@@ -214,7 +214,9 @@ ServerMessage? _makeMove(GameController game, ClientMessage message) {
       game.discardDrawnCard();
       return CardPlayed(game: game, card: card, play: DrawnCardPlay.discard);
     default:
-      return null;
+      return const MessageRejected(
+          code: RejectionCode.actionNotAllowed,
+          detail: "The rules don't allow that.");
   }
 }
 
